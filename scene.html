@@ -353,13 +353,13 @@ window.renderFrame=function(t){
  drawScreen(t);
  // punchline board muncul saat bos berkata (frasa 16 lokal 9.10)
  spMat.opacity=ss((t-9.05)/0.45);
- sp.position.set(-1.15,4.0,1.7);sp.rotation.y=0.5;sp.scale.setScalar(0.88);
+ sp.position.set(-0.95,3.75,1.95);sp.rotation.y=0.75;sp.scale.setScalar(0.7);
  // HERO: mengetik lambat -> menoleh terkejut -> membeku
  const turn=ss((t-3.05)/0.75);           // menoleh ke bos (timur)
  const freeze=ss((t-9.05)/0.4);
  let mouth=-0.55,brow=0.45,headX=0.34,headY=0.1;
  if(turn>0){mouth=-0.25-turn*0.5;brow=0.45+turn*0.35;headX=0.34-turn*0.3;headY=0.1+turn*1.05;}
- if(freeze>0){mouth=-0.9;brow=0.85;headX=0.12;headY=1.0;}
+ if(freeze>0){mouth=-0.9;brow=0.85;headX=0.28;headY=0.25;}
  const typing=t<3.05;
  pose(hero,{x:HERO.x,y:-0.30,z:HERO.z,ry:HERO.ry,sit:true,mouth,brow,head:[headX,headY]});
  animChar(hero,t,{y:-0.30,typing,typeSpeed:3.2,phase:0,mouth,brow,headX,headY});
@@ -372,16 +372,20 @@ window.renderFrame=function(t){
  // BOSS: masuk pintu timur -> jalur selatan bebas meja -> samping meja tokoh -> tatap layar -> santai
  // jalur: (13.5,6.4)->(1.6,6.4) lokal 0.55-2.9 ; ->(0.75,3.55) 2.9-3.9 ; diam menatap layar
  let bx,bz,bry,walk=0;
+ const MON={x:-1.2,z:2.72}; // monitor tokoh
  if(t<0.55){bx=11.5;bz=6.4;bry=-Math.PI/2;}
- else if(t<2.9){const p=ss((t-0.55)/2.35);bx=11.5+(1.6-11.5)*p;bz=6.4;bry=-Math.PI/2;walk=1;}
- else if(t<3.9){const p=ss((t-2.9)/1.0);bx=1.6+(0.75-1.6)*p;bz=6.4+(3.55-6.4)*p;bry=-Math.PI/2+p*(Math.PI/2+2.35);walk=p<1?1:0;}
- else{bx=0.75;bz=3.55;bry=2.35;} // menghadap layar/tokoh barat-laut
+ else if(t<2.9){const p=ss((t-0.55)/2.35);bx=11.5+(1.7-11.5)*p;bz=6.4;bry=-Math.PI/2;walk=1;}
+ else if(t<3.9){const p=ss((t-2.9)/1.0);bx=1.7+(0.55-1.7)*p;bz=6.4+(3.78-6.4)*p;
+   const faceMon=Math.atan2(MON.x-bx,MON.z-bz); // hadap sungguhan ke monitor
+   bry=-Math.PI/2+(faceMon+Math.PI/2)*p;walk=p<1?1:0;}
+ else{bx=0.55;bz=3.78;bry=Math.atan2(MON.x-bx,MON.z-bz);} // badan+kepala menghadap layar
  const bossMouth=t>9.1?1.3:0.95;
- const gesture=t>9.1?Math.sin((t-9.1)*3.4)*0.16:0;
- pose(boss,{x:bx,z:bz,ry:bry,mouth:bossMouth,head:[t>5.7&&t<9.1?0.22:0.02,t>5.7&&t<9.1?-0.25:0.1],
-   armL:[-0.35,0.32],armR:t>9.1?[-0.85+gesture,-0.65]:(t>5.7?[-1.25,-0.4]:[-0.4,-0.32]),
+ const gesture=t>9.1?Math.sin((t-9.1)*3.4)*0.14:0;
+ const pointing=t>5.4; // lengan kanan menunjuk layar sejak menatap, lanjut punchline
+ pose(boss,{x:bx,z:bz,ry:bry,mouth:bossMouth,head:[t>3.9?0.20:0.02,0],
+   armL:[-0.3,0.32],armR:pointing?[-1.42+gesture,-0.12]:[-0.4,-0.32],
    legL:walk?Math.sin(t*6.6)*0.44:0.13,legR:walk?Math.sin(t*6.6+Math.PI)*0.44:-0.11});
- animChar(boss,t,{y:walk?Math.abs(Math.sin(t*6.6))*0.055:0,phase:2,mouth:bossMouth,headX:t>5.7&&t<9.1?0.22:0.02,headY:t>5.7&&t<9.1?-0.25:0.1});
+ animChar(boss,t,{y:walk?Math.abs(Math.sin(t*6.6))*0.055:0,phase:2,mouth:bossMouth,headX:t>3.9?0.20:0.02,headY:0});
  if(walk){boss.userData.armL.rotation.x=Math.sin(t*6.6+Math.PI)*0.48;boss.userData.armR.rotation.x=Math.sin(t*6.6)*0.48;}
  // rekan sudah pulang (Bagian 2) — sembunyikan
  [rk1,rk2,rk3,rk4].forEach(c=>c.visible=false);
@@ -389,24 +393,28 @@ window.renderFrame=function(t){
    st.position.set(seatX+1.02+Math.sin((t+i)*2.1)*0.04,1.35+p*0.6,seatZ-1.25);
    st.scale.setScalar(0.6+p*1.1);st.material.opacity=0.26*(1-p);});
  dust.rotation.y=Math.sin(t*0.05)*0.02;
- // KAMERA: wide malam -> track bos -> orbit two-shot -> crash zoom layar -> two-shot punchline
- const keys=[ // [t, camP, camL, fov]
-  [0.0, [4.8,3.6,11.8],[-0.6,1.7,3.4],55],
-  [2.9, [5.6,3.4,10.6],[1.2,1.8,5.0],55],
-  [4.6, [4.4,3.0,7.8],[-0.2,1.95,3.5],55],
-  [5.9, [3.6,2.85,5.4],[-0.5,1.95,3.4],55],
-  [6.7, [1.05,2.3,5.9],[-1.25,1.72,2.72],60],  // crash zoom layar dari bahu kanan
-  [8.3, [1.05,2.3,5.9],[-1.25,1.72,2.72],60],
-  [9.2, [3.9,2.95,6.4],[-0.4,2.0,3.45],55],
-  [10.34,[4.2,3.0,6.9],[-0.4,2.0,3.45],55]];
+ // KAMERA ORBIT mengelilingi meja (koreksi Falken 21:03):
+ // kanan meja (timur) -> depan meja (selatan, layar+profil garis pandang) ->
+ // kiri meja (barat, wajah 3/4) -> balik depan -> kanan meja (punchline+papan)
+ const C=[-0.65,3.35]; // pusat orbit meja tokoh
+ const keys=[ // [t, sudut theta (pi/2=kanan/timur,0=depan/selatan,-pi/2=kiri/barat), radius, tinggi, lookAt, fov]
+  [0.0,  1.05,9.2,3.7,[-0.2,1.7,3.6],55],
+  [2.9,  1.30,7.0,3.3,[0.6,1.8,4.2],55],
+  [3.9,  1.45,5.6,3.0,[-0.3,1.9,3.4],55],   // KANAN meja: bos profil menghadap layar
+  [5.6,  0.22,4.7,2.75,[-0.85,1.8,3.1],57], // DEPAN meja: layar utuh, kepala bos di kanan tidak menutupi
+  [7.3, -1.05,5.5,3.15,[-0.35,1.95,3.5],55], // KIRI meja: wajah bos+tokoh 3/4 terbaca
+  [8.7, -0.15,4.8,2.85,[-0.8,1.85,3.2],56], // balik lewat depan
+  [9.5,  1.22,6.3,3.1,[-0.55,2.1,3.3],55],  // tiba kanan saat punchline mulai
+  [10.34, 1.36,6.7,3.15,[-0.55,2.1,3.3],55]]; // melambat: drift kecil, papan utuh terbaca // KANAN lagi: punchline + papan utuh
  let a=keys[0],b=keys[keys.length-1];
  for(let i=0;i<keys.length-1;i++)if(t>=keys[i][0]&&t<=keys[i+1][0]){a=keys[i];b=keys[i+1];break;}
  const u=clamp((t-a[0])/Math.max(0.001,b[0]-a[0]),0,1);
- const p=(b[0]-a[0]<1.0)?(u*u*u*(u*(u*6-15)+10)):ss(u); // crash = speed ramp
+ const p=u*u*u*(u*(u*6-15)+10); // smootherstep speed-ramp halus tiap leg orbit
  const L=(x,y)=>x+(y-x)*p;
- camera.fov=L(a[3],b[3]);camera.updateProjectionMatrix();
- camera.position.set(L(a[1][0],b[1][0]),L(a[1][1],b[1][1]),L(a[1][2],b[1][2]));
- camera.lookAt(L(a[2][0],b[2][0]),L(a[2][1],b[2][1]),L(a[2][2],b[2][2]));
+ const th=L(a[1],b[1]),r=L(a[2],b[2]);
+ camera.fov=L(a[5],b[5]);camera.updateProjectionMatrix();
+ camera.position.set(C[0]+Math.sin(th)*r,L(a[3],b[3]),C[1]+Math.cos(th)*r);
+ camera.lookAt(L(a[4][0],b[4][0]),L(a[4][1],b[4][1]),L(a[4][2],b[4][2]));
  renderer.render(scene,camera);
 };
 window.ready=true;
