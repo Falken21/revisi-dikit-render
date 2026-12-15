@@ -2,7 +2,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body><script type="module">
 import * as THREE from 'three';
-const F=1; // Bagian 1 frasa 1-7, 0-19.06 dtk
+const F=2; // Bagian 2 frasa 8-13, lokal 0-16.58 dtk (global 19.06-35.64)
 const TODI=1;
 const W=1080,H=1920;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -297,7 +297,7 @@ function cangkir(x,y,z,col=0xc0392b,parent=scene){const g=new THREE.Group();g.po
 // kertas + gelas air di meja
 SEATZ.forEach((z,i)=>{box(0.44,0.02,0.6,mat(0xfdfbf2,0.95),-0.55,1.1,z+0.45).rotation.y=0.12*i;
  cyl(0.06,0.05,0.16,new THREE.MeshPhysicalMaterial({color:0xbfd9e8,roughness:0.1,transparent:true,opacity:0.55}),0.62,1.17,z-0.42);});
-if(F===2||F===3)cangkir(-0.5,1.09,0.82,0xc0392b).scale.setScalar(1.3);                 // kopi pertama tokoh
+// kopi tokoh dinamis di bawah (B2)
 if(F===3){cangkir(-0.78,1.09,1.22,0x3a7bd5).scale.setScalar(1.3);cangkir(-0.42,1.09,1.5,0xf2b83b).scale.setScalar(1.3);} // kopi 2+3
 cangkir(0.45,1.09,-4.2,0x5b4a8a);cangkir(1.1,1.09,-2.35,0x2e7d6b);cangkir(-1.1,1.09,-2.3,0xe86a4a);
 // layar presentasi besar + slide terbaca per frame
@@ -339,7 +339,9 @@ function drawClock(t){const g=clockC.getContext('2d');g.clearRect(0,0,512,512);
  g.fillStyle='#fdfbf4';g.beginPath();g.arc(256,256,240,0,7);g.fill();
  g.strokeStyle='#22303c';g.lineWidth=16;g.stroke();g.fillStyle='#22303c';g.font='bold 64px Arial';g.textAlign='center';
  g.fillText('12',256,92);g.fillText('6',256,472);g.fillText('3',440,278);g.fillText('9',72,278);
- const mins=9*60+Math.min(18,t*0.95), hr=mins/60, mn=mins%60;
+ const CK=[[0,590],[1.15,600],[1.75,632],[2.55,660],[6,676],[10.8,700],[14.1,714],[15.7,720],[16.58,720]];
+ let mins=720;for(let i=0;i<CK.length-1;i++){if(t>=CK[i][0]&&t<=CK[i+1][0]){const q=(t-CK[i][0])/(CK[i+1][0]-CK[i][0]);mins=CK[i][1]+(CK[i+1][1]-CK[i][1])*(q*q*(3-2*q));break;}}
+ const hr=mins/60, mn=mins%60;
  const ha=((hr%12)/12)*Math.PI*2-Math.PI/2, ma=(mn/60)*Math.PI*2-Math.PI/2;
  g.strokeStyle='#22303c';g.lineWidth=20;g.beginPath();g.moveTo(256,256);g.lineTo(256+Math.cos(ha)*130,256+Math.sin(ha)*130);g.stroke();
  g.lineWidth=12;g.beginPath();g.moveTo(256,256);g.lineTo(256+Math.cos(ma)*185,256+Math.sin(ma)*185);g.stroke();
@@ -349,14 +351,14 @@ const slideDyn=new THREE.CanvasTexture(slideC);slideDyn.colorSpace=THREE.SRGBCol
 slideMesh.material.map=slideDyn;slideMesh.material.emissiveMap=slideDyn;slideMesh.material.needsUpdate=true;
 function drawSlide(t){const g=slideC.getContext('2d'),w=1024,h=640;
  let title,sub,items;
- if(t<11.9){title='AGENDA';sub='15 MENIT SAJA';items=['• Rencana hari ini','• Target minggu ini','• Selesai cepat'];}
- else if(t<14.6){title='SLIDE 1';sub='Pembukaan';items=['• Rencana hari ini','• Target minggu ini','• Selesai cepat'];}
- else if(t<15.5){title='SLIDE 2';sub='Pembahasan';items=['• Data minggu ini','• Kendala lapangan','• Usulan tindak lanjut'];}
- else if(t<16.9){title='SLIDE 3';sub='Pembahasan lanjut';items=['• Data minggu ini','• Kendala lapangan','• Usulan tindak lanjut','• Jadwal berikutnya'];}
- else{const n=3+Math.min(4,Math.floor((t-16.86)/0.55));title='AGENDA';sub='Agenda bertambah: '+n;
-  items=['• Rencana hari ini','• Target minggu ini','• Agenda baru 1','• Agenda baru 2','• Agenda baru 3','• Agenda baru 4'].slice(0,2+n-2);}
+ if(t<3.3){title='AGENDA';sub='Agenda bertambah: 6';items=['• Rencana hari ini','• Target minggu ini','• Agenda baru 1','• Agenda baru 2','• Agenda baru 3','• Agenda baru 4'];}
+ else if(t<6.0){title='SLIDE 9';sub='Pembahasan lanjut';items=['• Data minggu ini','• Kendala lapangan','• Usulan tindak lanjut','• Jadwal berikutnya'];}
+ else if(t<8.44){title='DARI AWAL YA';sub='Slide 1 lagi…';items=['• Rencana hari ini','• Target minggu ini','• Selesai cepat'];}
+ else if(t<11.0){title='SLIDE 2';sub='Pembahasan';items=['• Data minggu ini','• Kendala lapangan','• Usulan tindak lanjut'];}
+ else if(t<14.1){title='SLIDE 5';sub='Pembahasan lanjut';items=['• Data minggu ini','• Kendala lapangan','• Usulan tindak lanjut','• Jadwal berikutnya'];}
+ else{title='SLIDE 8';sub='Menjelang siang';items=['• Data minggu ini','• Kendala lapangan','• Usulan tindak lanjut','• Jadwal berikutnya'];}
  g.fillStyle='#fdfbf4';g.fillRect(0,0,w,h);g.fillStyle='#2e6f63';g.fillRect(0,0,w,150);
- g.fillStyle='#ffffff';g.textAlign='center';g.font='bold 92px Arial';g.fillText(title,w/2,108);
+ g.fillStyle='#ffffff';g.textAlign='center';g.font='bold '+(title.length>9?76:92)+'px Arial';g.fillText(title,w/2,108);
  g.fillStyle='#c0392b';g.font='bold 72px Arial';g.fillText(sub,w/2,258);
  g.fillStyle='#22303c';g.font='52px Arial';g.textAlign='left';
  items.forEach((L,i)=>g.fillText(L,140,items.length>4?342+i*60:356+i*74));slideDyn.needsUpdate=true;}
@@ -376,6 +378,8 @@ const papanPintu=mesh(new THREE.PlaneGeometry(1.15,0.55),new THREE.MeshStandardM
 papanPintu.rotation.y=-Math.PI/2;papanPintu.castShadow=false;
 // kopi tokoh di meja rapat (muncul setelah duduk)
 const kopiTokoh=cangkir(-0.55,1.09,0.85,0xc0392b);kopiTokoh.scale.setScalar(1.3);
+const kopi2=cangkir(-0.85,1.09,1.25,0x3a7bd5);kopi2.scale.setScalar(1.3);kopi2.visible=false;
+const kopi3=cangkir(-0.45,1.09,1.55,0xf2b83b);kopi3.scale.setScalar(1.3);kopi3.visible=false;
 
 // ---- dynamic hero screen ----
 const scrC=document.createElement('canvas');scrC.width=640;scrC.height=400;
@@ -438,7 +442,7 @@ const spMat=new THREE.MeshStandardMaterial({map:ctex(1024,400,(g,w,h)=>{g.fillSt
  g.strokeStyle='#22303c';g.lineWidth=8;g.stroke();g.fillStyle='#22303c';g.textAlign='center';
  if(F===1){g.font='bold 72px Arial';g.fillText('Sebentar ya, meeting dulu.',w/2,150);
   g.font='bold 64px Arial';g.fillStyle='#c0392b';g.fillText('15 menit saja!',w/2,262);}
- else{g.font='bold 76px Arial';g.fillText('Kenapa belum',w/2,150);g.fillText('selesai?',w/2,248);}}),roughness:0.5,side:THREE.DoubleSide,transparent:true});
+ else{g.font='bold 78px Arial';g.fillText('Kita bahas',w/2,150);g.fillStyle='#c0392b';g.fillText('dari awal ya!',w/2,258);}}),roughness:0.5,side:THREE.DoubleSide,transparent:true});
 const sp=mesh(new THREE.PlaneGeometry(3.6,1.4),spMat,-0.4,4.75,1.4);sp.castShadow=false;sp.rotation.y=-0.42;
 // steam puffs animated
 const steams=[];
@@ -489,71 +493,107 @@ window.renderFrame=function(t){
      armL:o.armL||[-sw*0.45,0.3],armR:o.armR||[sw*0.45,-0.3]});};
  const lerp=(a,b,p)=>a+(b-a)*p;
  const seg=(a,b)=>ss((t-a)/(b-a));
- peserta.forEach(c=>c.visible=false);hero.visible=true;boss.visible=true;
- // peserta awal sudah duduk (4 kursi terisi)
- duduk(rk1,-2.0,-3.5,Math.PI/2,{phase:1,headY:-0.55});rk1.visible=true;
- duduk(rk2,2.0,-1.6,-Math.PI/2,{phase:2,headY:0.55});rk2.visible=true;
- duduk(rk3,-2.0,-1.6,Math.PI/2,{phase:3,headY:-0.55});rk3.visible=true;
- duduk(rk5,2.0,-3.5,-Math.PI/2,{phase:4,headY:0.55});rk5.visible=true;
- // pintu: terbuka sampai frasa 5, menutup 11.3-12.4
- daunPintu.position.z=lerp(-1.15,0,seg(11.3,12.4));
- // papan ucapan frasa 1-2
- spMat.opacity=t<6.6?Math.min(1,t/0.35)*(t>6.0?Math.max(0,1-(t-6.0)/0.6):1):0;
- sp.position.set(-3.35,4.15+drift,4.35);sp.rotation.y=0.32;sp.scale.setScalar(0.62);
- propNampan.visible=false;
- if(t<6.66){ // frasa 1-2: bos mengajak di meja kerja tokoh, wajah bos terbaca
-   const gestur=t<3.22?-1.35+Math.sin(t*3.0)*0.16:-1.05+Math.sin(t*2.2)*0.1;
-   berdiri(boss,-2.95,6.15,0.62,{mouth:1.25,phase:2,armR:[gestur,-0.72],armL:[-0.2,0.35],headY:-0.18});
-   duduk(hero,-4.85,6.55,Math.PI,{mouth:t<3.22?0.55:0.75,brow:t<3.22?0.3:0.12,phase:0,headY:0.72,armLx:-1.12,armRx:-1.12});
-   propBawa.visible=false;kopiTokoh.visible=false;
- }else if(t<10.9){ // frasa 3-4: tokoh bangkit bawa laptop+kopi, berjalan jalur barat bebas tabrakan
-   const p=seg(6.66,10.54);
-   const x=lerp(-3.75,-2.85,p)+Math.sin(p*Math.PI)*-0.55, z=lerp(6.2,0.95,p);
-   const ry=Math.atan2((-2.85)-x,(0.95)-z);
-   jalan(hero,x,z,ry,0,{mouth:0.6,brow:0.2,headY:0.15,armL:[-0.55,0.62],armR:[-1.05,-0.28]});
-   propBawa.visible=true;propBawa.position.set(x,0,z);propBawa.rotation.y=ry;
-   kopiTokoh.visible=false;
-   const pb=seg(6.66,9.2); // bos berjalan ke ujung meja rapat
-   jalan(boss,lerp(-2.95,2.85,pb),lerp(6.15,-5.35,pb),Math.atan2(2.85-lerp(-2.95,2.85,pb),-5.35-lerp(6.15,-5.35,pb)),2,
-     {mouth:1.0,headY:0.2});
- }else{ // frasa 5-7: tokoh duduk, bos presentasi, peserta bertambah masuk
-   const p=seg(10.9,11.7);
-   if(p<1){const x=lerp(-2.85,-2.0,p),z=lerp(0.95,0.3,p);
-     berdiri(hero,x,z,lerp(2.6,Math.PI/2,p),{mouth:0.55,brow:0.25,armL:[-0.55,0.62],armR:[-1.05,-0.28]});
-     propBawa.visible=true;propBawa.position.set(x,0,z);propBawa.rotation.y=Math.PI/2;kopiTokoh.visible=false;
-   }else{
-     duduk(hero,-2.0,0.3,Math.PI/2,{mouth:t<14.44?0.6:0.45,brow:0.25+seg(14.44,19.06)*0.3,phase:0,
-       headY:-0.62,headX:0.1+seg(16.86,19.06)*0.14,armLx:-1.12,armRx:-1.12});
-     propBawa.visible=false;kopiTokoh.visible=true;
-   }
-   berdiri(boss,2.85,-5.45,-0.35,{mouth:1.05,phase:2,headY:0.3,
-     armR:[-1.85+Math.sin(t*2.4)*0.12,-0.5],armL:[-0.4,0.4]});
-   // peserta tambahan masuk frasa 7, kursi terisi satu-satu
-   const masuk=[[rk4,2.0,0.3,-Math.PI/2,16.86],[rk6,-2.0,2.2,Math.PI/2,17.2],
-                [rk7,2.0,2.2,-Math.PI/2,17.55],[rk8,0,-5.15,Math.PI,17.9]];
-   masuk.forEach(([c,sx,sz,sry,t0],i)=>{
-     if(t<t0)return;c.visible=true;
-     const q=seg(t0,t0+0.85);
-     if(q<1){const x=lerp(7.85,sx,q),z=lerp(-1.2,sz,q);
-       jalan(c,x,z,Math.atan2(sx-x,sz-z),i*1.7,{mouth:0.7,headY:0.1});}
-     else duduk(c,sx,sz,sry,{phase:i+5,mouth:0.6,headY:sx<0?-0.55:sx>0?0.55:0});
-   });
- }
+ peserta.forEach(c=>c.visible=true);hero.visible=true;boss.visible=true;
+ propBawa.visible=false;propNampan.visible=false;
+ // pintu tertutup, membuka saat peserta keluar frasa 11
+ daunPintu.position.z=lerp(0,-1.15,seg(9.0,9.7))*(1-seg(11.2,12.0));
+ // papan ucapan frasa 10
+ spMat.opacity=(t>6.0&&t<8.7)?Math.min(1,(t-6.0)/0.3)*(t>8.15?Math.max(0,1-(t-8.15)/0.55):1):0;
+ sp.position.set(0.9,4.35+drift,-3.1);sp.rotation.y=-0.18;sp.scale.setScalar(0.6);
+ // anggukan mata kosong frasa 12
+ const nod=(t>11.0&&t<14.1)?Math.sin((t-11.0)*4.4)*0.16:0;
+ const lelah=seg(8.44,13.62);
+ // peserta tetap duduk: rk1 barat-utara, rk3 barat, rk2 timur, rk5 timur-utara (pembicara frasa 10)
+ duduk(rk1,-2.0,-3.5,Math.PI/2,{phase:1,mouth:0.5,brow:0.25,headY:-0.55,headX:0.12+nod});
+ duduk(rk3,-2.0,-1.6,Math.PI/2,{phase:3,mouth:0.45,brow:0.3,headY:-0.55,headX:0.14+nod*0.9});
+ duduk(rk2,2.0,-1.6,-Math.PI/2,{phase:2,mouth:0.5,brow:0.25,headY:0.55,headX:0.12+nod*1.05});
+ if(t<6.0||t>=8.44){duduk(rk5,2.0,-3.5,-Math.PI/2,{phase:4,mouth:0.5,brow:0.25,headY:0.55,headX:0.12+nod*0.85});}
+ else{ // seseorang berkata: rk5 bangkit, gestur, papan ucapan
+   const q=seg(6.0,6.45)*(1-seg(8.0,8.44));
+   berdiri(rk5,2.0,-3.5,-Math.PI/2+0.35*q,{mouth:1.1,phase:4,headY:0.25,
+     armR:[-1.7+Math.sin(t*3.2)*0.18,-0.6],armL:[-0.5,0.45],legL:0.1,legR:-0.1});
+   rk5.position.y=-0.30*(1-q);}
+ // bos presentasi di ujung meja, menunjuk layar
+ berdiri(boss,2.85,-5.45,-0.35,{mouth:t>11?0.85:1.05,phase:2,headY:0.3,headX:0.05,
+   armR:[-1.85+Math.sin(t*2.4)*0.12,-0.5],armL:[-0.4,0.4]});
+ // tokoh: duduk menempel, makin lelah, mengangguk mata kosong frasa 12
+ const minum1=seg(3.3,3.75)*(1-seg(4.15,4.6)); // kopi pertama dihabiskan
+ const minum2=seg(5.15,5.5)*(1-seg(5.85,6.2));
+ duduk(hero,-2.0,0.3,Math.PI/2,{mouth:t<6?0.5:0.32,brow:0.35+lelah*0.35,phase:0,
+   headY:-0.62+lelah*0.18,headX:0.16+lelah*0.16+nod*1.15,
+   armLx:-1.12,armRx:(minum1>0||minum2>0)?-2.25:-1.12});
+ // kopi 1: diangkat ke mulut lalu kosong digeser
+ if(t<4.6){const q=minum1;
+   kopiTokoh.position.set(lerp(-0.55,-1.42,q),lerp(1.09,1.88,q),lerp(0.85,0.32,q));
+   kopiTokoh.rotation.z=q*0.5;}
+ else{const q=seg(4.6,5.0);
+   kopiTokoh.position.set(lerp(-1.42,-0.3,q),lerp(1.88,1.09,q),lerp(0.32,1.18,q));
+   kopiTokoh.rotation.z=(1-q)*0.5;}
+ // kopi 2 diantar tangan rk6 (barat-selatan): bangkit, jalan lajur barat, letakkan, kembali duduk
+ const antar2=seg(3.55,4.55), pulang2=seg(4.85,5.65);
+ if(t<3.55){duduk(rk6,-2.0,2.2,Math.PI/2,{phase:6,mouth:0.55,brow:0.2,headY:-0.55,headX:0.12});kopi2.visible=false;}
+ else if(t<5.65){
+   const x=antar2<1?lerp(-2.0,-2.75,antar2):lerp(-2.75,-2.0,pulang2);
+   const z=antar2<1?lerp(2.2,0.95,antar2):lerp(0.95,2.2,pulang2);
+   const ry=antar2<1?Math.atan2(-2.75-x,0.95-z):Math.atan2(-2.0-x,2.2-z);
+   jalan(rk6,x,z,ry,1.2,{mouth:0.6,headY:0.1,armR:[-1.35,-0.25]});
+   kopi2.visible=true;
+   if(t<4.75){kopi2.position.set(x+Math.sin(ry)*0.62,1.32,z+Math.cos(ry)*0.62);kopi2.rotation.z=0;}
+   else{const q=seg(4.75,4.95);kopi2.position.set(lerp(-2.13,-0.85,q),lerp(1.32,1.09,q),lerp(0.95,1.25,q));}
+ }else{duduk(rk6,-2.0,2.2,Math.PI/2,{phase:6,mouth:0.45,brow:0.3,headY:-0.55,headX:0.14+nod*0.8});
+   kopi2.visible=true;
+   if(minum2>0){kopi2.position.set(lerp(-0.85,-1.42,minum2),lerp(1.09,1.88,minum2),lerp(1.25,0.32,minum2));kopi2.rotation.z=minum2*0.5;}
+   else kopi2.position.set(-0.85,1.09,1.25),kopi2.rotation.z=0;}
+ // peserta berguguran frasa 11: rk4 timur, rk7 timur-selatan, rk8 utara, rk6 barat-selatan
+ const keluar=[
+  [rk4, 2.0,0.3, 8.5,-1.2, 8.5],
+  [rk7, 2.0,2.2, 8.5,-0.6, 8.95],
+  [rk8, 0,-5.15, 8.5,-1.8, 9.4],
+  [rk6,-2.0,2.2, 8.5,-1.2, 9.85]];
+ const sudahKeluar=new Set();
+ keluar.forEach(([c,sx,sz,ex,ez,t0],i)=>{
+   if(t<t0)return;
+   sudahKeluar.add(c);
+   const q=seg(t0,t0+1.55);
+   if(q>=1){c.visible=false;return;}
+   // jalur: keluar dari kursi ke lajur bebas, lalu ke pintu timur
+   const mx=sx<0?-3.1:(sx===0?3.4:3.3), mz=sz<-4?-5.6:(sz>1.5?3.7:sz);
+   let x,z;
+   if(q<0.35){const u=ss(q/0.35);x=lerp(sx,mx,u);z=lerp(sz,mz,u);}
+   else{const u=ss((q-0.35)/0.65);x=lerp(mx,ex,u);z=lerp(mz,ez,u);}
+   const tx=q<0.35?mx:ex, tz=q<0.35?mz:ez;
+   jalan(c,x,z,Math.atan2(tx-x,tz-z),i*1.9,{mouth:0.55,headY:0.08});
+ });
+ // yang belum keluar tetap duduk (rk4,rk7,rk8 sebelum giliran; rk6 ditangani antar kopi di atas)
+ if(!sudahKeluar.has(rk4))duduk(rk4,2.0,0.3,-Math.PI/2,{phase:5,mouth:0.5,brow:0.25,headY:0.55,headX:0.12});
+ if(!sudahKeluar.has(rk7))duduk(rk7,2.0,2.2,-Math.PI/2,{phase:7,mouth:0.5,brow:0.25,headY:0.55,headX:0.12});
+ if(!sudahKeluar.has(rk8))duduk(rk8,0,-5.15,Math.PI,{phase:8,mouth:0.5,brow:0.25,headY:0,headX:0.12});
+ // kopi 3 diantar tangan rk1 frasa 13: bangkit lajur barat, letakkan, kembali
+ if(t>=14.1&&t<16.2){
+   const a=seg(14.1,15.0), b=seg(15.35,16.2);
+   const x=a<1?lerp(-2.0,-2.75,a):lerp(-2.75,-2.0,b);
+   const z=a<1?lerp(-3.5,0.75,a):lerp(0.75,-3.5,b);
+   const ry=a<1?Math.atan2(-2.75-x,0.75-z):Math.atan2(-2.0-x,-3.5-z);
+   jalan(rk1,x,z,ry,0.6,{mouth:0.5,brow:0.3,headY:0.1,armR:[-1.35,-0.25]});
+   kopi3.visible=true;
+   if(t<15.15){kopi3.position.set(x+Math.sin(ry)*0.62,1.32,z+Math.cos(ry)*0.62);}
+   else{const q=seg(15.15,15.35);kopi3.position.set(lerp(-2.13,-0.45,q),lerp(1.32,1.09,q),lerp(0.75,1.55,q));}
+ }else if(t>=16.2){kopi3.visible=true;kopi3.position.set(-0.45,1.09,1.55);}
+ // uap di atas kopi terbaru tokoh
+ const uapX=t>=14.1?-0.45:(t>=4.75?-0.85:-0.55), uapZ=t>=14.1?1.55:(t>=4.75?1.25:0.85);
  steams.forEach((st,i)=>{const p=((t*0.25+i/6)%1);
-   const bawa=propBawa.visible;
-   st.position.set((bawa?hero.position.x+0.35:-0.55)+Math.sin((t+i)*2.1)*0.04,1.5+p*0.5,bawa?hero.position.z+0.35:0.85);
-   st.scale.setScalar(0.5+p*0.9);st.material.opacity=(t>6.66?0.2:0)*(1-p);});
+   st.position.set(uapX+Math.sin((t+i)*2.1)*0.04,1.42+p*0.5,uapZ);
+   st.scale.setScalar(0.5+p*0.9);st.material.opacity=0.18*(1-p);});
  dust.rotation.y=Math.sin(t*0.05)*0.02;
- // kamera drone dekat: orbit sinematik mengelilingi tokoh/meja rapat
- const KEYS=[ // t, pos, look, fov — v2: kamera di dalam ruangan (dinding selatan z=12.2), frame 0 langsung adegan
-  [0,   [-0.7,4.0,10.4],[-3.7,2.1,5.1],57],
-  [3.22,[0.2,3.9,10.2], [-3.6,2.05,5.0],57],
-  [6.66,[0.6,4.2,10.2], [-3.5,2.0,4.3],58],
-  [8.8, [2.2,4.4,10.0], [-2.7,1.95,2.4],58],
-  [10.54,[4.2,4.6,9.8],[-2.0,1.95,0.7],58],
-  [13.98,[5.0,4.8,9.6],[-0.3,2.1,-1.7],58],
-  [16.34,[5.4,5.0,10.0],[-0.3,2.05,-1.9],58],
-  [19.06,[4.4,5.3,10.6],[-0.2,2.0,-1.6],59]];
+ // kamera drone dekat: orbit sinematik mengelilingi meja rapat/karakter, jam+slide+papan utuh
+ const KEYS=[
+  [0,    [4.4,5.3,10.6],[-0.2,2.0,-1.6],59],
+  [2.66, [1.9,4.9,8.2], [-1.3,3.1,-4.2],57],
+  [5.52, [-3.6,4.4,8.6],[-0.6,2.0,-1.0],57],
+  [8.44, [-4.6,4.8,5.4],[0.2,2.4,-3.0],57],
+  [10.82,[-3.4,5.2,9.0],[0.4,2.0,-1.2],58],
+  [13.62,[0.4,4.5,8.9], [-0.8,2.1,-2.0],57],
+  [16.58,[3.9,5.3,10.4],[-0.4,2.5,-2.9],58]];
  let a=KEYS[0],b=KEYS[KEYS.length-1];
  for(let i=0;i<KEYS.length-1;i++)if(t>=KEYS[i][0]&&t<=KEYS[i+1][0]){a=KEYS[i];b=KEYS[i+1];break;}
  const kp=a===b?0:ss((t-a[0])/(b[0]-a[0]));
