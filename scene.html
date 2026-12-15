@@ -2,7 +2,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body><script type="module">
 import * as THREE from 'three';
-const F=1;
+const F=4; // Bagian 3 malam
 const W=1080,H=1920;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setSize(W,H);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -36,16 +36,16 @@ const TOD=[null,
  {sky:0x141c33,hor:0x2c3a5c,sun:0x8fb0e8,sunI:0.35,amb:0.34,win:0x24365c,city:0x1c2740,lamp:1.0,exp:1.08},
  {sky:0x10182e,hor:0x26345a,sun:0x8fb0e8,sunI:0.3,amb:0.3,win:0x1f3054,city:0x182238,lamp:1.0,exp:1.08}][F];
 scene.background=new THREE.Color(TOD.sky);
-scene.fog=new THREE.Fog(0xcfe0ee,30,110);
+scene.fog=new THREE.Fog(0x1c2740,26,95);
 
 // lights
-scene.add(new THREE.HemisphereLight(0xd8ecff,0x9a8a72,2.05));scene.add(new THREE.AmbientLight(0xfff2e0,0.38));
-const sun=new THREE.DirectionalLight(0xffe3b3,2.15);sun.position.set(-16,15,-22);
+scene.add(new THREE.HemisphereLight(0x8fb0e8,0x4a4038,0.85));scene.add(new THREE.AmbientLight(0xffe8cc,0.22));
+const sun=new THREE.DirectionalLight(0x8fb0e8,0.85);sun.position.set(-16,15,-22);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-14;sun.shadow.bias=-0.0004;if('intensity' in sun.shadow)sun.shadow.intensity=0.45;
 scene.add(sun);
-const fill=new THREE.DirectionalLight(0xfff0d8,1.55);fill.position.set(12,10,18);scene.add(fill);
-const fill2=new THREE.DirectionalLight(0xd8ecff,0.85);fill2.position.set(-10,8,14);scene.add(fill2);
+const fill=new THREE.DirectionalLight(0xffd9a8,0.55);fill.position.set(12,10,18);scene.add(fill);
+const fill2=new THREE.DirectionalLight(0x9fc4ff,0.4);fill2.position.set(-10,8,14);scene.add(fill2);
 
 // ---- wide office shell: floor 34 x 30, ceiling, window wall at back ----
 const floor=box(36,0.15,32,floorM,0,-0.08,-4);floor.castShadow=false;
@@ -83,7 +83,7 @@ for(let i=0;i<26;i++){const bw=3+((i*29)%5),bh=4+((i*47)%13),bx=-46+i*3.7+((i*13
 [[-34,-58,30,9],[30,-60,34,11]].forEach(([x,z,w,h])=>{const hill=mesh(new THREE.ConeGeometry(w,h,7),mat(F>=4?0x22304a:0x5d7d68,1),x,h/2-1.5,z);hill.castShadow=false;});
 
 // ---- hanging lamps rows into depth ----
-const lampM=new THREE.MeshStandardMaterial({color:0xffe2ae,emissive:0xffbe6a,emissiveIntensity:0.12,roughness:0.4});
+const lampM=new THREE.MeshStandardMaterial({color:0xffe2ae,emissive:0xffbe6a,emissiveIntensity:0.03,roughness:0.4});
 for(let r=0;r<4;r++)for(let i=-2;i<=2;i++){const x=i*6.4,z=6-r*6;
  cyl(0.03,0.03,1.1,mat(0x333a44,0.6,0.5),x,7.0,z);
  const shade=cyl(0.16,0.55,0.5,mat(0x2e6f63,0.5,0.4),x,6.35,z);
@@ -209,7 +209,7 @@ box(0.4,0.95,1.35,mat(0x26685a,0.95),-1.85,0.85,0,sofa);box(0.4,0.95,1.35,mat(0x
 // Gen logo plaque on pillar (real asset, modest)
 const genTex=new THREE.TextureLoader().load('./foto-gen-bundar.png');genTex.colorSpace=THREE.SRGBColorSpace;
 box(0.7,7.6,0.7,wallM,1.4,3.8,-11);
-const plaque=mesh(new THREE.CircleGeometry(0.62,40),new THREE.MeshStandardMaterial({map:genTex,roughness:0.35,emissive:0x664d1a,emissiveIntensity:0.12}),1.4,4.9,-10.62);
+const plaque=mesh(new THREE.CircleGeometry(0.62,40),new THREE.MeshStandardMaterial({map:genTex,roughness:0.35,emissive:0x664d1a,emissiveIntensity:0.03}),1.4,4.9,-10.62);
 plaque.castShadow=false;
 cyl(0.67,0.67,0.07,mat(0xc9973f,0.25,0.95),1.4,4.9,-10.68).rotation.x=Math.PI/2;
 
@@ -253,7 +253,7 @@ function character(opt={}){
 function pose(c,{x=0,y=0,z=0,ry=0,armL=[0,0.14],armR=[0,-0.14],legL=0,legR=0,head=[0,0],mouth=1,brow=0,visible=true,sit=false}={}){
  c.visible=visible;c.position.set(x,y,z);c.rotation.y=ry;const u=c.userData;
  u.armL.rotation.set(armL[0],0,armL[1]);u.armR.rotation.set(armR[0],0,armR[1]);
- u.legL.rotation.x=sit?-0.92:legL;u.legR.rotation.x=sit?-0.92:legR; // feet reach floor, butt on seat
+ u.legL.rotation.x=sit?-0.58:legL;u.legR.rotation.x=sit?-0.58:legR; // feet reach floor, butt on seat
  u.headG.rotation.set(head[0],head[1],0);
  u.mouth.scale.set(Math.abs(mouth),Math.abs(mouth),1);u.mouth.rotation.z=mouth<0?0:Math.PI;
  u.browL.rotation.z=brow;u.browR.rotation.z=-brow;
@@ -278,52 +278,44 @@ function ss(x){x=clamp(x,0,1);return x*x*(3-2*x);}
 function easeOutBack(x){x=clamp(x,0,1);const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);}
 function drawScreen(t){
  const g=sg,w=640,h=400;g.fillStyle='#e8edf2';g.fillRect(0,0,w,h);
- // tabs count by phrase timing
- let tabs=1;
- if(t>6.14)tabs=1+Math.floor(ss((t-6.14)/2.0)); // tab2
- if(t>9.02)tabs=2+Math.round(ss((t-9.02)/2.4)*10);
- tabs=clamp(tabs,1,12);
- const tw=Math.min(150,(w-20)/tabs-5);
- for(let i=0;i<tabs;i++){
-   let pop=1;
-   if(i>=2)pop=easeOutBack((t-(9.02+(i-2)*0.22))/0.35);
-   if(i===1)pop=easeOutBack((t-7.2)/0.35);
-   const hh=40*clamp(pop,0,1.15);
-   g.fillStyle=COLS[i%8];g.beginPath();g.roundRect(10+i*(tw+5),12+(40-hh),tw,hh,9);g.fill();
-   if(tw>52){g.fillStyle='rgba(255,255,255,.9)';g.font='bold 19px Arial';g.textAlign='left';g.fillText('v'+(i+1),18+i*(tw+5),40);}
+ const tabs=12,tw=Math.min(150,(w-20)/tabs-5);
+ for(let i=0;i<tabs;i++){g.fillStyle=COLS[i%8];g.beginPath();g.roundRect(10+i*(tw+5),12,tw,40,9);g.fill();}
+ if(t>6.1){ // crash compare: versi pertama vs revisi
+  const p=ss((t-6.1)/0.7);
+  // left v1 clean
+  g.fillStyle='#ffffff';g.fillRect(20,70,(w/2-30)*p+ (1-p)*0,h-140);
+  g.fillStyle='#22303c';g.font='bold 30px Arial';g.textAlign='center';
+  if(p>0.5){g.fillText('VERSI PERTAMA',w/4,118);g.font='bold 34px Arial';g.fillText('DESAIN PROMO',w/4,180);
+   g.fillStyle='#c8d2dc';for(let i=0;i<3;i++)g.fillRect(60,205+i*30,w/2-120,13);
+   g.fillStyle='#3f9e6b';g.beginPath();g.roundRect(w/4-75,h-112,150,42,12);g.fill();
+   g.fillStyle='#fff';g.font='bold 23px Arial';g.fillText('PESAN',w/4,h-84);}
+  // right revisi chaos
+  g.fillStyle='#f3eafd';g.fillRect(w/2+10,70,w/2-30,h-140);
+  g.fillStyle='#22303c';g.font='bold 30px Arial';g.fillText('REVISI 47×',3*w/4,118);
+  g.font='bold 27px Arial';g.fillText('DESAIN PROMO',3*w/4+8,182);
+  g.fillStyle='#c8d2dc';for(let i=0;i<3;i++)g.fillRect(w/2+50,205+i*30,w/2-130,13);
+  g.fillStyle=COLS[Math.floor(t*2)%8];g.beginPath();g.roundRect(3*w/4-65,h-112,150,42,12);g.fill();
+  g.fillStyle='#fff';g.font='bold 23px Arial';g.fillText('PESAN',3*w/4+10,h-84);
+  g.strokeStyle='#c0392b';g.lineWidth=4;g.beginPath();g.moveTo(w/2,64);g.lineTo(w/2,h-64);g.stroke();
+ }else{
+  g.fillStyle='#f3eafd';g.fillRect(36,76,w-72,h-150);
+  g.fillStyle='#22303c';g.font='bold 38px Arial';g.textAlign='center';g.fillText('DESAIN PROMO',w/2,142);
+  g.fillStyle='#c8d2dc';for(let i=0;i<4;i++)g.fillRect(90,170+i*34,w-180-((i*67)%130),16);
+  g.fillStyle='#7a5fb0';g.beginPath();g.roundRect(w/2-85,h-108,190,46,12);g.fill();
+  g.fillStyle='#fff';g.font='bold 25px Arial';g.fillText('PESAN',w/2+10,h-77);
  }
- // document
- let docCol='#ffffff',btnCol='#3f9e6b',counter=0;
- if(t>12.24){const p=ss((t-12.24)/5.9);counter=Math.round(p*47);
-   const idx=Math.floor(t*7)%8;btnCol=COLS[idx];docCol=['#ffffff','#fdf3e3','#eaf4ff','#f3eafd','#eafff2'][Math.floor(t*3)%5];}
- g.fillStyle=docCol;g.fillRect(36,76,w-72,h-150);
- // title font size phrase7
- let fs=44;
- if(t>19.26)fs=44-14*ss((t-19.26)/1.1)+8*Math.sin(clamp((t-19.26)/2.8,0,1)*Math.PI*2)*ss((t-19.26)/0.6);
- g.fillStyle='#22303c';g.font=`bold ${fs}px Arial`;g.textAlign='center';
- g.fillText('DESAIN PROMO',w/2,140);
- g.fillStyle='#c8d2dc';for(let i=0;i<4;i++)g.fillRect(90,168+i*34,w-180-((i*67)%130),16);
- // button shifts 1px phrase7 end
- let bx=w/2-95;
- if(t>20.6)bx+=10*ss((t-20.6)/0.8);
- g.fillStyle=btnCol;g.beginPath();g.roundRect(bx,h-108,190,46,12);g.fill();
- g.fillStyle='#fff';g.font='bold 25px Arial';g.fillText('PESAN',bx+95,h-77);
- if(t>20.6){g.strokeStyle='#c0392b';g.lineWidth=3;g.setLineDash([8,6]);
-   g.beginPath();g.moveTo(bx-14,86);g.lineTo(bx-14,h-58);g.stroke();g.setLineDash([]);
-   g.fillStyle='#c0392b';g.font='bold 24px Arial';g.textAlign='left';g.fillText('1 piksel',bx+4,108);}
- if(counter>0){g.fillStyle='#22303c';g.beginPath();g.roundRect(w-150,h-52,132,40,10);g.fill();
-   g.fillStyle='#ffd166';g.font='bold 27px Arial';g.textAlign='center';g.fillText(counter+'× warna',w-84,h-24);}
- // cursor
- let cx=w/2+120+Math.sin(t*2.2)*90,cy=250+Math.cos(t*1.7)*55;
- if(t>20.6){cx=bx+190+18*ss((t-20.6)/0.8);cy=h-84;}
+ g.fillStyle='#22303c';g.beginPath();g.roundRect(w-150,h-52,132,40,10);g.fill();
+ g.fillStyle='#ffd166';g.font='bold 27px Arial';g.textAlign='center';g.fillText('47× warna',w-84,h-24);
+ g.fillStyle='#22303c';g.font='bold 22px Arial';g.textAlign='left';g.fillText('23:5'+Math.min(9,Math.floor(t)),18,h-24);
+ const cx=w/2+110+Math.sin(t*0.8)*30,cy=255+Math.cos(t*0.6)*20;
  g.fillStyle='#22303c';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+22,cy+26);g.lineTo(cx+9,cy+28);g.lineTo(cx+14,cy+44);g.lineTo(cx+5,cy+48);g.lineTo(cx,cy+32);g.closePath();g.fill();
  heroDyn.needsUpdate=true;
 }
 // speech board (phrase1, fades after)
 const spMat=new THREE.MeshStandardMaterial({map:ctex(768,320,(g,w,h)=>{g.fillStyle='#fdfbf4';g.beginPath();g.roundRect(6,6,w-12,h-12,42);g.fill();
  g.strokeStyle='#22303c';g.lineWidth=8;g.stroke();g.fillStyle='#22303c';g.textAlign='center';
- g.font='bold 74px Arial';g.fillText('“Revisi dikit saja.”',w/2,150);
- g.font='46px Arial';g.fillStyle='#5a6a78';g.fillText('— kata bos, pagi itu',w/2,238);}),roughness:0.5,side:THREE.DoubleSide,transparent:true});
+ g.font='bold 74px Arial';g.font='bold 62px Arial';g.fillText('“Yang pertama tadi',w/2,128);g.fillText('sudah bagus.”',w/2,208);
+ g.font='46px Arial';g.fillStyle='#5a6a78';g.fillText('— kata bos, tengah malam',w/2,282);}),roughness:0.5,side:THREE.DoubleSide,transparent:true});
 const sp=mesh(new THREE.PlaneGeometry(2.05,0.86),spMat,-0.55,4.3,2.9);sp.castShadow=false;sp.rotation.y=2.19;
 // steam puffs animated
 const steams=[];
@@ -359,69 +351,62 @@ const seatX=-1.2, seatZ=3.95; // kursi tokoh lurus di selatan meja
 const HERO={x:-1.2,z:3.95,ry:Math.PI}; // duduk menempel kursi, menghadap monitor di utara (-z)
 window.renderFrame=function(t){
  drawScreen(t);
- spMat.opacity=t<2.9?ss(t/0.4):Math.max(0,1-ss((t-2.9)/0.7));
- sp.position.y=4.3+Math.sin(t*1.4)*0.05;
- const esc=ss((t-6.14)/5.4); // escalation
- const typeSpeed=5+esc*9;
- // hero expression by phrase
- let mouth=1.25,brow=0,headX=-0.05,headY=0.55;
- if(t>6.14){mouth=0.9;headY=0.25;headX=0.18;}
- if(t>9.02){mouth=-0.55;brow=0.3;headX=0.26;}
- if(t>12.24){mouth=-0.85;brow=0.45;headX=0.3;}
- if(t>19.26){mouth=-0.6;brow=0.55;headX=0.38;headY=0.15;}
+ // punchline board muncul saat bos berkata (frasa 16 lokal 9.10)
+ spMat.opacity=ss((t-9.05)/0.45);
+ sp.position.set(-1.15,4.0,1.7);sp.rotation.y=0.5;sp.scale.setScalar(0.88);
+ // HERO: mengetik lambat -> menoleh terkejut -> membeku
+ const turn=ss((t-3.05)/0.75);           // menoleh ke bos (timur)
+ const freeze=ss((t-9.05)/0.4);
+ let mouth=-0.55,brow=0.45,headX=0.34,headY=0.1;
+ if(turn>0){mouth=-0.25-turn*0.5;brow=0.45+turn*0.35;headX=0.34-turn*0.3;headY=0.1+turn*1.05;}
+ if(freeze>0){mouth=-0.9;brow=0.85;headX=0.12;headY=1.0;}
+ const typing=t<3.05;
  pose(hero,{x:HERO.x,y:-0.30,z:HERO.z,ry:HERO.ry,sit:true,mouth,brow,head:[headX,headY]});
- animChar(hero,t,{y:-0.30,typing:t>2.92,typeSpeed,phase:0,mouth,brow,headX,headY});
- if(t<=2.92){hero.userData.armL.rotation.set(-0.55,0,0.3);hero.userData.armR.rotation.set(-0.95+Math.sin(t*2.4)*0.12,0,-0.55);}
- // tie sway: find tie mesh approx via torso children none; sway whole torso slight
- hero.rotation.z=Math.sin(t*(2+esc*3))*0.012*(1+esc);
- // boss: stands beside, faces camera-ish 3/4, gestures phrase1, walks away phrase3
- let bossX=-2.7,bossZ=2.95,bossRy=0.95,walk=0;
- if(t>5.58){const p=ss((t-5.58)/3.2);bossX=-2.7-p*3.8;bossZ=2.95-p*2.0;bossRy=0.95-p*2.15;walk=p<1?1:0;}
- pose(boss,{x:bossX,z:bossZ,ry:bossRy,mouth:t<5.58?1.15:0.9,head:[0.04,0.15],
-   armL:[-0.4,0.35],armR:t<2.92?[-1.45+Math.sin(t*3.2)*0.18,-0.7]:[-0.45,-0.35],
-   legL:walk?Math.sin(t*7)*0.45:0.15,legR:walk?Math.sin(t*7+Math.PI)*0.45:-0.12});
- animChar(boss,t,{y:walk?Math.abs(Math.sin(t*7))*0.06:0,phase:2,mouth:t<5.58?1.15:0.9,headX:0.04,headY:0.15});
- if(walk){boss.userData.armL.rotation.x=Math.sin(t*7+Math.PI)*0.5;boss.userData.armR.rotation.x=Math.sin(t*7)*0.5;}
- // coworkers alive typing, seated menempel approx y=-0.30 at their chairs (desk rows ry~0, chair z+0.95, face -z ry=pi)
- const mates=[[rk1,-5.1,3.2],[rk2,5.7,3.2],[rk3,-8.5,-1.6]];
- mates.forEach(([c,x,z],i)=>{
-   pose(c,{x,y:-0.30,z:z+0.95,ry:Math.PI+(i-1)*0.08,sit:true,mouth:0.9,head:[0.22,(i-1)*0.12]});
-   animChar(c,t,{y:-0.30,typing:true,typeSpeed:6+i,phase:i*1.7,mouth:0.9,headX:0.22,headY:(i-1)*0.12});
- });
- // rk4 walks background lane clear of desks
- const wx=-6+((t*0.55)%13);
- pose(rk4,{x:wx,z:-3.9,ry:Math.PI/2,mouth:1.05,legL:Math.sin(t*6.4)*0.42,legR:Math.sin(t*6.4+Math.PI)*0.42,
-   armL:[Math.sin(t*6.4+Math.PI)*0.45,0.3],armR:[Math.sin(t*6.4)*0.45,-0.3],head:[0.05,-0.2]});
- animChar(rk4,t,{y:Math.abs(Math.sin(t*6.4))*0.05,phase:4,mouth:1.05,headX:0.05,headY:-0.2});
- // steam over hero mug approx world pos near desk
- steams.forEach((st,i)=>{const p=((t*0.35+i/6)%1);
-   st.position.set(seatX+1.02+Math.sin((t+i)*2.1)*0.05,1.35+p*0.75,seatZ-1.25);
-   st.scale.setScalar(0.7+p*1.3);st.material.opacity=0.34*(1-p);});
+ animChar(hero,t,{y:-0.30,typing,typeSpeed:3.2,phase:0,mouth,brow,headX,headY});
+ if(!typing){ // tangan berhenti di keyboard / membeku
+   hero.userData.armL.rotation.set(-1.12,0,0.3);hero.userData.armR.rotation.set(-1.12,0,-0.3);}
+ // jantung berdegup frasa 14-15: dada berdenyut + badan tersentak awal menoleh
+ const beat=(t>3.05&&t<8.3)?Math.max(0,Math.sin((t-3.05)*9.5))*0.028*(1-freeze):0;
+ hero.scale.set(1+beat,1+beat*0.6,1+beat);
+ hero.rotation.z=Math.sin(t*1.6)*0.008+((t>3.05&&t<3.5)?Math.sin((t-3.05)*22)*0.02*(1-(t-3.05)/0.45):0);
+ // BOSS: masuk pintu timur -> jalur selatan bebas meja -> samping meja tokoh -> tatap layar -> santai
+ // jalur: (13.5,6.4)->(1.6,6.4) lokal 0.55-2.9 ; ->(0.75,3.55) 2.9-3.9 ; diam menatap layar
+ let bx,bz,bry,walk=0;
+ if(t<0.55){bx=11.5;bz=6.4;bry=-Math.PI/2;}
+ else if(t<2.9){const p=ss((t-0.55)/2.35);bx=11.5+(1.6-11.5)*p;bz=6.4;bry=-Math.PI/2;walk=1;}
+ else if(t<3.9){const p=ss((t-2.9)/1.0);bx=1.6+(0.75-1.6)*p;bz=6.4+(3.55-6.4)*p;bry=-Math.PI/2+p*(Math.PI/2+2.35);walk=p<1?1:0;}
+ else{bx=0.75;bz=3.55;bry=2.35;} // menghadap layar/tokoh barat-laut
+ const bossMouth=t>9.1?1.3:0.95;
+ const gesture=t>9.1?Math.sin((t-9.1)*3.4)*0.16:0;
+ pose(boss,{x:bx,z:bz,ry:bry,mouth:bossMouth,head:[t>5.7&&t<9.1?0.22:0.02,t>5.7&&t<9.1?-0.25:0.1],
+   armL:[-0.35,0.32],armR:t>9.1?[-0.85+gesture,-0.65]:(t>5.7?[-1.25,-0.4]:[-0.4,-0.32]),
+   legL:walk?Math.sin(t*6.6)*0.44:0.13,legR:walk?Math.sin(t*6.6+Math.PI)*0.44:-0.11});
+ animChar(boss,t,{y:walk?Math.abs(Math.sin(t*6.6))*0.055:0,phase:2,mouth:bossMouth,headX:t>5.7&&t<9.1?0.22:0.02,headY:t>5.7&&t<9.1?-0.25:0.1});
+ if(walk){boss.userData.armL.rotation.x=Math.sin(t*6.6+Math.PI)*0.48;boss.userData.armR.rotation.x=Math.sin(t*6.6)*0.48;}
+ // rekan sudah pulang (Bagian 2) — sembunyikan
+ [rk1,rk2,rk3,rk4].forEach(c=>c.visible=false);
+ steams.forEach((st,i)=>{const p=((t*0.3+i/6)%1);
+   st.position.set(seatX+1.02+Math.sin((t+i)*2.1)*0.04,1.35+p*0.6,seatZ-1.25);
+   st.scale.setScalar(0.6+p*1.1);st.material.opacity=0.26*(1-p);});
  dust.rotation.y=Math.sin(t*0.05)*0.02;
- // camera: opening front-side of hero (face visible), fast orbit (speed ramp) around east side
- // to behind hero shoulder POV facing monitor. Monitor lurus menghadap hero (normal +z).
- let camP,camL,fov=55,roll=0;
- const HC=[-1.2,3.95]; // hero centre xz
- const orbitPos=(ang,r,y)=>[HC[0]+Math.sin(ang)*r,y,HC[1]+Math.cos(ang)*r];
- if(t<5.58){ // opening: NE front-side, slow push, face + boss + speech board
-   const p=ss(t/5.58);
-   camP=orbitPos(2.28-0.2*p,8.4-1.1*p,3.45-0.25*p);
-   camL=[-0.9,1.95,3.2];
- }else if(t<9.4){ // whip/fast orbit: smootherstep speed ramp (slow-fast-slow), FOV punch + roll
-   const u=clamp((t-5.58)/3.82,0,1);
-   const p=u*u*u*(u*(u*6-15)+10); // smootherstep: fast middle
-   const ang=2.08+(0.93-2.08)*p, r=7.3+(3.3-7.3)*p, y=3.2+(2.88-3.2)*p;
-   camP=orbitPos(ang,r,y);
-   camL=[-0.9+(-1.6+0.9)*p,1.95+(1.5-1.95)*p,3.2+(2.72-3.2)*p];
-   fov=55+14*Math.sin(Math.PI*u); roll=-0.07*Math.sin(Math.PI*u);
- }else{ // POV behind right shoulder: slow dolly-in, screen fills frame, hands/keyboard below,
-   // hero head/shoulder at left edge only, office depth around monitor
-   const p=ss((t-9.4)/12.66);
-   camP=orbitPos(0.93-0.08*p+Math.sin(t*0.55)*0.008,3.3-0.42*p,2.88-0.2*p+Math.sin(t*0.8)*0.02);
-   camL=[-1.6,1.5-0.04*p,2.72];
- }
- camera.fov=fov;camera.updateProjectionMatrix();
- camera.position.set(...camP);camera.lookAt(...camL);if(roll)camera.rotation.z+=roll;
+ // KAMERA: wide malam -> track bos -> orbit two-shot -> crash zoom layar -> two-shot punchline
+ const keys=[ // [t, camP, camL, fov]
+  [0.0, [4.8,3.6,11.8],[-0.6,1.7,3.4],55],
+  [2.9, [5.6,3.4,10.6],[1.2,1.8,5.0],55],
+  [4.6, [4.4,3.0,7.8],[-0.2,1.95,3.5],55],
+  [5.9, [3.6,2.85,5.4],[-0.5,1.95,3.4],55],
+  [6.7, [1.05,2.3,5.9],[-1.25,1.72,2.72],60],  // crash zoom layar dari bahu kanan
+  [8.3, [1.05,2.3,5.9],[-1.25,1.72,2.72],60],
+  [9.2, [3.9,2.95,6.4],[-0.4,2.0,3.45],55],
+  [10.34,[4.2,3.0,6.9],[-0.4,2.0,3.45],55]];
+ let a=keys[0],b=keys[keys.length-1];
+ for(let i=0;i<keys.length-1;i++)if(t>=keys[i][0]&&t<=keys[i+1][0]){a=keys[i];b=keys[i+1];break;}
+ const u=clamp((t-a[0])/Math.max(0.001,b[0]-a[0]),0,1);
+ const p=(b[0]-a[0]<1.0)?(u*u*u*(u*(u*6-15)+10)):ss(u); // crash = speed ramp
+ const L=(x,y)=>x+(y-x)*p;
+ camera.fov=L(a[3],b[3]);camera.updateProjectionMatrix();
+ camera.position.set(L(a[1][0],b[1][0]),L(a[1][1],b[1][1]),L(a[1][2],b[1][2]));
+ camera.lookAt(L(a[2][0],b[2][0]),L(a[2][1],b[2][1]),L(a[2][2],b[2][2]));
  renderer.render(scene,camera);
 };
 window.ready=true;
