@@ -1,0 +1,1 @@
+{"dependencies":{"ffmpeg-static":"^5.2.0","puppeteer-core":"^23.0.0"},"name":"revisi-dikit-render","private":true,"scripts":{"postinstall":"chmod +x node_modules/ffmpeg-static/ffmpeg; (sudo ln -sf $PWD/node_modules/ffmpeg-static/ffmpeg /usr/local/bin/ffmpeg || ln -sf $PWD/node_modules/ffmpeg-static/ffmpeg /usr/local/bin/ffmpeg); ffmpeg -version | head -1"},"type":"module"}
