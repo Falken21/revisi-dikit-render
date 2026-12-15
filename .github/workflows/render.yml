@@ -1,0 +1,37 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: Bagian
+        type: choice
+        options: [B1]
+        default: B1
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 179, 358]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - name: Render frames
+        env:
+          FROM: ${{ matrix.chunk }}
+          TO: ${{ matrix.chunk == 0 && 178 || matrix.chunk == 179 && 357 || 535 }}
+          OUT: frames
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node render.mjs
+      - name: Encode chunk
+        run: ffmpeg -y -framerate 30 -start_number ${{ matrix.chunk }} -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium chunk-${{ matrix.chunk }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: chunk-${{ matrix.chunk }}.mp4
+          retention-days: 7
+          
