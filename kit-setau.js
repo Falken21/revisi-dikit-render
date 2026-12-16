@@ -69,7 +69,7 @@ export const DAFTAR_POSE = Object.keys(POSE);
 export const DAFTAR_EKSPRESI = ['biasa','senyum','setengah','terkejut'];
 export const DAFTAR_PAKAIAN = ['polos','jubah-tradisional','baju-koko',
   'kemeja-kantor','kaos-santai','jaket-hoodie','rompi-gen',
-  'adat-sulawesi','seragam-sekolah','kolonial-voc'];
+  'adat-sulawesi','seragam-sekolah','kolonial-voc','kolonial-prancis'];
 
 export function buatTokoh(THREE, opts = {}) {
   const seed = opts.seed ?? 0;
@@ -512,6 +512,47 @@ export function buatTokoh(THREE, opts = {}) {
         helai.scale.set(.42,1.15,.16);helai.rotation.z=-i*.10;
       }
       cap(.014,.85,mat(0xd9c9a8,.8),0,.42,0,bulu);                 // batang bulu
+    }else if(nama==='kolonial-prancis'){
+      // Pakaian kolonial Prancis abad ke-18: jas biru tua
+      // berkancing emas, rompi putih, selempang putih, celana
+      // breeches putih, topi tricorne hitam, pedang pinggang.
+      badan.add(lathePakaian(PROFIL_PINGGUL,0xe8e2d2));
+      kakiPakaian=celanaDuaKaki(0xe8e2d2,0x1a1a1a);
+      badan.add(lathePakaian(PROFIL_ATAS,0x1e3a6e));
+      badan.add(lathePakaian([[.001,.16],[.36,.16],[.475,.24],[.455,.36],[.42,.44],[.001,.46]],0x1a3260));
+      kotak(.20,.62,.05,0xf5f0e2,0,.66,F+.015,badan);
+      cincin(.445,.055,0x2a1c10,0,.36,0,badan);
+      kotak(.13,.09,.035,0xc9a227,0,.36,F+.02,badan);
+      kotak(.15,1.0,.05,0xf5f0e2,.02,.58,F+.04,badan,-.62,0,.009);
+      kotak(.15,1.0,.05,0xf5f0e2,-.02,.58,-F-.04,badan,.62,0,.009);
+      penghubung([.35,.92,.30],[.35,.24,-.30],.065,0xf5f0e2,badan);
+      penghubung([-.31,.24,.30],[-.31,.92,-.30],.065,0xf5f0e2,badan);
+      for(let i=0;i<4;i++){
+        sph(.028,mat(0xc9a227,.35),-.17,.86-i*.15,F+.015,badan).scale.set(1,1,.5);
+        sph(.028,mat(0xc9a227,.35),.17,.86-i*.15,F+.015,badan).scale.set(1,1,.5);
+      }
+      cincin(.405,.02,0x16294e,0,.80,0,badan);
+      kotak(.34,.12,.03,0xa83226,0,.93,-F+.03,badan);
+      lengan=lenganBaju(0x1e3a6e,.085,.32,-.18);
+      cincin(.36,.07,0xf5f0e2,0,.94,0,badan,1,.85);
+      const pedang=new THREE.Group();pedang.position.set(-.42,.36,.06);
+      pedang.rotation.z=.55;pedang.rotation.x=.12;badan.add(pedang);
+      const sarung=cap(.035,.52,mat(0x1c140c,.6),0,-.34,0,pedang); outline(sarung,.008);
+      sph(.05,mat(0xc9a227,.35),0,-.62,0,pedang).scale.set(1,.7,1);
+      cap(.025,.16,mat(0x4a2f16,.7),0,.02,0,pedang);
+      const pelindung=mesh(new THREE.TorusGeometry(.075,.018,12,32),
+        mat(0xc9a227,.35),0,-.06,0,pedang);
+      pelindung.rotation.x=Math.PI/2;
+      sph(.042,mat(0xc9a227,.35),0,.12,0,pedang);
+      // topi tricorne hitam: brim lebar terangkat tiga sisi
+      const brim=mesh(new THREE.CylinderGeometry(.66,.68,.05,3),
+        mat(0x141210,.85),0,.36,0,kepala);
+      brim.rotation.y=Math.PI;brim.scale.set(1,1,.92);outline(brim,.012);
+      const mahkota=mesh(new THREE.CylinderGeometry(.38,.44,.30,48),
+        mat(0x1c1916,.85),0,.50,0,kepala);
+      mahkota.scale.set(1,1,.94);outline(mahkota,.013);
+      cincin(.445,.035,0xc9a227,0,.38,0,kepala,1,.94);
+      sph(.07,mat(0xa83226,.7),.34,.48,.30,kepala).scale.set(1,1,.5);
     }
     const grup={badan,kepala,lengan,kakiPakaian};
     pakaianGrup[nama]=grup;
@@ -519,7 +560,7 @@ export function buatTokoh(THREE, opts = {}) {
   }
   for(const n of DAFTAR_PAKAIAN) if(n!=='polos') buatPakaian(n);
   let pakaianAktif='polos';
-  const PAKAIAN_CELANA=['kemeja-kantor','kaos-santai','jaket-hoodie','seragam-sekolah','kolonial-voc'];
+  const PAKAIAN_CELANA=['kemeja-kantor','kaos-santai','jaket-hoodie','seragam-sekolah','kolonial-voc','kolonial-prancis'];
   function setPakaian(nama){
     if(!DAFTAR_PAKAIAN.includes(nama))nama='polos';
     pakaianAktif=nama;
