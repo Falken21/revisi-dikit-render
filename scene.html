@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="utf-8">
-<title>Pala Lebih Mahal dari Emas — Bagian 1</title>
+<title>Pala Lebih Mahal dari Emas — Bagian 1 (satu set dermaga Banda, grammar GUMS)</title>
 <style>html,body{margin:0;padding:0;background:#000}
 canvas{display:block}</style></head>
 <body><canvas id="out" width="1080" height="1920"></canvas>
@@ -8,206 +8,275 @@ canvas{display:block}</style></head>
 import * as THREE from 'three';
 import { buatTokoh, clamp01, lerp, easeInOut } from './kit-setau.js';
 import { buatKitDuniaRealistis } from './kit-dunia-realistis.js';
+import { buatKitDuniaPala } from './kit-dunia-pala.js';
+import { buatPetaNusantaraRealistis } from './peta-nusantara-realistis.js';
 
+// Grammar GUMS (referensi/gums-dunia-kamera.md): SATU set dermaga Banda
+// persisten 17,40 dtk, kamera bergerak terus satu shot tanpa potong,
+// orbit-masuk hook ke timbangan sampai papan banding memenuhi frame,
+// properti = papan penjelasan, kode warna pala cokelat-merah vs emas
+// kuning konsisten, insert benda per frasa, push-in wajah, rima visual
+// pulang ke timbangan di penutup. Kepadatan fg/mg/bg selalu penuh.
 const W=1080,H=1920;
-const renderer=new THREE.WebGLRenderer({antialias:true,
-  preserveDrawingBuffer:true,alpha:true});
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
 renderer.domElement.id='gl';renderer.setPixelRatio(1);
 renderer.setSize(W,H,false);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
+renderer.toneMappingExposure=1.28; // siang jenuh GUMS, tokoh pop
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 const out=document.getElementById('out'),octx=out.getContext('2d');
 octx.imageSmoothingEnabled=true;octx.imageSmoothingQuality='high';
 const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xd8c9ae,24,92);
-const camera=new THREE.PerspectiveCamera(42,W/H,0.1,160);
-const hemi=new THREE.HemisphereLight(0xbdd4e8,0x8a7a5f,1.0);
+scene.fog=new THREE.Fog(0xcfe0ea,30,105);
+const camera=new THREE.PerspectiveCamera(42,W/H,0.1,180);
+const hemi=new THREE.HemisphereLight(0xd6e8f8,0x9a8a68,1.25);
 hemi.layers.enable(1);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffc98a,2.4);
-sun.position.set(-8,9,7);sun.castShadow=true;
+const sun=new THREE.DirectionalLight(0xffe2b0,2.6);
+sun.position.set(-7,13,8);sun.castShadow=true; // matahari tinggi, bayangan pendek tegas
 sun.shadow.mapSize.set(4096,4096);
-sun.shadow.camera.left=-13;sun.shadow.camera.right=13;
-sun.shadow.camera.top=11;sun.shadow.camera.bottom=-5;
-sun.shadow.camera.near=1;sun.shadow.camera.far=45;
-sun.shadow.radius=6;sun.shadow.bias=-0.0004;
+sun.shadow.camera.left=-15;sun.shadow.camera.right=15;
+sun.shadow.camera.top=13;sun.shadow.camera.bottom=-5;
+sun.shadow.camera.near=1;sun.shadow.camera.far=52;
+sun.shadow.radius=5;sun.shadow.bias=-0.0004;
 sun.shadow.normalBias=0.03;sun.layers.enable(1);
 scene.add(sun);scene.add(sun.target);
-const fill=new THREE.DirectionalLight(0x9fc0e0,0.5);
-fill.position.set(8,6,-7);fill.layers.enable(1);scene.add(fill);
-const hangat=new THREE.PointLight(0xffb066,12,18,1.8);
-hangat.position.set(3.4,3.4,-1.5);hangat.layers.enable(1);
-scene.add(hangat);
+const fill=new THREE.DirectionalLight(0xa8c8e8,0.55);
+fill.position.set(8,7,-6);fill.layers.enable(1);scene.add(fill);
 
 const D=await buatKitDuniaRealistis(THREE);
-const kampung=D.duniaKampung();scene.add(kampung.group);
-function tandaiLatar(root){
-  const jalan=(o,latar)=>{
-    const l=latar||o.userData.latar===true;
-    o.layers.set(l?1:0);
-    for(const c of o.children)jalan(c,l);
-  };
-  jalan(root,false);
-}
-tandaiLatar(kampung.group);
-
-const hero=buatTokoh(THREE,{seed:1.2});scene.add(hero.group);
-const sakit=buatTokoh(THREE,{seed:3.7});scene.add(sakit.group);
-for(const h of [hero,sakit])h.group.traverse(o=>{
-  if(o.material&&o.material.emissive&&o.material.emissiveIntensity!==undefined
-     &&o.material.type==='MeshStandardMaterial')
-    o.material.emissiveIntensity=0.12;
-});
-
-// ---------- properti pendukung dalam dunia ----------
+const P=buatKitDuniaPala(THREE,D);
 const MAT={
   emas:new THREE.MeshStandardMaterial({color:0xf2c230,metalness:.9,roughness:.25}),
   krom:new THREE.MeshStandardMaterial({color:0xd9dee2,metalness:.9,roughness:.2}),
   kayu:new THREE.MeshStandardMaterial({color:0x7a4a26,roughness:.85}),
+  kayuTua:new THREE.MeshStandardMaterial({color:0x5d3a1e,roughness:.9}),
   pala:new THREE.MeshStandardMaterial({color:0x6e3b1e,roughness:.6}),
-  fuli:new THREE.MeshStandardMaterial({color:0xc23b2a,roughness:.55}),
   daging:new THREE.MeshStandardMaterial({color:0xa83232,roughness:.5}),
   hijau:new THREE.MeshStandardMaterial({color:0x2e8b57,roughness:.6}),
+  karung:new THREE.MeshStandardMaterial({color:0xb59a68,roughness:.95}),
   kaca:new THREE.MeshStandardMaterial({color:0xd8f0fa,metalness:.4,roughness:.12,emissive:0x9fc8dd,emissiveIntensity:.55}),
 };
 function mesh(geo,mat,x=0,y=0,z=0){
   const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);
   m.castShadow=true;m.receiveShadow=true;return m;
 }
-function bijiPala(s=1){
-  const g=new THREE.Group();
-  const b=mesh(new THREE.SphereGeometry(.11*s,24,18),MAT.pala);
-  b.scale.set(1,1.25,1);g.add(b);
-  for(let i=0;i<5;i++){
-    const f=mesh(new THREE.TorusGeometry(.105*s,.018*s,8,24),MAT.fuli);
-    f.rotation.set(Math.PI/2.4,i/5*Math.PI,0);g.add(f);
+function latar(obj){obj.userData.latar=true;return obj;}
+
+// ================= SATU SET DERMAGA BANDA (persisten) =================
+const set=new THREE.Group();scene.add(set);
+// tanah pasir + dermaga papan kayu foreground
+set.add(P.tanahRealistis('pasir',40,26,0,-1));
+const dermaga=P.tanahRealistis('gudang',17,5.5,0.03,3.4);set.add(dermaga);
+// background: laut, gunung api, kapal, rumah, palem, awan, matahari, bendera
+const laut=mesh(new THREE.BoxGeometry(44,.2,14),
+  new THREE.MeshStandardMaterial({color:0x1d7fa8,roughness:.25,metalness:.1,
+    emissive:0x0d4d66,emissiveIntensity:.4}),0,-.08,-14.5);
+laut.castShadow=false;latar(laut);set.add(laut);
+const gunungApi=P.gunungApi(1.25);gunungApi.position.set(-6.4,0,-14.5);latar(gunungApi);set.add(gunungApi);
+const kapal=P.kapal(1.1);kapal.position.set(5.6,.05,-11);kapal.rotation.y=-.55;latar(kapal);set.add(kapal);
+for(const [x,z,s] of [[-7,-8.6,1.15],[7.2,-8.8,1.2],[-3.8,-9.6,1.3],[3.9,-9.8,1.25]]){
+  const r=D.rumah();r.position.set(x,0,z);r.scale.setScalar(s);latar(r);set.add(r);
+}
+for(const [x,z] of [[-6.2,-3.2],[6.4,-3.4],[-5.4,-6.4],[5.6,-6.6]]){
+  const pl=D.palem(5.4);pl.position.set(x,0,z);latar(pl);set.add(pl);
+}
+const awan=D.awan();awan.position.set(4.6,8.2,-16);latar(awan);set.add(awan);
+const awan2=D.awan();awan2.position.set(-5.5,9,-17);latar(awan2);set.add(awan2);
+const matahari=D.matahari();matahari.position.set(-8,8.8,-17);latar(matahari);set.add(matahari);
+const bendera=D.bendera({panjang:11.5,tinggi:6.1});
+bendera.position.set(0,0,-6.9);latar(bendera);set.add(bendera);
+
+// ---- tengah: TIMBANGAN raksasa (benda klaim hook) ----
+const timb=new THREE.Group();timb.position.set(0,0,-3.4);set.add(timb);
+timb.add(mesh(new THREE.CylinderGeometry(.85,1.05,.3,28),MAT.kayuTua,0,.15,0));
+timb.add(mesh(new THREE.CylinderGeometry(.1,.14,4.4,16),MAT.krom,0,2.4,0));
+timb.add(mesh(new THREE.SphereGeometry(.2,18,14),MAT.emas,0,4.78,0));
+const lengan=new THREE.Group();lengan.position.set(0,4.58,0);timb.add(lengan);
+const palang=mesh(new THREE.CylinderGeometry(.06,.06,5.2,12),MAT.krom);
+palang.rotation.z=Math.PI/2;lengan.add(palang);
+const piringGrup=[];
+for(const sx of [-2.45,2.45]){
+  const pg=new THREE.Group();pg.position.set(sx,0,0);lengan.add(pg);
+  for(const a of [-.5,0,.5]){
+    const tali=mesh(new THREE.CylinderGeometry(.018,.018,1.25,6),MAT.krom,a*.8,-.6,0);
+    tali.rotation.z=-a*.62;pg.add(tali);
   }
+  pg.add(mesh(new THREE.CylinderGeometry(.95,.55,.18,30),MAT.emas,0,-1.28,0));
+  piringGrup.push(pg);
+}
+for(let i=0;i<6;i++){ // kiri: batangan emas
+  const bar=mesh(new THREE.BoxGeometry(.85,.2,.4),MAT.emas,
+    -2.45+(i%2)*.3-.15,3.42+Math.floor(i/2)*.22,(i%3-1)*.3);
+  bar.rotation.y=i*.3;timb.add(bar);
+}
+for(let i=0;i<16;i++){ // kanan: tumpukan pala
+  const b=P.bijiPala(1.5);const a=i*2.4,r=(i%5)*.17;
+  b.position.set(2.45+Math.cos(a)*r,3.45+Math.floor(i/6)*.26,Math.sin(a)*r);
+  timb.add(b);
+}
+// papan atas + kartu banding berdiri di depan piring (pola kartu harga GUMS)
+const papanAtas=D.papanTeks('PALA > EMAS',{w:3.4,h:.74,bg:'#7a2d1e'});
+papanAtas.position.set(0,6.25,-4.1);set.add(papanAtas);
+function kartuBanding(teks,sub,bg,x){
+  const g=new THREE.Group();g.position.set(x,0,-1.75);set.add(g);
+  g.add(mesh(new THREE.CylinderGeometry(.045,.045,1.15,8),MAT.kayuTua,0,.57,0));
+  g.add(mesh(new THREE.CylinderGeometry(.3,.38,.09,20),MAT.kayuTua,0,.05,0));
+  const k=D.papanTeks(teks,{w:1.6,h:.82,bg,sub});
+  k.position.set(0,1.62,0);g.add(k);
   return g;
 }
-// timbangan: tiang, lengan miring ke pala, dua piring
-const timbangan=new THREE.Group();scene.add(timbangan);
-const lengan=new THREE.Group();
-{
-  timbangan.add(mesh(new THREE.CylinderGeometry(.5,.62,.16,28),MAT.kayu,0,.08,0));
-  timbangan.add(mesh(new THREE.CylinderGeometry(.06,.08,2.5,16),MAT.krom,0,1.35,0));
-  lengan.position.set(0,2.62,0);timbangan.add(lengan);
-  lengan.add(mesh(new THREE.CylinderGeometry(.035,.035,2.7,12),MAT.krom));
-  lengan.children[0].rotation.z=Math.PI/2;
-  lengan.add(mesh(new THREE.SphereGeometry(.1,18,14),MAT.emas,0,.08,0));
-  for(const sx of [-1.3,1.3]){
-    const tali=mesh(new THREE.CylinderGeometry(.012,.012,.62,6),MAT.krom,sx,-.31,0);
-    lengan.add(tali);
-    const piring=mesh(new THREE.CylinderGeometry(.46,.3,.09,28),MAT.emas,sx,-.66,0);
-    lengan.add(piring);
-  }
-  // kiri: batangan emas; kanan: satu biji pala
-  for(let i=0;i<3;i++){
-    const bar=mesh(new THREE.BoxGeometry(.52,.13,.24),MAT.emas,
-      -1.3+(i%2)*.1-.05,-.55+Math.floor(i/2)*.14,(i%2)*.16-.08);
-    bar.rotation.y=i*.25;lengan.add(bar);
-  }
-  const bp=bijiPala(1.5);bp.position.set(1.3,-.42,0);lengan.add(bp);
+const kartuEmas=kartuBanding('EMAS','BIASA','#8a6d1a',-2.45);
+const kartuPala=kartuBanding('PALA','LEBIH MAHAL','#7a2d1e',2.45);
+
+// ---- kiri: LAPAK pala (gerobak) + papan + peti ----
+const lapak=new THREE.Group();lapak.position.set(-4.35,0,-3.7);lapak.rotation.y=.24;set.add(lapak);
+lapak.add(mesh(new THREE.BoxGeometry(2.7,.95,1.35),MAT.kayu,0,.48,0));
+for(const sx of [-1.25,1.25])for(const sz of [-.58,.58])
+  lapak.add(mesh(new THREE.CylinderGeometry(.045,.045,2.55,8),MAT.kayuTua,sx,1.28,sz));
+for(let i=0;i<6;i++){
+  const strip=mesh(new THREE.BoxGeometry(.5,.07,1.95),
+    i%2?new THREE.MeshStandardMaterial({color:0xf5f0e2,roughness:.7})
+       :new THREE.MeshStandardMaterial({color:0xa83226,roughness:.7}),
+    -1.25+i*.5,2.68,0);
+  strip.rotation.x=.16;lapak.add(strip);
 }
-const papanHarga=D.papanTeks('PALA > EMAS',{w:2.9,h:.66,bg:'#7a2d1e'});
-scene.add(papanHarga);
-const papanBanda=D.papanTeks('PALA — BANDA',{w:2.9,h:.66,bg:'#14532d'});
-scene.add(papanBanda);
-const papanEropa=D.papanTeks('EROPA: LANGKA!',{w:2.9,h:.66,bg:'#7a2d1e'});
-scene.add(papanEropa);
-const papanWabah=D.papanTeks('OBAT WABAH?',{w:2.7,h:.62,bg:'#14532d'});
-scene.add(papanWabah);
-const papanDaging=D.papanTeks('AWET DAGING',{w:2.7,h:.62,bg:'#7a2d1e'});
-scene.add(papanDaging);
-const papanMuda=D.papanTeks('AWET MUDA?',{w:2.7,h:.62,bg:'#14532d'});
-scene.add(papanMuda);
-// pohon pala: pohon kit + buah merah menggantung
-const pohonPala=D.pohon(3.6);scene.add(pohonPala);
-const buah=[];
-for(let i=0;i<10;i++){
-  const b=bijiPala(.9);
-  const a=i/10*Math.PI*2;
-  b.position.set(Math.cos(a)*1.05,2.5+Math.sin(i*2.3)*.45,Math.sin(a)*1.05);
-  pohonPala.add(b);buah.push(b);
+for(let i=0;i<5;i++){
+  const b=P.bijiPala(1.2);b.position.set(-1+i*.5,1.1,.3);lapak.add(b);
 }
-// peti pala Eropa: peti kayu + sedikit biji + tanda tanya harga naik
-const peti=new THREE.Group();scene.add(peti);
-{
-  peti.add(mesh(new THREE.BoxGeometry(1.5,.8,1),MAT.kayu,0,.4,0));
-  peti.add(mesh(new THREE.BoxGeometry(1.6,.12,1.1),MAT.kayu,0,.86,0));
-  for(let i=0;i<4;i++){
-    const b=bijiPala(1);b.position.set(-.45+i*.3,1.02,(i%2)*.3-.15);peti.add(b);
-  }
+const papanLapak=D.papanTeks('PALA BANDA',{w:2.3,h:.55,bg:'#14532d'});
+papanLapak.position.set(0,2.05,.72);lapak.add(papanLapak);
+// kartu klaim F3 berdiri di lapak (kode warna pala konsisten)
+const kartuLangka=new THREE.Group();kartuLangka.position.set(-2.25,0,-2.25);set.add(kartuLangka);
+kartuLangka.add(mesh(new THREE.CylinderGeometry(.045,.045,1.0,8),MAT.kayuTua,0,.5,0));
+const papanLangka=D.papanTeks('DI EROPA',{w:1.9,h:.95,bg:'#7a2d1e',sub:'LANGKA!'});
+papanLangka.position.set(0,1.5,0);kartuLangka.add(papanLangka);
+
+// ---- kanan: POHON PALA + papan BANDA + PETA berdiri ----
+const pohon=P.pohonPala(4.1,14);pohon.position.set(4.55,0,-4.4);set.add(pohon);
+const pohon2=P.pohonPala(3.4,10);pohon2.position.set(-5.6,0,-5.8);latar(pohon2);set.add(pohon2);
+const papanBanda=D.papanTeks('BANDA',{w:2.4,h:.66,bg:'#14532d'});
+papanBanda.position.set(3.55,5.6,-6.3);set.add(papanBanda);
+const peta=buatPetaNusantaraRealistis(THREE);
+peta.group.position.set(2.55,0,-3.15);
+peta.group.scale.setScalar(.34);
+peta.group.rotation.y=-.2;
+set.add(peta.group);
+
+// ---- foreground/midground pengisi: peti, karung, bangku ----
+for(const [x,z,ry,s] of [[-3.9,1.9,.3,1],[4.0,2.0,-.25,.95],[-2.9,-.9,.15,.85],[3.1,-6.2,-.1,1]]){
+  const p=P.peti(s);p.position.set(x,0,z);p.rotation.y=ry;set.add(p);
 }
-// daging gantung + taburan pala
-const dagingGrup=new THREE.Group();scene.add(dagingGrup);
+for(const [x,z] of [[-3.0,2.6],[3.2,2.7],[-5.2,-1.4],[5.4,-1.6]]){
+  const kar=mesh(new THREE.SphereGeometry(.58,20,16),MAT.karung,x,.46,z);
+  kar.scale.set(1,.82,1);set.add(kar);
+  const b=P.bijiPala(1.15);b.position.set(x,1.02,z);set.add(b);
+}
+for(const [x,z,warna] of [[-1.9,2.9,0xc0392b],[2.1,3.0,0x3a6ea5]]){
+  const bangku=new THREE.Group();bangku.position.set(x,0,z);set.add(bangku);
+  const m=new THREE.MeshStandardMaterial({color:warna,roughness:.55});
+  bangku.add(mesh(new THREE.BoxGeometry(.85,.09,.85),m,0,.52,0));
+  for(const sx of [-.34,.34])for(const sz of [-.34,.34])
+    bangku.add(mesh(new THREE.CylinderGeometry(.05,.06,.52,10),m,sx,.26,sz));
+}
+
+// ---- properti insert per frasa (semua sudah ada di set sejak awal) ----
+// F1 biji pala melayang di tangan presentasi
+const biji=P.bijiPala(2.0);set.add(biji);
+// F4 tokoh sakit + tanda plus (duduk di peti depan lapak)
+const plus=new THREE.Group();set.add(plus);
+plus.add(mesh(new THREE.BoxGeometry(.24,.78,.1),MAT.hijau));
+plus.add(mesh(new THREE.BoxGeometry(.78,.24,.1),MAT.hijau));
+plus.position.set(-3.05,3.15,-1.9);
+const papanWabah=D.papanTeks('OBAT WABAH?',{w:2.5,h:.6,bg:'#14532d'});
+papanWabah.position.set(-3.9,3.95,-2.7);set.add(papanWabah);
+// F5 daging gantung + taburan pala (kanan depan)
+const dagingGrup=new THREE.Group();dagingGrup.position.set(3.85,0,-1.6);set.add(dagingGrup);
 const taburan=[];
 {
-  const tiang=mesh(new THREE.CylinderGeometry(.05,.05,2.6,12),MAT.kayu,-.9,1.3,0);
-  const tiang2=tiang.clone();tiang2.position.x=.9;
-  const palang=mesh(new THREE.CylinderGeometry(.04,.04,1.9,12),MAT.kayu,0,2.55,0);
-  palang.rotation.z=Math.PI/2;
-  dagingGrup.add(tiang,tiang2,palang);
-  const daging=mesh(new THREE.CapsuleGeometry(.42,.75,8,20),MAT.daging,0,1.55,0);
+  const t1=mesh(new THREE.CylinderGeometry(.05,.05,2.7,12),MAT.kayu,-.95,1.35,0);
+  const t2=t1.clone();t2.position.x=.95;
+  const pal=mesh(new THREE.CylinderGeometry(.04,.04,2.0,12),MAT.kayu,0,2.65,0);
+  pal.rotation.z=Math.PI/2;
+  dagingGrup.add(t1,t2,pal);
+  const daging=mesh(new THREE.CapsuleGeometry(.44,.8,8,20),MAT.daging,0,1.62,0);
   daging.scale.set(1,1,.72);dagingGrup.add(daging);
-  dagingGrup.add(mesh(new THREE.CylinderGeometry(.02,.02,.55,8),MAT.krom,0,2.3,0));
+  const lemak=mesh(new THREE.CapsuleGeometry(.3,.55,8,18),
+    new THREE.MeshStandardMaterial({color:0xe8b4a0,roughness:.55}),.18,1.66,.2);
+  lemak.scale.set(1,1,.5);dagingGrup.add(lemak);
+  dagingGrup.add(mesh(new THREE.CylinderGeometry(.02,.02,.55,8),MAT.krom,0,2.38,0));
   for(let i=0;i<26;i++){
-    const s=mesh(new THREE.SphereGeometry(.028,8,6),MAT.pala);
+    const s=mesh(new THREE.SphereGeometry(.03,8,6),MAT.pala);
     dagingGrup.add(s);taburan.push(s);
   }
 }
-// cermin awet muda + kilau
-const cermin=new THREE.Group();scene.add(cermin);
+const papanDaging=D.papanTeks('AWET DAGING',{w:2.4,h:.58,bg:'#7a2d1e'});
+papanDaging.position.set(3.85,3.55,-2.35);set.add(papanDaging);
+// F6 cermin awet muda + kilau (kiri depan)
+const cermin=new THREE.Group();cermin.position.set(-4.4,0,-.2);cermin.rotation.y=.22;set.add(cermin);
 const kilau=[];
 {
-  cermin.add(mesh(new THREE.CylinderGeometry(.62,.62,.07,36),MAT.emas,0,1.75,0));
-  const kaca=mesh(new THREE.CylinderGeometry(.52,.52,.09,36),MAT.kaca,0,1.75,.01);
-  kaca.rotation.x=Math.PI/2;cermin.children[0].rotation.x=Math.PI/2;
-  cermin.add(kaca);
-  cermin.add(mesh(new THREE.CylinderGeometry(.05,.07,1.15,12),MAT.kayu,0,.58,0));
+  const bingkai=mesh(new THREE.CylinderGeometry(.66,.66,.07,36),MAT.emas,0,1.82,0);
+  bingkai.rotation.x=Math.PI/2;cermin.add(bingkai);
+  const kaca=mesh(new THREE.CylinderGeometry(.55,.55,.09,36),MAT.kaca,0,1.82,.01);
+  kaca.rotation.x=Math.PI/2;cermin.add(kaca);
+  cermin.add(mesh(new THREE.CylinderGeometry(.05,.07,1.2,12),MAT.kayu,0,.6,0));
+  cermin.add(mesh(new THREE.CylinderGeometry(.34,.42,.1,24),MAT.kayu,0,.05,0));
   for(let i=0;i<8;i++){
-    const s=mesh(new THREE.OctahedronGeometry(.07),
+    const s=mesh(new THREE.OctahedronGeometry(.075),
       new THREE.MeshStandardMaterial({color:0xffe27a,emissive:0xffc230,
         emissiveIntensity:1.4,roughness:.3}));
     cermin.add(s);kilau.push(s);
   }
 }
-// tanda plus obat
-const plus=new THREE.Group();scene.add(plus);
-plus.add(mesh(new THREE.BoxGeometry(.22,.72,.1),MAT.hijau));
-plus.add(mesh(new THREE.BoxGeometry(.72,.22,.1),MAT.hijau));
+const papanMuda=D.papanTeks('AWET MUDA?',{w:2.2,h:.55,bg:'#14532d'});
+papanMuda.position.set(-4.4,3.3,-.95);set.add(papanMuda);
 
-function latarLangit(atas,tengah,bawah){
+// tokoh: presenter berjubah + tokoh sakit berkoko (warga set, persisten)
+const hero=buatTokoh(THREE,{seed:1.2});scene.add(hero.group);
+const sakit=buatTokoh(THREE,{seed:3.7});scene.add(sakit.group);
+for(const h of [hero,sakit])h.group.traverse(o=>{
+  if(o.material&&o.material.emissive&&o.material.emissiveIntensity!==undefined
+     &&o.material.type==='MeshStandardMaterial')
+    o.material.emissiveIntensity=0.16; // tokoh kartun pop dari latar (GUMS)
+});
+sakit.group.position.set(-3.9,0,-1.7);
+sakit.group.rotation.y=.35;
+
+// tandai lapisan DOF: latar blur, set utama tajam
+(function tandai(root){
+  const jalan=(o,l)=>{
+    const latarKini=l||o.userData.latar===true;
+    o.layers.set(latarKini?1:0);
+    for(const c of o.children)jalan(c,latarKini);
+  };
+  jalan(root,false);
+})(set);
+
+function latarLangit(){
   const gr=octx.createLinearGradient(0,0,0,H);
-  gr.addColorStop(0,atas);gr.addColorStop(.55,tengah);
-  gr.addColorStop(1,bawah);
+  gr.addColorStop(0,'#4f9fd8');gr.addColorStop(.5,'#a8d4ee');gr.addColorStop(1,'#f7e3b8');
   octx.fillStyle=gr;octx.fillRect(0,0,W,H);
 }
 function gradeFilm(){
-  const v=octx.createRadialGradient(W/2,H*.46,H*.32,W/2,H*.52,H*.78);
-  v.addColorStop(0,'rgba(0,0,0,0)');
-  v.addColorStop(1,'rgba(18,14,10,.34)');
+  const v=octx.createRadialGradient(W/2,H*.46,H*.34,W/2,H*.52,H*.8);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(18,14,10,.22)');
   octx.fillStyle=v;octx.fillRect(0,0,W,H);
-  const g=octx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'rgba(70,110,160,.07)');
-  g.addColorStop(1,'rgba(255,150,70,.08)');
-  octx.fillStyle=g;octx.fillRect(0,0,W,H);
 }
 function gambarDOF(){
   camera.layers.set(1);
   renderer.setClearColor(0x000000,0);
   renderer.render(scene,camera);
-  octx.save();octx.filter='blur(8px)';
-  octx.drawImage(renderer.domElement,-26,-26,W+52,H+52);
+  octx.save();octx.filter='blur(7px)';
+  octx.drawImage(renderer.domElement,-24,-24,W+48,H+48);
   octx.restore();
   camera.layers.set(0);
   renderer.render(scene,camera);
   octx.drawImage(renderer.domElement,0,0,W,H);
   gradeFilm();
 }
-// subtitle karaoke: kata aktif kuning
 const FRASA=[
   [0.00,3.68,'Biji sekecil ini, dulu lebih mahal dari emas.'],
   [4.04,5.72,'Namanya pala, dari Kepulauan Banda.'],
@@ -250,88 +319,113 @@ function labelAtas(teks){
   octx.fillStyle='rgba(24,20,16,.82)';octx.fill();
   octx.fillStyle='#fff3dd';octx.fillText(teks,W/2,86);
 }
-const ramp=(t,a,b)=>easeInOut(clamp01((t-a)/(b-a)));
-const campur3=(a,b,p)=>[lerp(a[0],b[0],p),lerp(a[1],b[1],p),lerp(a[2],b[2],p)];
-// kunci kamera per frasa: [posisi, lihat]
-const KAM=[
-  [[0,2.7,13.0],[0,2.2,-1]],
-  [[2.2,3.0,11.5],[0,2.3,-1.2]],
-  [[-2.4,3.1,11.8],[0,2.2,-1.2]],
-  [[2.0,2.8,11.2],[0,2.0,-1]],
-  [[-2.0,3.0,11.4],[0,2.1,-1]],
-  [[0,2.8,10.8],[0,2.2,-1]],
+// teks hitungan di ruang adegan di atas timbangan (grammar GUMS)
+function teksHitungan(t){
+  if(t<2.2||t>4.1)return;
+  const p=easeInOut(clamp01((t-2.2)/.5))*(1-easeInOut(clamp01((t-3.7)/.4)));
+  octx.save();octx.globalAlpha=p;
+  octx.textAlign='center';octx.textBaseline='middle';
+  octx.font='900 74px Arial';
+  octx.lineWidth=12;octx.strokeStyle='rgba(24,20,16,.92)';
+  octx.strokeText('1 BIJI PALA > EMAS',W/2,1430);
+  octx.fillStyle='#ffd23e';octx.fillText('1 BIJI PALA > EMAS',W/2,1430);
+  octx.restore();
+}
+
+// Kamera SATU SHOT kontinu: kunci per batas frasa, interpolasi halus
+// antar kunci (tidak ada potong), drift hidup supaya tidak pernah diam.
+const KUNCI=[
+  // t, posisi, lihat — gerakan utama per segmen
+  [0.00,[ 7.0,4.0,15.6],[ 0.0,2.7,-3.2]], // lebar dermaga, orbit-masuk mulai
+  [3.68,[-2.6,3.2, 9.2],[ 0.0,3.1,-3.4]], // hook: papan banding memenuhi frame
+  [5.72,[ 3.6,3.4,12.4],[ 0.9,2.8,-4.0]], // orbit kanan: pohon pala + peta + BANDA
+  [9.18,[-3.1,2.7, 7.8],[-1.6,2.1,-1.8]],// push-in wajah hero terkejut + kartu LANGKA
+  [11.96,[-2.2,2.6, 6.8],[-3.9,2.0,-1.9]],// truck kiri insert tokoh sakit + plus
+  [14.32,[ 6.4,2.7, 8.6],[ 3.6,2.0,-1.3]],// tracking kanan insert daging taburan
+  [17.40,[ 3.4,4.0,15.4],[-0.6,2.8,-3.2]],// orbit pulang + mundur: rima visual timbangan
 ];
+function kameraDi(t){
+  let i=0;
+  while(i<KUNCI.length-2&&t>KUNCI[i+1][0])i++;
+  const [t0,p0,l0]=KUNCI[i],[t1,p1,l1]=KUNCI[i+1];
+  const p=easeInOut(clamp01((t-t0)/(t1-t0)));
+  const pos=[0,1,2].map(k=>lerp(p0[k],p1[k],p));
+  const lihat=[0,1,2].map(k=>lerp(l0[k],l1[k],p));
+  pos[0]+=Math.sin(t*.7)*.07;pos[1]+=Math.sin(t*.53)*.04;
+  return{pos,lihat};
+}
+const BATAS=[0,3.86,5.96,9.40,12.21,14.56,17.40];
+const ramp=(t,a,b)=>easeInOut(clamp01((t-a)/(b-a)));
+
 window.DUR=17.40;
 window.renderFrame=(t)=>{
-  kampung.update(t);
-  const seg=t<3.86?0:t<5.96?1:t<9.40?2:t<12.21?3:t<14.56?4:5;
-  const batas=[0,3.86,5.96,9.40,12.21,14.56,17.40];
-  const pSeg=clamp01((t-batas[seg])/(batas[seg+1]-batas[seg]));
-  // kamera cepat: pindah antar kunci 0,55 dtk di awal segmen + drift hidup
-  const pindah=seg===0?1:ramp(t,batas[seg],batas[seg]+.55);
-  const kA=KAM[Math.max(0,seg-1)],kB=KAM[seg];
-  const pos=campur3(kA[0],kB[0],pindah);
-  const lihat=campur3(kA[1],kB[1],pindah);
-  const zoom=1-.10*easeInOut(pSeg);
-  camera.position.set(pos[0]+Math.sin(t*.7)*.14,
-    pos[1]+Math.sin(t*.53)*.07,pos[2]*zoom);
-  camera.lookAt(lihat[0],lihat[1],lihat[2]);
+  const seg=t<BATAS[1]?0:t<BATAS[2]?1:t<BATAS[3]?2:t<BATAS[4]?3:t<BATAS[5]?4:5;
+  const pSeg=clamp01((t-BATAS[seg])/(BATAS[seg+1]-BATAS[seg]));
+  const k=kameraDi(t);
+  camera.position.set(k.pos[0],k.pos[1],k.pos[2]);
+  camera.lookAt(k.lihat[0],k.lihat[1],k.lihat[2]);
 
-  // tokoh berjubah presentasi frontal, bergeser per segmen
-  const heroX=[1.25,1.15,-1.2,-1.15,1.2,1.1][seg];
-  const heroX0=[1.25,1.25,1.15,-1.2,-1.15,1.2][seg];
-  hero.group.position.set(lerp(heroX0,heroX,pindah),.16,-.9);
-  hero.group.rotation.y=lerp([0,0,0,0,0,0][seg],0,1)+Math.sin(t*.6)*.05;
-  const pose=['presentasi','menunjuk','terkejut','menunjuk','presentasi','senyum'][seg];
-  hero.update(t,{pose:pose==='senyum'?'melambai':pose,
+  // dunia hidup persisten
+  lengan.rotation.z=-.055+Math.sin(t*1.15)*.028;
+  piringGrup.forEach(pg=>{pg.rotation.z=.055-Math.sin(t*1.15)*.028;});
+  kapal.position.y=.05+Math.sin(t*.9)*.09;
+  kapal.rotation.z=Math.sin(t*.7)*.025;
+  if(kapal.userData.bendera)kapal.userData.bendera.rotation.y=Math.sin(t*3.2)*.35;
+  gunungApi.userData.asap.forEach((a,i)=>{
+    a.position.x=Math.sin(i*1.7+t*.35)*.4+i*.12*Math.sin(t*.22);
+    a.scale.setScalar(1+Math.sin(t*.8+i)*.08);
+  });
+  pohon.rotation.z=Math.sin(t*.8)*.012;
+  if(bendera.userData.update)bendera.userData.update(t);
+  peta.update(t);
+  kartuPala.position.y=Math.sin(t*1.4)*.03;
+  kartuEmas.position.y=Math.cos(t*1.4)*.03;
+
+  // hero presenter: bergeser halus antar titik presentasi di set yang sama
+  const heroTitik=[[-1.35,-1.15],[-1.35,-1.15],[-1.5,-1.3],[-1.35,-1.15],[1.9,-1.0],[-2.6,0.3]];
+  const [hx,hz]=heroTitik[seg];
+  const [hx0,hz0]=heroTitik[Math.max(0,seg-1)];
+  const geser=seg===0?1:ramp(t,BATAS[seg],BATAS[seg]+.8);
+  hero.group.position.set(lerp(hx0,hx,geser),0,lerp(hz0,hz,geser));
+  hero.group.rotation.y=Math.sin(t*.6)*.06;
+  hero.update(t,{
+    pose:['presentasi','menunjuk','terkejut','menunjuk','presentasi','melambai'][seg],
     dariPose:['presentasi','presentasi','menunjuk','terkejut','menunjuk','presentasi'][seg],
-    campur:seg===0?1:ramp(t,batas[seg],batas[seg]+.45),
+    campur:seg===0?1:ramp(t,BATAS[seg],BATAS[seg]+.45),
     pakaian:'jubah-tradisional',
     ekspresi:['senyum','senyum','terkejut','biasa','senyum','senyum'][seg],
     bicara:1});
 
-  // properti per segmen, muncul membesar di awal segmen
-  const tampil=(obj,aktif,x,y,z,ry=0)=>{
-    const s=aktif?(.6+.4*ramp(t,batas[seg],batas[seg]+.4)):0.0001;
-    obj.visible=aktif;obj.scale.setScalar(s);
-    obj.position.set(x,y,z);obj.rotation.y=ry;
-  };
-  tampil(timbangan,seg===0,-1.25,.16,-.9);
-  lengan.rotation.z=-.20*ramp(t,.7,1.6)+Math.sin(t*2.2)*.015;
-  tampil(papanHarga,seg===0,-1.25,3.85,-1.1);
-  tampil(pohonPala,seg===1,-1.45,0,-1.6);
-  buah.forEach((b,i)=>{b.position.y=2.5+Math.sin(i*2.3+t*1.4)*.06;});
-  tampil(papanBanda,seg===1,-1.45,4.15,-1.8);
-  tampil(peti,seg===2,1.3,.16,-.9,-.15);
-  tampil(papanEropa,seg===2,1.3,2.6,-1.2);
-  tampil(papanWabah,seg===3,1.15,3.4,-1.2);
-  tampil(plus,seg===3,1.15,2.45,-.9);
-  plus.rotation.y=Math.sin(t*2)*.25;
-  sakit.group.visible=seg===3;
-  if(seg===3){
-    sakit.group.position.set(1.15,.16,-.9);
-    sakit.group.rotation.y=-.25;
-    sakit.update(t,{pose:'diam',dariPose:'diam',campur:1,
-      pakaian:'baju-koko',ekspresi:pSeg<.55?'setengah':'senyum',bicara:0});
+  // insert benda per frasa: penekanan animasi, properti tetap di set
+  biji.visible=seg<=1;
+  if(seg<=1){
+    biji.position.set(-.35,2.1+Math.sin(t*2)*.09,-.7);
+    biji.rotation.y=t*1.2;
+    biji.scale.setScalar(seg===0?1:.75);
   }
-  tampil(dagingGrup,seg===4,-1.25,.16,-.9);
-  tampil(papanDaging,seg===4,-1.25,3.7,-1.1);
+  const popLangka=seg===2?1+.12*Math.sin(Math.min(1,pSeg*2)*Math.PI):1;
+  kartuLangka.scale.setScalar(popLangka);
+  plus.scale.setScalar(seg===3?1+.15*Math.sin(t*4):.8);
+  plus.rotation.y=Math.sin(t*2)*.25;
+  sakit.update(t,{pose:'diam',dariPose:'diam',campur:1,
+    pakaian:'baju-koko',
+    ekspresi:seg===3&&pSeg>=.55?'senyum':'setengah',bicara:0});
   taburan.forEach((s,i)=>{
     const ph=((t*.55+i/26)%1);
-    s.position.set(Math.sin(i*7.3)*.42,2.35-ph*1.15,Math.cos(i*5.1)*.3+.25);
     s.visible=seg===4;
+    s.position.set(Math.sin(i*7.3)*.44,2.45-ph*1.2,Math.cos(i*5.1)*.32+.28);
   });
-  tampil(cermin,seg===5,-1.2,.16,-.9,.18);
-  tampil(papanMuda,seg===5,-1.2,3.7,-1.1);
   kilau.forEach((s,i)=>{
     const a=t*1.6+i/8*Math.PI*2;
-    s.position.set(Math.cos(a)*.85,1.75+Math.sin(a)*.85,.15);
-    s.rotation.y=t*3+i;s.visible=seg===5;
+    s.visible=seg===5;
+    s.position.set(Math.cos(a)*.92,1.82+Math.sin(a)*.92,.18);
+    s.rotation.y=t*3+i;
   });
 
-  latarLangit('#7fb2d9','#e8d9b8','#f4d9ae');
+  latarLangit();
   gambarDOF();
   labelAtas('PALA LEBIH MAHAL DARI EMAS — BAGIAN 1');
+  teksHitungan(t);
   subtitle(t);
   return 'ok';
 };
