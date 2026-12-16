@@ -53,8 +53,15 @@ const POSE = {
                 hipL:[0,0], lutL:0, hipR:[0,0], lutR:0, hipsY:0, badanX:-.03 },
   terkejut:   { shL:[.1,-2.5], elL:[0,-.3], shR:[.1,2.5], elR:[0,.3],
                 hipL:[.10,0], lutL:.14, hipR:[.10,0], lutR:.14, hipsY:-.05, badanX:.10 },
-  duduk:      { shL:[-.5,-.35], elL:[-.45,-.15], shR:[-.5,.35], elR:[-.45,.15],
-                hipL:[-1.4,.14], lutL:1.35, hipR:[-1.4,-.14], lutR:1.35, hipsY:-.48, badanX:-.04 },
+  // duduk ergonomis (perbaikan 16 Des 2026): paha horizontal
+  // persis (hip -90deg), lutut tekuk 90deg, betis tegak,
+  // sol sepatu y=0 persis (pinggul sendi .52 = betis .48 +
+  // setengah sepatu .04), punggung tegak, lengan ke depan
+  // bawah tangan di keyboard (sh -28deg, siku tekuk ~61deg
+  // forearm nyaris horizontal), kaki sejajar tanpa sebaran.
+  duduk:      { shL:[-.50,-.10], elL:[-1.07,.30], shR:[-.50,.10], elR:[-1.07,-.30],
+                hipL:[-Math.PI/2,0], lutL:Math.PI/2, hipR:[-Math.PI/2,0], lutR:Math.PI/2,
+                hipsY:-.48, badanX:0 },
   jalan:      { shL:[0,-.20], elL:[-.35,-.08], shR:[0,.20], elR:[-.35,.08],
                 hipL:[0,0], lutL:.02, hipR:[0,0], lutR:.02, hipsY:0, badanX:.05 },
 };
@@ -222,6 +229,24 @@ export function buatTokoh(THREE, opts = {}) {
       mat(warna,.92),0,0,0,null);
     o.scale.set(1,1,.82); if(tebal)outline(o,tebal); return o;
   }
+  // cangkang lathe sebagian keliling (phi 0=+z depan,
+  // phi PI=punggung): pakaian melingkar samping+belakang,
+  // celah depan untuk panel/terbuka. Perbaikan pakaian
+  // hanya-di-depan 16 Des 2026.
+  function latheSebagian(pts,warna,phiMulai,phiPanjang,tebal=.0125){
+    const o=mesh(new THREE.LatheGeometry(profilHalus(pts),72,
+      phiMulai,phiPanjang),mat(warna,.92),0,0,0,null);
+    o.scale.set(1,1,.82); if(tebal)outline(o,tebal); return o;
+  }
+  // batang penghubung dua titik (sambungan selempang di sisi badan)
+  function penghubung(a,b,r,warna,p){
+    const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b);
+    const arah=vb.clone().sub(va),len=arah.length();
+    const o=mesh(new THREE.CapsuleGeometry(r,len,8,20),mat(warna,.92),0,0,0,p);
+    o.position.copy(va.clone().add(vb).multiplyScalar(.5));
+    o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),arah.normalize());
+    o.scale.set(1,1,.55); return o;
+  }
   const PROFIL_PANJANG=[[.001,-.13],[.30,-.11],[.405,-.02],[.44,.20],
     [.44,.50],[.425,.70],[.365,.88],[.24,.985],[.001,1.005]];
   const PROFIL_ATAS=[[.001,.26],[.31,.26],[.425,.33],[.44,.50],
@@ -262,7 +287,7 @@ export function buatTokoh(THREE, opts = {}) {
     const o=mesh(new THREE.TorusGeometry(r,tube,20,72),mat(warna,.88),x,y,z,p);
     o.rotation.x=rx;o.scale.set(sx,sz,1);return o;
   }
-  function labelGen(x,y,z,p,skala=1){
+  function labelGen(x,y,z,p,skala=1,putarY=0){
     // label "Gen" putih garis kuning di dada (canvas texture)
     let tex=null;
     try{
@@ -277,7 +302,7 @@ export function buatTokoh(THREE, opts = {}) {
     if(!tex)return null;
     const o=new THREE.Mesh(new THREE.PlaneGeometry(.32*skala,.16*skala),
       new THREE.MeshBasicMaterial({map:tex,transparent:true}));
-    o.position.set(x,y,z);p.add(o);return o;
+    o.position.set(x,y,z);o.rotation.y=putarY;p.add(o);return o;
   }
   function lenganBaju(warna,r=.085,len=.16,y=-.10){
     // lengan baju pendek/panjang di kedua bahu
@@ -314,7 +339,11 @@ export function buatTokoh(THREE, opts = {}) {
     const F=.345; // z permukaan depan badan
     if(nama==='jubah-tradisional'){
       badan.add(lathePakaian(PROFIL_PANJANG,0x2e7f86));
-      kotak(.17,1.02,.055,0xf5f1e6,.02,.48,F+.025,badan,-.68,0,.009); // selempang diagonal
+      kotak(.17,1.02,.055,0xf5f1e6,.02,.48,F+.025,badan,-.68,0,.009); // selempang diagonal depan
+      kotak(.17,1.02,.055,0xf5f1e6,-.02,.48,-F-.025,badan,.68,0,.009); // selempang melingkar punggung
+      penghubung([.34,.88,.30],[.34,.08,-.30],.075,0xf5f1e6,badan);   // sambungan sisi kanan
+      penghubung([-.30,.08,.30],[-.30,.88,-.30],.075,0xf5f1e6,badan); // sambungan sisi kiri
+      kotak(.20,.07,.03,0xf5f1e6,0,.86,-F+.02,badan,0);           // kerah belakang
       cincin(.435,.038,0xf5f1e6,0,.30,0,badan);                  // sabuk putih
       kotak(.20,.07,.03,0xf5f1e6,0,.86,F-.02,badan,0);           // kerah silang
       lengan=lenganBaju(0x2e7f86,.075,.30,-.17);
@@ -332,6 +361,8 @@ export function buatTokoh(THREE, opts = {}) {
       for(let i=0;i<4;i++)sph(.022,mat(0x8a6d3b,.5),0,.82-i*.13,F+.02,badan);
       kotak(.16,.13,.025,0xe9dec6,-.20,.52,F-.01,badan,0,.18);    // saku dada
       cincin(.435,.03,0xd9c9a8,0,.02,0,badan);                    // lis bawah
+      cincin(.40,.018,0xd9c9a8,0,.80,0,badan);                    // seam bahu melingkar
+      kotak(.03,.55,.02,0xd9c9a8,0,.50,-F-.005,badan);            // garis tengah punggung
       lengan=lenganBaju(0xf3ead8,.07,.28,-.16);
       const peci=mesh(new THREE.CylinderGeometry(.365,.395,.24,64),
         mat(0x1a1a20,.75),0,.46,0,kepala);                       // peci hitam
@@ -339,7 +370,7 @@ export function buatTokoh(THREE, opts = {}) {
     }else if(nama==='kemeja-kantor'){
       badan.add(lathePakaian(PROFIL_PINGGUL,0x46505e));          // pinggul celana abu
       kakiPakaian=celanaDuaKaki(0x46505e,0x343c47);              // dua kaki celana tegak
-      badan.add(lathePakaian(PROFIL_ATAS,0xbcd6ea));             // kemeja biru muda
+      badan.add(lathePakaian(PROFIL_ATAS,0xa3c6e4));             // kemeja biru muda
       cincin(.435,.04,0x23262e,0,.34,0,badan);                    // ikat pinggang
       kotak(.025,.20,.02,0x23262e,0,.24,F-.01,badan);            // garis resleting pinggul
       kotak(.11,.07,.03,0xc9a227,0,.34,F+.01,badan);              // gesper
@@ -348,14 +379,19 @@ export function buatTokoh(THREE, opts = {}) {
       const dasi=kotak(.10,.44,.03,0xb03030,0,.60,F+.04,badan);   // dasi merah
       dasi.rotation.x=.04;
       kotak(.15,.12,.025,0xa9c6de,-.21,.62,F+.015,badan,0,.18);   // saku
-      lengan=lenganBaju(0xbcd6ea,.07,.30,-.17);
+      cincin(.405,.02,0x9dbfdd,0,.80,0,badan);                    // yoke bahu melingkar
+      kotak(.035,.42,.02,0x9dbfdd,0,.56,-F-.005,badan);           // lipit tengah punggung
+      kotak(.30,.09,.03,0xa9c6de,0,.93,-F+.03,badan);             // kerah belakang
+      lengan=lenganBaju(0xa3c6e4,.07,.30,-.17);
     }else if(nama==='kaos-santai'){
       badan.add(lathePakaian(PROFIL_PINGGUL,0x4a6fa5));          // pinggul jeans
       kakiPakaian=celanaDuaKaki(0x4a6fa5,0x3d5a80);              // dua kaki jeans tegak
       badan.add(lathePakaian(PROFIL_ATAS,0xf2b134));             // kaos kuning
       cincin(.215,.04,0xd98e1a,0,.95,0,badan,1,.85,Math.PI/2-.2); // kerah kaos
       cincin(.44,.045,0xffffff,0,.48,0,badan);                    // garis putih kaos
-      sph(.09,mat(0xe4572e,.8),0,.68,F-.01,badan).scale.set(1,1,.35); // motif lingkaran
+      sph(.09,mat(0xe4572e,.8),0,.68,F-.01,badan).scale.set(1,1,.35); // motif lingkaran depan
+      sph(.11,mat(0xe4572e,.8),0,.68,-F+.01,badan).scale.set(1,1,.35); // motif lingkaran punggung
+      sph(.055,mat(0xffffff,.8),0,.68,-F-.015,badan).scale.set(1,1,.35);
       lengan=lenganBaju(0xf2b134,.095,.10,-.07);                  // lengan pendek
     }else if(nama==='jaket-hoodie'){
       badan.add(lathePakaian(PROFIL_PINGGUL,0x33383f));          // pinggul celana gelap
@@ -367,23 +403,36 @@ export function buatTokoh(THREE, opts = {}) {
         const tali=cap(.018,.20,mat(0xffffff,.7),.09*s,.78,F+.01,badan);
         tali.rotation.z=.12*s;sph(.028,mat(0xffffff,.7),.115*s,.67,F+.015,badan);
       }
+      cincin(.405,.02,0xc7431f,0,.80,0,badan);                    // seam bahu melingkar
+      kotak(.34,.34,.04,0xd64f24,0,.58,-F+.01,badan);             // panel punggung hoodie
       lengan=lenganBaju(0xe4572e,.08,.30,-.17);
       const hood=bolaSkala(.46,0xe4572e,0,.10,-.30,1,1.05,.75,kepala); // hood di belakang
       cincin(.42,.10,0xd64f24,0,-.16,-.06,kepala,1,.9,Math.PI/2-.45);  // kerah hood
       cincin(.30,.07,0xc7431f,0,.94,-.04,badan,1,.85,Math.PI/2-.3);    // lis hood leher
       void hood;
     }else if(nama==='rompi-gen'){
-      for(const s of [-1,1]){                                     // panel rompi tosca
+      // cangkang melingkar samping+punggung (celah depan
+      // +-34deg untuk panel terbuka): rompi utuh 360deg
+      badan.add(latheSebagian(
+        [[.001,.26],[.32,.26],[.43,.34],[.445,.52],[.43,.72],[.37,.89],[.25,.985],[.001,1.005]],
+        0x0f9b94,.60,Math.PI*2-1.20));
+      for(const s of [-1,1]){                                     // panel rompi tosca depan
         kotak(.30,.66,.09,0x0f9b94,.215*s,.60,.27,badan,0,-.22*s,.012); // panel + border
         kotak(.20,.16,.04,0x0c7f7a,.215*s,.38,.325,badan,0,-.22*s); // kantong
+        kotak(.20,.14,.30,0x0c7f7a,.30*s,.94,0,badan,0,0,.01);    // tali bahu depan-belakang
       }
-      cincin(.435,.035,0x0c7f7a,0,.28,0,badan);                   // lis bawah rompi
+      kotak(.52,.50,.05,0x0c7f7a,0,.62,-F+.005,badan);            // panel punggung rompi
+      cincin(.435,.035,0x0c7f7a,0,.28,0,badan);                   // lis bawah rompi melingkar
       labelGen(.215,.74,.345,badan,1);                            // label Gen dada kiri tokoh
+      labelGen(0,.70,-F-.03,badan,1.35,Math.PI);                  // label Gen besar punggung
     }else if(nama==='adat-sulawesi'){
       badan.add(lathePakaian(PROFIL_BAWAH,0x7a1f2b));            // sarung merah marun
       for(let i=0;i<3;i++)cincin(.44-i*.012,.022,0xc9a227,0,.06+i*.13,0,badan); // garis emas sarung
       badan.add(lathePakaian(PROFIL_ATAS,0x8e2434));             // baju adat merah
-      kotak(.16,1.0,.055,0xc9a227,.02,.50,F+.025,badan,.68,0,.009); // selempang emas
+      kotak(.16,1.0,.055,0xc9a227,.02,.50,F+.025,badan,.68,0,.009); // selempang emas depan
+      kotak(.16,1.0,.055,0xc9a227,-.02,.50,-F-.025,badan,-.68,0,.009); // selempang melingkar punggung
+      penghubung([-.30,.90,.30],[-.30,.10,-.30],.07,0xc9a227,badan);
+      penghubung([.34,.10,.30],[.34,.90,-.30],.07,0xc9a227,badan);
       cincin(.435,.045,0xc9a227,0,.32,0,badan);                   // sabuk emas
       sph(.055,mat(0xc9a227,.35),-.18,.74,F+.01,badan).scale.set(1,1,.45); // bros emas
       lengan=lenganBaju(0x8e2434,.075,.24,-.14);
@@ -399,6 +448,9 @@ export function buatTokoh(THREE, opts = {}) {
       kotak(.10,.09,.035,0xb03030,0,.88,F+.035,badan);            // simpul dasi merah
       kotak(.09,.34,.03,0xb03030,0,.65,F+.04,badan);              // dasi merah
       kotak(.13,.10,.025,0xf2b134,.21,.68,F-.005,badan,0,-.18);   // badge kuning
+      cincin(.405,.02,0xdcdcdc,0,.80,0,badan);                    // yoke bahu melingkar
+      kotak(.30,.09,.03,0xe8e8e8,0,.93,-F+.03,badan);             // kerah belakang
+      kotak(.26,.16,.025,0xb03030,0,.64,-F-.005,badan);           // panel nama punggung
       lengan=lenganBaju(0xffffff,.09,.10,-.07);                   // lengan pendek
       bolaSkala(.50,0xb03030,0,.34,0,1,.58,.92,kepala);           // topi merah
       const lidah=mesh(new THREE.CylinderGeometry(.30,.30,.03,56),
@@ -439,14 +491,17 @@ export function buatTokoh(THREE, opts = {}) {
     const napas=Math.sin(t*2.0+seed), goyang=Math.sin(t*1.5+seed*2);
     const skala=state.skala??1, sq=state.squash??1;
     group.scale.set(skala/Math.sqrt(Math.max(.6,sq)),skala*sq,skala/Math.sqrt(Math.max(.6,sq)));
-    hips.position.y=1.02+P.hipsY+napas*.014;
-    spine.rotation.x=P.badanX+napas*.018;
-    spine.rotation.z=goyang*.022;
+    const bobotDuduk=(nama==='duduk'?easeInOut(clamp01(state.campur??1)):0)+
+      (dari==='duduk'&&nama!=='duduk'?1-easeInOut(clamp01(state.campur??1)):0);
+    const redam=1-bobotDuduk*.92;   // duduk: kontak kursi/lantai stabil
+    hips.position.y=1.02+P.hipsY+napas*.014*redam;
+    spine.rotation.x=P.badanX+napas*.018*redam;
+    spine.rotation.z=goyang*.022*redam;
     spine.scale.y=1+napas*.012;
     headG.rotation.z=Math.sin(t*.85+seed)*.045+goyang*.02;
     headG.rotation.x=Math.sin(t*2.4+seed)*.022+bicara*Math.sin(t*5.0)*.03;
     headG.rotation.y=Math.sin(t*.8+seed)*.05;
-    headG.position.y=1.40+napas*.015;
+    headG.position.y=1.40+napas*.015*redam;
 
     let shL=[...P.shL],elL=[...P.elL],shR=[...P.shR],elR=[...P.elR];
     let hipL=[...P.hipL],hipR=[...P.hipR],lutL=P.lutL,lutR=P.lutR;
