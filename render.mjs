@@ -1,7 +1,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
 import puppeteer from 'puppeteer-core';
-const FPS=30, DUR=10.00, TOTAL=Math.ceil(DUR*FPS);
-const CHUNKS={0:[0,149],150:[150,299]};
+const FPS=30, DUR=12.00, TOTAL=Math.ceil(DUR*FPS);
+const CHUNKS={0:[0,178],179:[179,357],358:[358,359]};
 const rawFrom=Number(process.env.FROM||0);
 const [from,to]=CHUNKS[rawFrom]||[rawFrom,Math.min(Number(process.env.TO||TOTAL-1),TOTAL-1)];
 const outDir=process.env.OUT||'frames'; fs.mkdirSync(outDir,{recursive:true});
