@@ -1165,6 +1165,6 @@ export async function buatKitDuniaRealistis(THREE, baseTex = './tex/') {
   return {
     jalanan, warung, gerobakBakso, skuter, rumah, palem, pohon,
     bendera, mejaKantor, kursiKantor, papanNama, tiangLampu,
-    gunung, awan, matahari, papanTeks, duniaKampung, ruangKantor,
+    gunung, awan, matahari, papanTeks, duniaKampung, ruangKantor, pbr,
   };
 }

@@ -3,26 +3,27 @@
 // + grafik realistis terkunci. Semua builder: {group, update(t)} deterministik.
 // Elemen latar ditandai userData.latar=true untuk DOF blur (grammar Typemotion).
 export function buatKitDuniaPala(THREE, D) {
+  const pbr = D && D.pbr ? D.pbr : null;
   const M = {
-    emas: new THREE.MeshStandardMaterial({ color: 0xf2c230, metalness: .9, roughness: .25 }),
-    krom: new THREE.MeshStandardMaterial({ color: 0xd9dee2, metalness: .9, roughness: .2 }),
-    kayu: new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: .85 }),
-    kayuTua: new THREE.MeshStandardMaterial({ color: 0x5d3a1e, roughness: .9 }),
-    pala: new THREE.MeshStandardMaterial({ color: 0x6e3b1e, roughness: .6 }),
-    fuli: new THREE.MeshStandardMaterial({ color: 0xc23b2a, roughness: .55 }),
-    daun: new THREE.MeshStandardMaterial({ color: 0x2e6b34, roughness: .8 }),
+    emas: new THREE.MeshStandardMaterial({ color: 0xf2c230, metalness: .95, roughness: .22 }),
+    krom: new THREE.MeshStandardMaterial({ color: 0xd9dee2, metalness: .95, roughness: .18 }),
+    kayu: pbr ? pbr('kayu', { rx: 2, ry: 1, tint: 0xb98a5e }) : new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: .85 }),
+    kayuTua: pbr ? pbr('kayu', { rx: 3, ry: 1, tint: 0x9a7448 }) : new THREE.MeshStandardMaterial({ color: 0x5d3a1e, roughness: .9 }),
+    pala: new THREE.MeshStandardMaterial({ color: 0x6e3b1e, roughness: .55 }),
+    fuli: new THREE.MeshStandardMaterial({ color: 0xc23b2a, roughness: .5 }),
+    daun: pbr ? pbr('daunHutan', { rx: 3, ry: 2, tint: 0x9fbf8a }) : new THREE.MeshStandardMaterial({ color: 0x2e6b34, roughness: .8 }),
     rumput: new THREE.MeshStandardMaterial({ color: 0x4a7c3a, roughness: .95 }),
     pasir: new THREE.MeshStandardMaterial({ color: 0xe3cf9e, roughness: .95 }),
-    laut: new THREE.MeshStandardMaterial({ color: 0x1d6f8e, roughness: .25, metalness: .1, emissive: 0x0d3d52, emissiveIntensity: .35 }),
-    batu: new THREE.MeshStandardMaterial({ color: 0x6b5a4a, roughness: .95 }),
+    laut: new THREE.MeshStandardMaterial({ color: 0x1d6f8e, roughness: .18, metalness: .05, emissive: 0x0d3d52, emissiveIntensity: .3 }),
+    batu: pbr ? pbr('batu', { rx: 4, ry: 2, tint: 0xb8a88e }) : new THREE.MeshStandardMaterial({ color: 0x6b5a4a, roughness: .95 }),
     lava: new THREE.MeshStandardMaterial({ color: 0xff5a1e, emissive: 0xff4400, emissiveIntensity: 1.6, roughness: .4 }),
-    layar: new THREE.MeshStandardMaterial({ color: 0xf3ead2, roughness: .8, side: THREE.DoubleSide }),
-    merah: new THREE.MeshStandardMaterial({ color: 0xa83226, roughness: .6 }),
-    putih: new THREE.MeshStandardMaterial({ color: 0xf5f0e2, roughness: .8 }),
-    bata: new THREE.MeshStandardMaterial({ color: 0x8a4a34, roughness: .9 }),
-    karung: new THREE.MeshStandardMaterial({ color: 0xb59a68, roughness: .95 }),
-    gedung: new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: .7 }),
-    gedung2: new THREE.MeshStandardMaterial({ color: 0x6e7a88, roughness: .7 }),
+    layar: new THREE.MeshStandardMaterial({ color: 0xf3ead2, roughness: .92, side: THREE.DoubleSide }),
+    merah: new THREE.MeshStandardMaterial({ color: 0xa83226, roughness: .75 }),
+    putih: new THREE.MeshStandardMaterial({ color: 0xf5f0e2, roughness: .85 }),
+    bata: pbr ? pbr('bata', { rx: 3, ry: 2 }) : new THREE.MeshStandardMaterial({ color: 0x8a4a34, roughness: .9 }),
+    karung: pbr ? pbr('plester', { rx: 2, ry: 2, tint: 0xc7a878 }) : new THREE.MeshStandardMaterial({ color: 0xb59a68, roughness: .95 }),
+    gedung: pbr ? pbr('beton', { rx: 1, ry: 3, tint: 0xaeb8c4 }) : new THREE.MeshStandardMaterial({ color: 0x8d99a6, roughness: .7 }),
+    gedung2: pbr ? pbr('beton', { rx: 1, ry: 3, tint: 0x8b98a8 }) : new THREE.MeshStandardMaterial({ color: 0x6e7a88, roughness: .7 }),
     jendela: new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb84d, emissiveIntensity: .8, roughness: .3 }),
   };
   function mesh(geo, mat, x = 0, y = 0, z = 0) {
@@ -221,22 +222,108 @@ export function buatKitDuniaPala(THREE, D) {
     }
     return g;
   }
+  function teksturLayar() {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#efe3c8'; c.fillRect(0, 0, 512, 512);
+    let sd = 99; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 2600; i++) { // serat kain
+      c.fillStyle = `rgba(${150 + r() * 60 | 0},${125 + r() * 45 | 0},85,${.08 + r() * .15})`;
+      c.fillRect(r() * 512, r() * 512, 6 + r() * 22, 1.4);
+    }
+    for (let y = 64; y < 512; y += 64) { // jahitan panel layar
+      c.strokeStyle = 'rgba(120,95,60,.55)'; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(0, y); c.lineTo(512, y); c.stroke();
+      c.strokeStyle = 'rgba(90,70,45,.8)'; c.lineWidth = 1.2; c.setLineDash([7, 6]);
+      c.beginPath(); c.moveTo(0, y + 5); c.lineTo(512, y + 5); c.stroke(); c.setLineDash([]);
+    }
+    for (let i = 0; i < 26; i++) { // noda usia
+      const g = c.createRadialGradient(r() * 512, r() * 512, 0, r() * 512, r() * 512, 40 + r() * 90);
+      g.addColorStop(0, 'rgba(140,110,70,.16)'); g.addColorStop(1, 'rgba(140,110,70,0)');
+      c.fillStyle = g; c.fillRect(0, 0, 512, 512);
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    return tex;
+  }
+  let texLayar = null;
   function kapal(s = 1) {
     const g = new THREE.Group();
-    const lambung = mesh(new THREE.CylinderGeometry(1.5 * s, .55 * s, 1.1 * s, 4, 1), M.kayuTua, 0, .55 * s, 0);
-    lambung.rotation.y = Math.PI / 4; lambung.scale.set(1.9, 1, .62); g.add(lambung);
-    g.add(mesh(new THREE.BoxGeometry(3.4 * s, .18 * s, 1.15 * s), M.kayu, 0, 1.12 * s, 0));
-    g.add(mesh(new THREE.BoxGeometry(.9 * s, .7 * s, 1.0 * s), M.kayu, -1.25 * s, 1.5 * s, 0));
-    for (const [mx, mh] of [[.55, 3.6], [-.75, 3.0]]) {
-      g.add(mesh(new THREE.CylinderGeometry(.05 * s, .07 * s, mh * s, 10), M.kayuTua, mx * s, (1.1 + mh / 2) * s, 0));
-      const layar = mesh(new THREE.PlaneGeometry(1.5 * s, 1.7 * s, 8, 8), M.layar, mx * s, (1.1 + mh - 1.05) * s, .06 * s);
-      const pos = layar.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin((pos.getX(i) / (1.5 * s) + .5) * Math.PI) * .28 * s);
-      layar.geometry.computeVertexNormals(); g.add(layar);
-      const palang = mesh(new THREE.CylinderGeometry(.035 * s, .035 * s, 1.7 * s, 8), M.kayuTua, mx * s, (1.1 + mh - .18) * s, 0);
-      palang.rotation.z = Math.PI / 2; g.add(palang);
+    if (!texLayar) texLayar = teksturLayar();
+    const matLayar = new THREE.MeshStandardMaterial({ map: texLayar, bumpMap: texLayar,
+      bumpScale: .35, roughness: .94, side: THREE.DoubleSide });
+    // lambung melengkung: lathe profil perut kapal, dipipihkan + runcing haluan
+    const profil = [[.02,0],[.42,.06],[.78,.28],[1.02,.62],[1.08,1.0],[1.0,1.32],[.9,1.5]]
+      .map(q => new THREE.Vector2(q[0] * s, q[1] * s));
+    const lambung = mesh(new THREE.LatheGeometry(profil, 36), M.kayuTua, 0, -.18 * s, 0);
+    lambung.scale.set(1.85, 1, .58);
+    { // haluan/buritan naik melengkung
+      const pos = lambung.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i);
+        pos.setY(i, y + Math.pow(Math.abs(x) / (1.08 * s), 3) * .34 * s);
+      }
+      lambung.geometry.computeVertexNormals();
     }
-    const benderaK = mesh(new THREE.PlaneGeometry(.62 * s, .4 * s), M.merah, .9 * s, 4.85 * s, 0);
+    g.add(lambung);
+    // lis lambung + garis air
+    for (const [yy, mm] of [[1.28, M.kayu], [.52, M.merah]]) {
+      const lis = mesh(new THREE.TorusGeometry(1.02 * s, .045 * s, 8, 40), mm, 0, yy * s, 0);
+      lis.rotation.x = Math.PI / 2; lis.scale.set(1.85, .58, 1); g.add(lis);
+    }
+    // geladak papan + pagar + kabin buritan berjendela
+    g.add(mesh(new THREE.BoxGeometry(3.3 * s, .16 * s, 1.12 * s), M.kayu, 0, 1.34 * s, 0));
+    for (const sz of [-.52, .52]) {
+      g.add(mesh(new THREE.BoxGeometry(3.2 * s, .3 * s, .07 * s), M.kayuTua, 0, 1.55 * s, sz * s));
+      for (let i = 0; i < 7; i++)
+        g.add(mesh(new THREE.CylinderGeometry(.03 * s, .03 * s, .34 * s, 8), M.kayuTua,
+          (-1.45 + i * .48) * s, 1.58 * s, sz * s));
+    }
+    const kabin = mesh(new THREE.BoxGeometry(1.0 * s, .85 * s, 1.0 * s), M.kayu, -1.3 * s, 1.82 * s, 0);
+    g.add(kabin);
+    g.add(mesh(new THREE.BoxGeometry(1.12 * s, .1 * s, 1.12 * s), M.kayuTua, -1.3 * s, 2.3 * s, 0));
+    for (let i = 0; i < 3; i++)
+      g.add(mesh(new THREE.BoxGeometry(.2 * s, .26 * s, .04 * s), M.jendela,
+        (-1.62 + i * .32) * s, 1.9 * s, .52 * s));
+    // tiang + layar kain menggelembung + palang + tali-temali
+    const taliMat = new THREE.LineBasicMaterial({ color: 0x2e2118, transparent: true, opacity: .75 });
+    const tali = (a, b) => {
+      const geo = new THREE.BufferGeometry().setFromPoints(
+        [new THREE.Vector3(...a), new THREE.Vector3(...b)]);
+      g.add(new THREE.Line(geo, taliMat));
+    };
+    for (const [mx, mh, lw] of [[.6, 3.9, 1.75], [-.8, 3.2, 1.45]]) {
+      g.add(mesh(new THREE.CylinderGeometry(.045 * s, .075 * s, mh * s, 12), M.kayuTua,
+        mx * s, (1.3 + mh / 2) * s, 0));
+      const layar = mesh(new THREE.PlaneGeometry(lw * s, 1.85 * s, 18, 14), matLayar,
+        mx * s, (1.3 + mh - 1.12) * s, .1 * s);
+      const pos = layar.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const u = pos.getX(i) / (lw * s) + .5, v = pos.getY(i) / (1.85 * s) + .5;
+        pos.setZ(i, Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * .42 * s);
+      }
+      layar.geometry.computeVertexNormals(); g.add(layar);
+      for (const yy of [1.3 + mh - .16, 1.3 + mh - 2.06]) {
+        const palang = mesh(new THREE.CylinderGeometry(.032 * s, .032 * s, (lw + .25) * s, 8),
+          M.kayuTua, mx * s, yy * s, .04 * s);
+        palang.rotation.z = Math.PI / 2; g.add(palang);
+      }
+      const puncak = [mx * s, (1.3 + mh) * s, 0];
+      tali(puncak, [1.95 * s, 1.75 * s, 0]);
+      tali(puncak, [-1.85 * s, 2.3 * s, 0]);
+      tali(puncak, [mx * s - lw * .55 * s, 1.45 * s, .52 * s]);
+      tali(puncak, [mx * s + lw * .55 * s, 1.45 * s, .52 * s]);
+      tali(puncak, [mx * s - lw * .55 * s, 1.45 * s, -.52 * s]);
+      tali(puncak, [mx * s + lw * .55 * s, 1.45 * s, -.52 * s]);
+    }
+    // cucur haluan miring + lentera buritan
+    const cucur = mesh(new THREE.CylinderGeometry(.035 * s, .05 * s, 1.5 * s, 10), M.kayuTua,
+      2.05 * s, 1.95 * s, 0);
+    cucur.rotation.z = -1.05; g.add(cucur);
+    tali([2.62 * s, 2.55 * s, 0], [.6 * s, 5.2 * s, 0]);
+    const lentera = mesh(new THREE.SphereGeometry(.13 * s, 14, 10), M.jendela, -1.95 * s, 2.45 * s, 0);
+    g.add(lentera);
+    const benderaK = mesh(new THREE.PlaneGeometry(.62 * s, .4 * s, 8, 4), M.merah, .95 * s, 5.35 * s, 0);
     g.add(benderaK); g.userData.bendera = benderaK;
     return g;
   }
