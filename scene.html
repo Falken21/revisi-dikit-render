@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="utf-8">
-<title>Yang Lain Bisa — Kantor Ep.3 Bagian 1 (frasa 1-6)</title>
+<title>Yang Lain Bisa — Kantor Ep.3 Bagian 2 (frasa 7-11)</title>
 <style>html,body{margin:0;padding:0;background:#000}
 canvas{display:block}</style></head>
 <body><canvas id="out" width="1080" height="1920"></canvas>
@@ -9,11 +9,10 @@ import * as THREE from 'three';
 import { buatTokoh, clamp01, lerp, easeInOut } from './kit-setau.js';
 import { buatKitDuniaRealistis } from './kit-dunia-realistis.js';
 
-// BAGIAN 1 frasa 1-6 DUR 16.50 — timing narasi FINAL
-// ElevenLabs Alfin: 1 hook 0.00-3.56, 2 Raka cepat
-// 3.56-5.62, 3 bos tersenyum 5.62-7.88, 4 sekalian Dimas
-// 7.88-10.50, 5 Dimas main gim 10.96-12.78, 6 protes
-// 13.14-16.16. Dunia kantor BARU open-plan luas.
+// BAGIAN 2 frasa 7-11 DUR 12.04 lokal (global 16.50-28.54)
+// 7 jebakan 0-2.10, 8 bukan motivasi 2.32-5.30,
+// 9 tugas Sinta 5.30-8.14, 10 pulang 17 8.14-9.94,
+// 11 Raka 21 9.94-12.04.
 // Grafik upgrade kantor realistis: PBR foto, cahaya hangat
 // jendela + fill dingin, ACES, DOF latar, grade film.
 // Monitor menghadap karakter lurus, duduk menempel kursi,
@@ -207,42 +206,44 @@ function buatKantor(seg){
   }
   return g;
 }
-const tempat=[];for(let i=0;i<6;i++)tempat.push(buatKantor(i));
+const tempat=[];for(let i=0;i<5;i++)tempat.push(buatKantor(i));
 
-// tumpukan kertas/folder di meja Raka per segmen
 function tumpukan(parent,x,z,n,mat){
   const g=new THREE.Group();g.position.set(x,.86,z);parent.add(g);
-  for(let i=0;i<n;i++){
-    const k=box(.62,.045,.85,i%3===2?mat:MAT.kertas,(i%2?.03:-.03),.03+i*.05,0,g);
-    k.rotation.y=(i%3-1)*.09;
-  }
+  for(let i=0;i<n;i++){const k=box(.62,.045,.85,i%3===2?mat:MAT.kertas,(i%2?.03:-.03),.03+i*.05,0,g);k.rotation.y=(i%3-1)*.09;}
   return g;
 }
-const tumpukHook=tumpukan(tempat[0],-1.05,-.95,7,MAT.merah);
-tumpukan(tempat[1],-1.05,-.95,2,MAT.biru);
-const folderDimas=tumpukan(tempat[3],.4,-.4,6,MAT.merah); // di tangan bos, digerakkan
-tumpukan(tempat[3],-1.05,-.95,3,MAT.biru);
-tumpukan(tempat[5],-1.05,-.95,9,MAT.merah);
-// centang selesai seg2: lingkaran hijau + centang putih
-const centang=new THREE.Group();centang.position.set(-2.1,2.9,-1.2);tempat[1].add(centang);
-cyl(.42,.42,.07,MAT.hijau,0,0,0,centang).rotation.x=Math.PI/2;
-const c1=box(.34,.11,.05,MAT.kertas,-.12,-.08,.06,centang);c1.rotation.z=-.7;
-const c2=box(.55,.11,.05,MAT.kertas,.12,.06,.06,centang);c2.rotation.z=.65;
-// HP gim Dimas seg5 + bintang skor
-const hp=new THREE.Group();tempat[4].add(hp);
-box(.34,.58,.05,MAT.besi,0,0,0,hp);
-box(.29,.5,.02,MAT.layarGim,0,0,.035,hp).castShadow=false;
-const bintang=[];
-for(let i=0;i<5;i++){
-  const b=sph(.09,new THREE.MeshStandardMaterial({color:0xffc92e,emissive:0xffaa00,emissiveIntensity:.8,roughness:.4}),
-    0,0,0,tempat[4]);
-  bintang.push(b);
+// props Bagian2
+tumpukan(tempat[0],-1.05,-.95,9,MAT.merah);
+const folderJebak=tumpukan(tempat[1],-1.05,-.95,10,MAT.merah);
+// tali perangkap visual di atas folder seg8
+const tali=new THREE.Group();tempat[1].add(tali);
+const taliMat=new THREE.MeshStandardMaterial({color:0xc9a227,roughness:.5,emissive:0x6e5510});
+const ring=mesh(new THREE.TorusGeometry(.44,.04,12,40),taliMat,-1.05,1.62,-.95,tali);
+ring.rotation.x=Math.PI/2.25;
+for(let i=0;i<4;i++){const a=i/4*Math.PI*2;const t=box(.045,.72,.045,taliMat,-1.05+Math.cos(a)*.40,1.25,-.95+Math.sin(a)*.40,tali);t.rotation.z=Math.cos(a)*.35;t.rotation.x=-Math.sin(a)*.35;}
+tumpukan(tempat[2],-1.05,-.95,5,MAT.biru);
+const folderSinta=tumpukan(tempat[2],.2,-2.6,7,new THREE.MeshStandardMaterial({color:0xd6336c,roughness:.7}));
+tumpukan(tempat[3],-1.05,-.95,12,MAT.merah);
+tumpukan(tempat[4],-1.05,-.95,14,MAT.merah);
+// tas Sinta seg10
+const tas=new THREE.Group();tempat[3].add(tas);
+box(.55,.7,.22,new THREE.MeshStandardMaterial({color:0x7a2d4f,roughness:.8}),0,0,0,tas);
+const taliTas=mesh(new THREE.TorusGeometry(.28,.035,10,28),MAT.besi,0,.42,0,tas);
+// lampu meja menyala seg11
+const lampuMeja=new THREE.Group();lampuMeja.position.set(-3.05,.86,-1.35);tempat[4].add(lampuMeja);
+cyl(.16,.2,.06,MAT.besi,0,.03,0,lampuMeja);
+const tangkai=cyl(.03,.03,.85,MAT.besi,.12,.45,0,lampuMeja);tangkai.rotation.z=-.35;
+cyl(.13,.24,.3,new THREE.MeshStandardMaterial({color:0x2e4a3e,roughness:.5,emissive:0xffc98a,emissiveIntensity:.35}),.3,.9,0,lampuMeja);
+sph(.1,new THREE.MeshStandardMaterial({color:0xffe2ae,emissive:0xffc98a,emissiveIntensity:2.2,roughness:.4}),.3,.78,0,lampuMeja).castShadow=false;
+const cahayaMeja=new THREE.PointLight(0xffc98a,0,9,1.6);cahayaMeja.position.set(-2.7,1.8,-1.2);tempat[4].add(cahayaMeja);
+// pintu keluar kanan seg10/11 latar
+for(const sg of[3,4]){
+  const pintu=new THREE.Group();pintu.position.set(4.9,0,-6.55);tempat[sg].add(pintu);latar(pintu);
+  box(1.5,3.4,.12,MAT.kayu,0,1.7,0,pintu);
+  box(1.1,1.1,.05,MAT.kacaHangat,0,2.45,.08,pintu).castShadow=false;
+  sph(.07,MAT.besi,-.55,1.65,.12,pintu);
 }
-// tanda tanya / keringat protes seg6: bola kecil biru jatuh
-const keringat=[];
-for(let i=0;i<3;i++)
-  keringat.push(sph(.07,new THREE.MeshStandardMaterial({color:0x5aa8e8,roughness:.2}),0,0,0,tempat[5]));
-
 // ---------- PAPAN POP stempel: satu per frasa ----------
 const easeOutBack=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
 const papanPop=[];
@@ -253,12 +254,11 @@ function buatPapanPop(seg,teks,sub,bg,w,tMasuk,tKeluar,miring=0,px=-.2){
   papanPop.push({p,tMasuk,tKeluar,y:4.95,miring});
   return p;
 }
-buatPapanPop(0,'RAJIN','DIHUKUM','#a83226',2.45,1.8,3.55,.05,-0.82);
-buatPapanPop(1,'SELESAI','PALING CEPAT','#14532d',2.8,3.95,5.65,-.05,-.55);
-buatPapanPop(2,'BOS','ADA MAUNYA','#7a2d1e',2.15,6.15,7.9,.05,.28);
-buatPapanPop(3,'SEKALIAN','PUNYA DIMAS','#a83226',2.55,8.9,10.60,-.05,-.55);
-buatPapanPop(4,'DIMAS','LAGI MAIN GIM','#1e3a6e',2.7,11.10,12.82,.06,.15);
-buatPapanPop(5,'BUKAN','TUGAS SAYA, PAK','#7a2d1e',2.9,13.75,16.28,-.05,-.35);
+buatPapanPop(0,'YANG LAIN','BISA?','#7a2d1e',2.9,.35,2.05,.05,.15);
+buatPapanPop(1,'MOTIVASI?','BUKAN, ITU JEBAKAN','#a83226',2.72,2.75,5.22,-.05,-.15);
+buatPapanPop(2,'TUGAS SINTA','PINDAH KE RAKA','#a83226',3.2,5.75,8.06,.05,-.25);
+buatPapanPop(3,'PULANG','17.00','#14532d',2.35,8.45,9.86,-.05,3.35);
+buatPapanPop(4,'PULANG','21.00','#1e3a6e',2.35,10.35,11.96,.05,-.55);
 
 // karakter aktif: Raka, Bos, Dimas
 // WARNA BAJU TIAP PEGAWAI BERBEDA JELAS (Falken 16 Des):
@@ -430,73 +430,37 @@ function gambarDOF(){
   gradeFilm();
 }
 
-// HARD CUT antar frasa/tempat
-const BATAS=[0,3.50,5.60,7.85,10.75,12.95,16.50];
+// HARD CUT antar frasa
+const BATAS=[0,2.10,5.30,8.14,9.94,12.04];
 const ramp=(t,a,b)=>easeInOut(clamp01((t-a)/(b-a)));
-// TRANSISI KAMERA VARIATIF (Falken 16 Des) — 24 teknik,
-// satu gerakan utama per frasa, papan utuh, kamera tidak
-// menutupi narasi. Peta lengkap di README.md:
-//  frasa1 ORBIT ke POV monitor Raka
-//  frasa2 PEDESTAL naik + TRACKING Raka bangkit
-//  frasa3 DOLLY IN ke bos masuk
-//  frasa4 TRUCK lateral mengikuti folder bos->Raka
-//  frasa5 WHIP PAN cepat Raka->Dimas main gim
-//  frasa6 CRASH ZOOM stempel + RACK FOCUS papan->tokoh
+// frasa7 DOLLY ZOOM bos, 8 TILT folder+handheld,
+// 9 TRUCK folder Sinta, 10 PAN Sinta pulang, 11 CRANE gelap
 function kameraFrasa(seg,t,pSeg){
-  const X=seg*JARAK;
-  let pos,lihat,fov=42,blur=8;
-  if(seg===0){ // ORBIT: busur dari samping-belakang Raka
-    // memutar ke belakang bahu menghadap monitor (POV),
-    // radius menyusut pelan, papan hook tetap utuh di atas.
-    const a=lerp(-.62,.10,easeInOut(pSeg)),r=lerp(8.6,7.4,pSeg);
-    const cx=-1.55,cz=-.55;
-    pos=[X+cx+Math.sin(a)*r,lerp(2.95,2.65,pSeg),cz+Math.cos(a)*r];
-    lihat=[X+lerp(-1.5,-1.35,pSeg),2.05,-1.05];
-  }else if(seg===1){ // PEDESTAL + TRACKING: kamera naik
-    // mengikuti Raka bangkit presentasi, bergeser kanan.
-    const e=easeInOut(pSeg);
-    pos=[X+lerp(-3.3,-2.3,e),lerp(2.05,3.45,e),lerp(7.6,7.0,e)];
-    lihat=[X+lerp(-1.7,-1.35,e),lerp(1.85,2.25,e),-.8];
-  }else if(seg===2){ // DOLLY IN: maju lurus ke bos yang
-    // berjalan masuk, berhenti saat bos menunjuk.
-    const e=ramp(t,5.60,7.55);
-    pos=[X+lerp(3.4,2.15,e),lerp(2.85,2.6,e),lerp(9.6,7.1,e)];
-    lihat=[X+lerp(.9,.15,e),2.05,-.9];
-  }else if(seg===3){ // TRUCK: geser lateral sejajar meja
-    // mengikuti folder dari bos (kanan) ke Raka (kiri).
-    const e=ramp(t,8.6,10.35);
-    pos=[X+lerp(2.7,-.9,e),2.68,7.85];
-    lihat=[X+lerp(.45,-1.15,e),2.02,-.9];
-  }else if(seg===4){ // WHIP PAN: sapuan cepat 0,38 dtk
-    // dari Raka ke Dimas di awal frasa, lalu dolly pelan.
-    const whip=clamp01((t-10.75)/.38);
-    const sapu=whip<.5?2*whip*whip:1-Math.pow(-2*whip+2,2)/2;
-    const e=easeInOut(pSeg);
-    pos=[X+lerp(-1.6,2.55,sapu),2.68,lerp(7.9,7.15,e)];
-    lihat=[X+lerp(-1.35,.85,sapu),2.02,-.9];
-    fov=42+Math.sin(whip*Math.PI)*7;      // rasa sapuan
-    blur=8+Math.sin(whip*Math.PI)*10;
-  }else{ // CRASH ZOOM + RACK FOCUS: zoom sambar ke stempel
-    // BUKAN TUGAS SAYA saat masuk (13,9), fokus latar menajam
-    // ke papan, lalu zoom balik + fokus kembali ke tokoh.
-    const zoom=ramp(t,13.55,13.95)*(1-ramp(t,14.55,15.15));
-    const e=easeInOut(pSeg);
-    pos=[X+lerp(-2.75,-2.05,e),lerp(2.75,2.62,e),lerp(8.0,7.45,e)];
-    lihat=[X+lerp(-.55,-.45,zoom),lerp(2.05,3.35,zoom),-.9];
-    fov=42-13*zoom;
-    blur=lerp(9,1.5,zoom);
+  const X=seg*JARAK; let pos,lihat,fov=42,blur=8;
+  if(seg===0){const e=easeInOut(pSeg);
+    pos=[X+lerp(2.2,.9,e),lerp(2.85,2.62,e),lerp(9.6,7.6,e)];
+    lihat=[X+lerp(-.15,-.35,e),2.05,-.7]; fov=lerp(34,50,e);
+  }else if(seg===1){const e=ramp(t,2.10,4.6);
+    pos=[X+lerp(-.4,-1.25,e),lerp(3.35,2.45,e),lerp(8.1,7.15,e)];
+    lihat=[X-1.0,lerp(3.35,2.05,e),-.9];
+    pos[0]+=Math.sin(t*9)*.025;pos[1]+=Math.sin(t*11.3)*.02;
+  }else if(seg===2){const e=ramp(t,5.55,7.85);
+    pos=[X+lerp(2.45,-1.15,e),2.68,7.85];
+    lihat=[X+lerp(.55,-1.15,e),2.0,-1.15];
+  }else if(seg===3){const e=easeInOut(pSeg);
+    pos=[X+lerp(.2,3.6,e),2.72,8.1];
+    lihat=[X+lerp(.7,3.75,e),2.0,-2.0];
+  }else{const e=easeInOut(pSeg);
+    pos=[X+lerp(-2.9,-.7,e),lerp(2.55,5.15,e),lerp(7.45,9.35,e)];
+    lihat=[X+lerp(-1.45,-.85,e),lerp(1.95,1.55,e),-1.0];
+    blur=lerp(8,5,e);
   }
-  // velocity TIDAK NOL di luar hold: dorong pelan terus
-  // sepanjang frasa + napas kamera, speed-ramp dari ease
-  // tiap teknik (lambat awal-akhir, menyambar di tengah).
-  pos[2]-=pSeg*.22;
-  pos[0]+=Math.sin(t*.7)*.045;pos[1]+=Math.sin(t*.53)*.035;
+  pos[2]-=pSeg*.18;pos[0]+=Math.sin(t*.7)*.04;pos[1]+=Math.sin(t*.53)*.03;
   return {pos,lihat,fov,blur};
 }
-
-window.DUR=16.50;
+window.DUR=12.04;
 window.renderFrame=(t)=>{
-  let seg=0;while(seg<5&&t>=BATAS[seg+1])seg++;
+  let seg=0;while(seg<4&&t>=BATAS[seg+1])seg++;
   const pSeg=clamp01((t-BATAS[seg])/(BATAS[seg+1]-BATAS[seg]));
   const kam=kameraFrasa(seg,t,pSeg);
   camera.position.set(kam.pos[0],kam.pos[1],kam.pos[2]);
@@ -506,7 +470,9 @@ window.renderFrame=(t)=>{
   sun.position.set(seg*JARAK+7,8.5,6);
   sun.target.position.set(seg*JARAK,0,-2);
   fill.position.set(seg*JARAK-8,7,4);
-  renderer.toneMappingExposure=1.14;
+  renderer.toneMappingExposure=seg===4?lerp(1.02,.62,ramp(t,9.94,11.2)):1.14;
+  sun.intensity=seg===4?lerp(2.2,.55,ramp(t,9.94,11.2)):3.0;
+  hemi.intensity=seg===4?lerp(.8,.32,ramp(t,9.94,11.2)):.95;
 
   // stempel pop satu per frasa
   for(const {p,tMasuk,tKeluar,y,miring:mr} of papanPop){
@@ -520,106 +486,67 @@ window.renderFrame=(t)=>{
     }
   }
   // prop animasi
-  tumpukHook.scale.y=seg===0?.45+ramp(t,.4,3.0)*.85:1;
-  centang.visible=seg===1;
-  if(seg===1)centang.scale.setScalar(Math.max(.001,easeOutBack(ramp(t,3.95,4.5))));
-  folderDimas.visible=seg===3;
-  if(seg===3){
-    const serah=ramp(t,8.6,10.0);
-    folderDimas.position.set(lerp(.55,-1.05,serah),lerp(1.15,.86,serah),lerp(-.1,-.95,serah));
-    folderDimas.rotation.y=lerp(.4,.08,serah);
-  }
-  hp.visible=seg===4;
-  if(seg===4){
-    hp.position.set(1.60,1.18+Math.sin(t*7)*.02,.28);
-    hp.rotation.set(-.5,Math.PI+Math.sin(t*7)*.06,Math.sin(t*9)*.05);
-  }
-  bintang.forEach((b,i)=>{
-    b.visible=seg===4;
-    if(seg!==4)return;
-    const naik=((t-10.8)*.45+i*.2)%1;
-    b.position.set(1.25+i*.22,1.9+naik*1.1,-.5);
-    b.scale.setScalar(.6+Math.sin(naik*Math.PI)*.7);
-  });
-  keringat.forEach((k,i)=>{
-    k.visible=seg===5;
-    if(seg!==5)return;
-    const jatuh=((t-13.0)*.5+i*.33)%1;
-    k.position.set(-1.55+i*.18,2.55-jatuh*.9,.35);
-    k.scale.setScalar(1-jatuh*.4);
-  });
-
+  folderJebak.position.y=.86+(seg===1?Math.sin(t*22)*.018*ramp(t,2.6,3.4):0);
+  tali.visible=seg===1;
+  if(seg===1){const tutup=ramp(t,3.55,4.75);
+    tali.scale.set(lerp(1.25,.78,tutup),lerp(1.1,.7,tutup),lerp(1.25,.78,tutup));
+    tali.position.y=lerp(.55,-.28,tutup);tali.rotation.y=t*.35;}
+  folderSinta.visible=seg===2;
+  if(seg===2){const serah=ramp(t,5.75,7.85);
+    folderSinta.position.set(lerp(.15,-1.05,serah),lerp(1.25,1.45,serah),lerp(-2.2,-.55,serah));
+    folderSinta.rotation.y=lerp(.3,.06,serah);}
+  tas.visible=seg===3;
+  cahayaMeja.intensity=seg===4?lerp(0,26,ramp(t,9.94,11.0)):0;
   // ===== KARAKTER AKTIF =====
   const X=seg*JARAK;
-  for(const pl of pegawaiLatar){
-    pl.h.group.visible=true;
+  for(const [i,pl] of pegawaiLatar.entries()){
+    pl.h.group.visible=!(seg===4); // seg11 semua sudah pulang
     pl.h.group.position.set(X+pl.x,0,pl.z);
     pl.h.group.rotation.y=Math.PI-.38;
     pl.h.update(t,{pose:'duduk',ekspresi:'biasa',bicara:.25});
   }
-  raka.group.visible=true;bos.group.visible=seg>=2;dimas.group.visible=true;
+  // Sinta khusus seg9/10 (pegawaiLatar[0])
+  const sinta=pegawaiLatar[0].h;
+  raka.group.visible=true;bos.group.visible=seg<=1;dimas.group.visible=seg!==4;
   raka.group.scale.setScalar(1);bos.group.scale.setScalar(1.09);dimas.group.scale.setScalar(.97);
   raka.group.rotation.x=0;bos.group.rotation.x=0;dimas.group.rotation.x=0;
+  dimas.group.position.set(X+1.60,0,-.23);dimas.group.rotation.y=Math.PI+.3;
+  dimas.update(t,{pose:'duduk',pakaian:'kaos-santai',ekspresi:'senyum',bicara:0});
   if(seg===0){
-    // Raka mengetik cepat duduk menempel, tumpukan tumbuh;
-    // Dimas santai di meja kanan
-    raka.group.position.set(X-2.10,0,-.23);raka.group.rotation.y=Math.PI-.75;
-    raka.update(t,{pose:'duduk',pakaian:'kemeja-kantor',ekspresi:'setengah',bicara:.7});
-    dimas.group.position.set(X+1.60,0,-.23);dimas.group.rotation.y=Math.PI+.3;
-    dimas.update(t,{pose:'duduk',pakaian:'kaos-santai',ekspresi:'senyum',bicara:0});
+    bos.group.position.set(X+.75,0,.35);bos.group.rotation.y=-.72;
+    const sapu=ramp(t,.75,1.55);
+    bos.update(t,{pose:sapu<1?'menunjuk':'presentasi',dariPose:'menunjuk',campur:sapu,
+      pakaian:'kemeja-kantor',ekspresi:'senyum',bicara:.9});
+    raka.group.position.set(X-1.55,0,.45);raka.group.rotation.y=.72;raka.group.rotation.x=.12;
+    raka.update(t,{pose:'diam',pakaian:'kemeja-kantor',ekspresi:'setengah',bicara:0});
   }else if(seg===1){
-    // Raka selesai: berdiri presentasi bangga, centang pop
-    const bangkit=ramp(t,3.85,4.5);
-    raka.group.position.set(X-2.10,0,lerp(-.23,.55,bangkit));
-    raka.group.rotation.y=lerp(Math.PI-.75,.25,bangkit);
-    raka.update(t,{pose:bangkit<1?'duduk':'presentasi',dariPose:'duduk',
-      campur:bangkit,pakaian:'kemeja-kantor',ekspresi:'senyum',bicara:.4});
-    dimas.group.position.set(X+1.60,0,-.23);dimas.group.rotation.y=Math.PI+.3;
-    dimas.update(t,{pose:'duduk',pakaian:'kaos-santai',ekspresi:'biasa',bicara:0});
-  }else if(seg===2){
-    // Bos berjalan masuk dari kanan, berhenti tersenyum licik
-    // menunjuk Raka; Raka duduk menoleh
-    const masuk=ramp(t,5.60,6.95);
-    bos.group.position.set(X+lerp(4.6,.75,masuk),0,lerp(.9,.35,masuk));
-    bos.group.rotation.y=masuk<1?-1.15:-.75;
-    bos.update(t,{pose:masuk<1?'jalan':'menunjuk',dariPose:'jalan',
-      campur:ramp(t,6.9,7.35),pakaian:'kemeja-kantor',ekspresi:'senyum',
-      bicara:masuk>=1?.6:0,cadence:2.2,ayun:.45,faseJalan:t*2.2*Math.PI});
-    raka.group.position.set(X-2.10,0,-.23);raka.group.rotation.y=Math.PI-.85;
-    raka.update(t,{pose:'duduk',pakaian:'kemeja-kantor',ekspresi:'terkejut',bicara:0});
-    dimas.group.position.set(X+1.60,0,-.23);dimas.group.rotation.y=Math.PI+.3;
-    dimas.update(t,{pose:'duduk',pakaian:'kaos-santai',ekspresi:'biasa',bicara:0});
-  }else if(seg===3){
-    // Bos menyerahkan tumpukan folder Dimas ke meja Raka
-    const serah=ramp(t,8.6,10.0);
-    bos.group.position.set(X+lerp(.75,-.35,serah),0,.35);
-    bos.group.rotation.y=-.85;
-    bos.update(t,{pose:'presentasi',pakaian:'kemeja-kantor',ekspresi:'senyum',bicara:.8});
-    raka.group.position.set(X-2.10,0,-.23);raka.group.rotation.y=Math.PI-.85;
-    raka.update(t,{pose:'duduk',pakaian:'kemeja-kantor',
-      ekspresi:serah>.7?'terkejut':'biasa',bicara:0});
-    dimas.group.position.set(X+1.60,0,-.23);dimas.group.rotation.y=Math.PI+.3;
-    dimas.update(t,{pose:'duduk',pakaian:'kaos-santai',ekspresi:'senyum',bicara:0});
-  }else if(seg===4){
-    // Dimas main gim dua tangan HP bergoyang, bintang skor;
-    // Raka berdiri menunjuk kesal, bos menonton
-    dimas.group.position.set(X+1.60,0,-.23);dimas.group.rotation.y=Math.PI+.15;
-    dimas.group.rotation.x=.14;
-    dimas.update(t,{pose:'duduk',pakaian:'kaos-santai',ekspresi:'senyum',bicara:.9});
-    raka.group.position.set(X-.55,0,.55);raka.group.rotation.y=.95;
-    raka.update(t,{pose:'menunjuk',pakaian:'kemeja-kantor',ekspresi:'terkejut',bicara:.5});
-    bos.group.position.set(X+3.15,0,.5);bos.group.rotation.y=-.5;
-    bos.update(t,{pose:'diam',pakaian:'kemeja-kantor',ekspresi:'biasa',bicara:0});
-  }else{
-    // Raka berdiri protes pelan ke bos, keringat jatuh;
-    // bos presentasi santai, Dimas tetap santai
-    raka.group.position.set(X-1.35,0,.55);raka.group.rotation.y=.8;
-    raka.group.rotation.x=.06;
-    raka.update(t,{pose:'presentasi',pakaian:'kemeja-kantor',ekspresi:'setengah',bicara:.8});
     bos.group.position.set(X+.85,0,.4);bos.group.rotation.y=-.8;
-    bos.update(t,{pose:'presentasi',pakaian:'kemeja-kantor',ekspresi:'senyum',bicara:.3});
-    dimas.group.position.set(X+1.60,0,-.23);dimas.group.rotation.y=Math.PI+.3;
-    dimas.update(t,{pose:'duduk',pakaian:'kaos-santai',ekspresi:'senyum',bicara:0});
+    bos.update(t,{pose:'presentasi',pakaian:'kemeja-kantor',ekspresi:'senyum',bicara:.45});
+    raka.group.position.set(X-2.10,0,-.23);raka.group.rotation.y=Math.PI-.75;
+    raka.update(t,{pose:'duduk',pakaian:'kemeja-kantor',ekspresi:'terkejut',bicara:.3});
+  }else if(seg===2){
+    sinta.group.visible=true;
+    const jalan=ramp(t,5.45,7.55);
+    sinta.group.position.set(X+lerp(-.05,-.35,jalan),0,lerp(-3.18,.28,jalan));
+    sinta.group.rotation.y=jalan<1?2.75:-.65;
+    sinta.update(t,{pose:jalan<1?'jalan':'presentasi',dariPose:'jalan',campur:ramp(t,7.5,7.95),
+      pakaian:'kemeja-kantor',ekspresi:'senyum',bicara:.45,cadence:2.1,ayun:.42,faseJalan:t*2.1*Math.PI});
+    raka.group.position.set(X-2.10,0,-.23);raka.group.rotation.y=Math.PI-.9;
+    raka.update(t,{pose:'presentasi',pakaian:'kemeja-kantor',ekspresi:'terkejut',bicara:.35});
+  }else if(seg===3){
+    sinta.group.visible=true;
+    const pulang=ramp(t,8.14,9.85);
+    sinta.group.position.set(X+lerp(.4,4.05,pulang),0,lerp(-.3,-3.55,pulang));
+    sinta.group.rotation.y=lerp(1.25,2.55,pulang);
+    sinta.update(t,{pose:pulang<.92?'jalan':'melambai',dariPose:'jalan',campur:ramp(t,9.45,9.85),
+      pakaian:'kemeja-kantor',ekspresi:'senyum',bicara:.3,cadence:2.25,ayun:.45,faseJalan:t*2.25*Math.PI});
+    tas.position.set(lerp(.75,4.38,pulang),1.15,lerp(-.32,-3.52,pulang));
+    raka.group.position.set(X-2.10,0,-.23);raka.group.rotation.y=Math.PI-.75;
+    raka.update(t,{pose:'duduk',pakaian:'kemeja-kantor',ekspresi:'setengah',bicara:.55});
+  }else{
+    raka.group.position.set(X-2.10,0,-.23);raka.group.rotation.y=Math.PI-.72;
+    raka.group.rotation.x=.08;
+    raka.update(t,{pose:'duduk',pakaian:'kemeja-kantor',ekspresi:'setengah',bicara:.75});
   }
   latarDinding();
   gambarDOF();
