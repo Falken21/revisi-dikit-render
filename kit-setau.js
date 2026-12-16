@@ -69,7 +69,7 @@ export const DAFTAR_POSE = Object.keys(POSE);
 export const DAFTAR_EKSPRESI = ['biasa','senyum','setengah','terkejut'];
 export const DAFTAR_PAKAIAN = ['polos','jubah-tradisional','baju-koko',
   'kemeja-kantor','kaos-santai','jaket-hoodie','rompi-gen',
-  'adat-sulawesi','seragam-sekolah'];
+  'adat-sulawesi','seragam-sekolah','kolonial-voc'];
 
 export function buatTokoh(THREE, opts = {}) {
   const seed = opts.seed ?? 0;
@@ -457,6 +457,61 @@ export function buatTokoh(THREE, opts = {}) {
         mat(0xb03030,.8),0,.18,.52,kepala);                      // lidah topi
       lidah.scale.set(1.05,1,.8);lidah.rotation.x=.18;
       sph(.045,mat(0xffffff,.7),0,.40,.44,kepala).scale.set(1,1,.5); // lambang topi
+    }else if(nama==='kolonial-voc'){
+      // Pakaian kolonial Belanda VOC abad ke-17: jas/doublet gelap
+      // cokelat-hitam berkancing emas, kerah ruff putih besar,
+      // ikat pinggang kulit + gesper, selempang oranye (warna
+      // Wangsa Oranye), celana breeches gelap, sepatu bot,
+      // topi lebar hitam berbulu, pedang di pinggang kiri.
+      badan.add(lathePakaian(PROFIL_PINGGUL,0x2b2118));          // pinggul breeches cokelat gelap
+      kakiPakaian=celanaDuaKaki(0x2b2118,0x171008);               // breeches + lis bot
+      badan.add(lathePakaian(PROFIL_ATAS,0x33261a));              // jas doublet gelap
+      // ekor jas / rok jas melebar di bawah pinggang (siluet abad 17)
+      badan.add(lathePakaian([[.001,.16],[.36,.16],[.475,.24],[.455,.36],[.42,.44],[.001,.46]],0x2b1f14));
+      cincin(.445,.055,0x4a2f16,0,.36,0,badan);                    // ikat pinggang kulit
+      kotak(.13,.09,.035,0xc9a227,0,.36,F+.02,badan);              // gesper emas
+      kotak(.15,1.0,.05,0xd96c1e,.02,.58,F+.03,badan,-.62,0,.009); // selempang oranye depan
+      kotak(.15,1.0,.05,0xd96c1e,-.02,.58,-F-.03,badan,.62,0,.009); // selempang melingkar punggung
+      penghubung([.35,.92,.30],[.35,.24,-.30],.065,0xd96c1e,badan);
+      penghubung([-.31,.24,.30],[-.31,.92,-.30],.065,0xd96c1e,badan);
+      for(let i=0;i<4;i++)sph(.028,mat(0xc9a227,.35),-.13,.86-i*.15,F+.015,badan).scale.set(1,1,.5); // kancing emas
+      kotak(.035,.5,.02,0x1c140c,.0,.62,F+.01,badan);              // garis tengah jas
+      cincin(.405,.02,0x241a10,0,.80,0,badan);                     // seam bahu melingkar
+      kotak(.30,.10,.03,0x241a10,0,.93,-F+.03,badan);              // kerah jas belakang
+      lengan=lenganBaju(0x33261a,.085,.32,-.18);                   // lengan jas gelap
+      // kerah ruff putih besar berlipit (ciri khas abad 17)
+      for(let i=0;i<14;i++){
+        const a=i/14*Math.PI*2;
+        const lipit=sph(.115,mat(0xf7f2e4,.95),Math.cos(a)*.38,.94,Math.sin(a)*.32,badan);
+        lipit.scale.set(1,.72,1);
+      }
+      cincin(.36,.09,0xf7f2e4,0,.94,0,badan,1,.85);               // dasar ruff
+      // pedang di pinggang kiri: gagang emas + sarung miring
+      const pedang=new THREE.Group();pedang.position.set(-.42,.36,.06);
+      pedang.rotation.z=.55;pedang.rotation.x=.12;badan.add(pedang);
+      const sarung=cap(.035,.52,mat(0x1c140c,.6),0,-.34,0,pedang); outline(sarung,.008);
+      sph(.05,mat(0xc9a227,.35),0,-.62,0,pedang).scale.set(1,.7,1); // ujung sarung
+      cap(.025,.16,mat(0x4a2f16,.7),0,.02,0,pedang);               // gagang
+      const pelindung=mesh(new THREE.TorusGeometry(.075,.018,12,32),
+        mat(0xc9a227,.35),0,-.06,0,pedang);                        // pelindung tangan
+      pelindung.rotation.x=Math.PI/2;
+      sph(.042,mat(0xc9a227,.35),0,.12,0,pedang);                  // pommel
+      // topi lebar hitam berbulu (wide-brim hat abad 17)
+      const brim=mesh(new THREE.CylinderGeometry(.68,.70,.045,64),
+        mat(0x1a1510,.85),0,.34,0,kepala);
+      brim.scale.set(1,1,.94);brim.rotation.z=.06;outline(brim,.012);
+      const mahkota=mesh(new THREE.CylinderGeometry(.40,.46,.34,64),
+        mat(0x211a12,.85),0,.50,0,kepala);
+      mahkota.scale.set(1,1,.94);mahkota.rotation.z=.06;outline(mahkota,.013);
+      cincin(.455,.04,0xd96c1e,0,.36,0,kepala,1,.94);              // pita topi oranye
+      // bulu putih menjulang miring di sisi topi
+      const bulu=new THREE.Group();bulu.position.set(.40,.52,-.05);
+      bulu.rotation.z=-.55;bulu.rotation.x=-.18;kepala.add(bulu);
+      for(let i=0;i<5;i++){
+        const helai=sph(.20,mat(0xf7f2e4,.95),0,.18+i*.20,0,bulu);
+        helai.scale.set(.42,1.15,.16);helai.rotation.z=-i*.10;
+      }
+      cap(.014,.85,mat(0xd9c9a8,.8),0,.42,0,bulu);                 // batang bulu
     }
     const grup={badan,kepala,lengan,kakiPakaian};
     pakaianGrup[nama]=grup;
@@ -464,7 +519,7 @@ export function buatTokoh(THREE, opts = {}) {
   }
   for(const n of DAFTAR_PAKAIAN) if(n!=='polos') buatPakaian(n);
   let pakaianAktif='polos';
-  const PAKAIAN_CELANA=['kemeja-kantor','kaos-santai','jaket-hoodie','seragam-sekolah'];
+  const PAKAIAN_CELANA=['kemeja-kantor','kaos-santai','jaket-hoodie','seragam-sekolah','kolonial-voc'];
   function setPakaian(nama){
     if(!DAFTAR_PAKAIAN.includes(nama))nama='polos';
     pakaianAktif=nama;

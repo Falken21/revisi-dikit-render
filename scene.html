@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="utf-8">
-<title>Pala Lebih Mahal dari Emas — Bagian 3 (kapal besar, karakter aktif)</title>
+<title>Pala Lebih Mahal dari Emas — Bagian 3 v2 (Belanda VOC, laut realistis)</title>
 <style>html,body{margin:0;padding:0;background:#000}
 canvas{display:block}</style></head>
 <body><canvas id="out" width="1080" height="1920"></canvas>
@@ -14,12 +14,15 @@ import { buatKitDuniaPala } from './kit-dunia-pala.js';
 // Timing lokal narasi: 13 Belanda merebut 0.44-3.20,
 //   14 monopoli pohon dibakar 3.82-6.96, 15 satu pon pala 7.50-10.56,
 //   16 Run ditukar Manhattan 11.18-13.44.
-// Koreksi Falken: KAPAL DATANG LEBIH BESAR memenuhi frame, berlayar
-// mendekat kamera, DENGAN PASUKAN + BENDERA sesuai narasi (Portugis
-// bendera Portugis pasukan di geladak; Belanda bendera Belanda pasukan
-// turun merebut). KARAKTER AKTIF MENJELASKAN: berlari menunjuk,
-// bertahan mendorong barikade, menebang, membawa karung menimbang,
-// menarik tukar pulau — bukan goyang presentasi.
+// Koreksi Falken v2: frame kapal Portugis DIHAPUS (sudah dijelaskan
+// Bagian 2) — mulai langsung Belanda merebut Banda. Pasukan Belanda
+// berpakaian kolonial VOC abad ke-17 (topi lebar berbulu, kerah ruff
+// putih, jas gelap, selempang oranye, ikat pinggang, pedang) dan
+// bendera VOC saat itu (merah-putih-biru + monogram VOC).
+// Laut lebih realistis: gelombang beranimasi, tekstur, buih,
+// pantulan cahaya. KARAKTER AKTIF MENJELASKAN: bertahan mendorong
+// barikade, menahan pembakaran, membawa karung menimbang, menarik
+// tukar pulau — bukan goyang presentasi.
 // Hard cut antar tempat, TANPA subtitle, papan pop stempel SATU per
 // frasa muncul lalu hilang, lantai bersih.
 const W=1080,H=1920;
@@ -88,9 +91,115 @@ function papanLantaiBersih(g){
     garis.castShadow=false;g.add(garis);
   }
 }
-function lautLatar(g,z=-13,w=52){
-  const l=mesh(new THREE.BoxGeometry(w,.2,16),MAT.laut,0,-.08,z);
-  l.castShadow=false;latar(l);g.add(l);return l;
+// ---- LAUT REALISTIS: tekstur canvas prosedural (gradasi biru,
+// garis gelombang, buih, kilau) + permukaan bergelombang
+// beranimasi deterministik + buih tepi + kilau matahari ----
+let teksturLaut=null;
+function buatTeksturLaut(){
+  if(teksturLaut)return teksturLaut;
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;
+  const c=cv.getContext('2d');
+  const gr=c.createLinearGradient(0,0,0,512);
+  gr.addColorStop(0,'#0d4d73');gr.addColorStop(.45,'#17779f');
+  gr.addColorStop(.8,'#2a97b5');gr.addColorStop(1,'#4db3c4');
+  c.fillStyle=gr;c.fillRect(0,0,1024,512);
+  let benih=12345;const acak=()=>{benih=(benih*16807)%2147483647;return benih/2147483647;};
+  // bercak kedalaman
+  for(let i=0;i<220;i++){
+    c.fillStyle=`rgba(${10+acak()*30|0},${70+acak()*60|0},${110+acak()*60|0},${.10+acak()*.16})`;
+    c.beginPath();c.ellipse(acak()*1024,acak()*512,30+acak()*130,6+acak()*20,0,0,7);c.fill();
+  }
+  // garis gelombang melengkung
+  for(let i=0;i<340;i++){
+    const x=acak()*1024,y=acak()*512,len=24+acak()*90;
+    c.strokeStyle=`rgba(220,245,255,${.10+acak()*.30})`;
+    c.lineWidth=1+acak()*2.2;c.beginPath();
+    c.moveTo(x-len/2,y);
+    c.quadraticCurveTo(x,y-3-acak()*6,x+len/2,y);c.stroke();
+  }
+  // buih putih berbintik + gumpalan
+  for(let i=0;i<900;i++){
+    c.fillStyle=`rgba(255,255,255,${.15+acak()*.55})`;
+    c.beginPath();c.ellipse(acak()*1024,acak()*512,1+acak()*5,.7+acak()*2,0,0,7);c.fill();
+  }
+  for(let i=0;i<70;i++){
+    const x=acak()*1024,y=acak()*512;
+    for(let j=0;j<9;j++){
+      c.fillStyle=`rgba(255,255,255,${.25+acak()*.45})`;
+      c.beginPath();c.ellipse(x+(acak()-.5)*46,y+(acak()-.5)*10,3+acak()*9,1.4+acak()*3,0,0,7);c.fill();
+    }
+  }
+  // kilau matahari memanjang
+  for(let i=0;i<160;i++){
+    const x=300+acak()*424,y=acak()*512,len=8+acak()*42;
+    c.strokeStyle=`rgba(255,236,180,${.12+acak()*.38})`;
+    c.lineWidth=1+acak()*2;c.beginPath();c.moveTo(x-len/2,y);c.lineTo(x+len/2,y);c.stroke();
+  }
+  const tex=new THREE.CanvasTexture(cv);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(3,1.6);
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  teksturLaut=tex;return tex;
+}
+const semuaLaut=[];
+function lautRealistis(g,w,d,x,z,y=-.05,amp=.09){
+  const tex=buatTeksturLaut();
+  const geo=new THREE.PlaneGeometry(w,d,72,36);
+  const mat=new THREE.MeshStandardMaterial({map:tex,bumpMap:tex,
+    bumpScale:.6,roughness:.16,metalness:.08,
+    emissive:0x0a3d55,emissiveIntensity:.28});
+  const m=new THREE.Mesh(geo,mat);
+  m.rotation.x=-Math.PI/2;m.position.set(x,y,z);
+  m.receiveShadow=true;m.castShadow=false;
+  m.userData.dasar=geo.attributes.position.array.slice();
+  m.userData.amp=amp;g.add(m);semuaLaut.push(m);return m;
+}
+function gerakkanLaut(t,aktif){
+  for(const m of semuaLaut){
+    if(!aktif.includes(m))continue;
+    const pos=m.geometry.attributes.position,dasar=m.userData.dasar,amp=m.userData.amp;
+    for(let i=0;i<pos.count;i++){
+      const x=dasar[i*3],y=dasar[i*3+1];
+      pos.setZ(i,Math.sin(x*.55+t*1.7)*amp
+        +Math.sin(y*.9-t*2.3+x*.22)*amp*.7
+        +Math.sin((x+y)*.33+t*1.1)*amp*.5);
+    }
+    pos.needsUpdate=true;m.geometry.computeVertexNormals();
+    m.material.map.offset.set(Math.sin(t*.05)*.012,t*.008%1);
+  }
+}
+// buih tepi dermaga/pantai: strip putih bergerigi berdenyut
+function buihTepi(g,w,x,z){
+  const cv=document.createElement('canvas');cv.width=512;cv.height=64;
+  const c=cv.getContext('2d');c.clearRect(0,0,512,64);
+  let benih=777;const acak=()=>{benih=(benih*16807)%2147483647;return benih/2147483647;};
+  for(let i=0;i<260;i++){
+    c.fillStyle=`rgba(255,255,255,${.3+acak()*.6})`;
+    c.beginPath();c.ellipse(acak()*512,18+acak()*30,4+acak()*16,2+acak()*5,0,0,7);c.fill();
+  }
+  const tex=new THREE.CanvasTexture(cv);
+  tex.wrapS=THREE.RepeatWrapping;tex.repeat.set(4,1);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,1.5),
+    new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:.85}));
+  m.rotation.x=-Math.PI/2;m.position.set(x,.04,z);g.add(m);return m;
+}
+// bayangan + jejak buih kapal di air
+function jejakKapal(g){
+  const grup=new THREE.Group();
+  const bayang=new THREE.Mesh(new THREE.CircleGeometry(2.6,32),
+    new THREE.MeshBasicMaterial({color:0x06344a,transparent:true,opacity:.38,depthWrite:false}));
+  bayang.rotation.x=-Math.PI/2;bayang.scale.set(1.7,.55,1);bayang.position.y=.02;
+  grup.add(bayang);
+  for(const s of [-1,1]){
+    const buih=new THREE.Mesh(new THREE.PlaneGeometry(5.2,.55),
+      new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}));
+    buih.rotation.x=-Math.PI/2;buih.rotation.z=s*.30;
+    buih.position.set(-3.4*s*.4,.035,s*1.35);grup.add(buih);
+  }
+  g.add(grup);return grup;
+}
+function lautLatar(g,z=-13,w=34){
+  const l=lautRealistis(g,w,18,0,z,-.06,.10);
+  latar(l);return l;
 }
 function petiKarung(g){
   for(const [x,z,ry,s] of [[-3.6,.8,.3,.9],[3.7,.9,-.25,.85]]){
@@ -106,18 +215,16 @@ function petiKarung(g){
 function bendera(negara,w=1.9,h=1.25){
   const cv=document.createElement('canvas');cv.width=256;cv.height=170;
   const c=cv.getContext('2d');
-  if(negara==='portugis'){
-    c.fillStyle='#046a38';c.fillRect(0,0,102,170);
-    c.fillStyle='#da291c';c.fillRect(102,0,154,170);
-    c.fillStyle='#ffe900';c.beginPath();c.arc(102,85,42,0,7);c.fill();
-    c.fillStyle='#da291c';c.beginPath();c.arc(102,85,26,0,7);c.fill();
-    c.fillStyle='#ffffff';c.fillRect(90,62,24,46);
-    c.fillStyle='#003da5';c.fillRect(97,70,10,30);
-  }else{ // belanda: merah-putih-biru mendatar
-    c.fillStyle='#ae1c28';c.fillRect(0,0,256,57);
-    c.fillStyle='#ffffff';c.fillRect(0,57,256,56);
-    c.fillStyle='#21468b';c.fillRect(0,113,256,57);
-  }
+  // bendera VOC saat itu (abad ke-17): merah-putih-biru
+  // mendatar + monogram VOC di tengah garis putih
+  c.fillStyle='#ae1c28';c.fillRect(0,0,256,57);
+  c.fillStyle='#ffffff';c.fillRect(0,57,256,56);
+  c.fillStyle='#21468b';c.fillRect(0,113,256,57);
+  c.fillStyle='#1a1a1a';c.textAlign='center';c.textBaseline='middle';
+  c.font='700 44px Georgia, "Times New Roman", serif';
+  c.fillText('V',128,72);
+  c.font='700 34px Georgia, "Times New Roman", serif';
+  c.fillText('O',106,98);c.fillText('C',150,98);
   const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
   const geo=new THREE.PlaneGeometry(w,h,12,6);
   const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,
@@ -149,39 +256,23 @@ function buatPasukan(n,pakaian,seed0){
   return arr;
 }
 
-// ================= LIMA TEMPAT =================
+// ================= EMPAT TEMPAT (Portugis dihapus) =================
 const JARAK=26;
 const tempat=[];
-for(let i=0;i<5;i++){
+for(let i=0;i<4;i++){
   const g=new THREE.Group();g.position.x=i*JARAK;scene.add(g);tempat.push(g);
 }
 
-// ---- TEMPAT 12: KAPAL PORTUGIS RAKSASA datang ----
-const T12=tempat[0];
-papanLantaiBersih(T12);
-lautLatar(T12,-9.5);
-const gunung12=P.gunungApi(1.1);gunung12.position.set(7.2,0,-13);latar(gunung12);T12.add(gunung12);
-const awan12=D.awan();awan12.position.set(-5,8.6,-15);latar(awan12);T12.add(awan12);
-for(const [x,z] of [[-5.4,-4.4],[5.8,-4.6]]){
-  const pl=D.palem(5.4);pl.position.set(x,0,z);latar(pl);T12.add(pl);
-}
-const kapalPortugis=P.kapal(2.55); // RAKSASA: layar memenuhi frame
-kapalPortugis.rotation.y=.62;T12.add(kapalPortugis);
-const benderaPortugis=bendera('portugis',2.3,1.5);
-benderaPortugis.position.set(3.7,9.4,1.1);kapalPortugis.add(benderaPortugis);
-const tiangBenderaP=mesh(new THREE.CylinderGeometry(.05,.05,2.6,8),MAT.kayuTua,2.55,9.2,1.1);
-kapalPortugis.add(tiangBenderaP);
-petiKarung(T12);
-const pasukanPortugis=buatPasukan(4,'seragam-sekolah',11);
-
 // ---- TEMPAT 13: BELANDA MEREBUT BANDA ----
-const T13=tempat[1];
+const T13=tempat[0];
 papanLantaiBersih(T13);
-lautLatar(T13,-9.5);
+const laut13=lautLatar(T13,-9.5);
+const buih13=buihTepi(T13,34,0,-3.1);latar(buih13);
+const jejakBelanda=jejakKapal(T13);
 const kapalBelanda=P.kapal(2.2);
 kapalBelanda.rotation.y=-.55;T13.add(kapalBelanda);
-const benderaBelanda=bendera('belanda',2.2,1.45);
-benderaBelanda.position.set(2.7,8.3,.4);kapalBelanda.add(benderaBelanda);
+const benderaBelanda=bendera('voc',2.7,1.8); // bendera VOC besar terbaca
+benderaBelanda.position.set(3.0,8.4,.4);kapalBelanda.add(benderaBelanda);
 kapalBelanda.add(mesh(new THREE.CylinderGeometry(.05,.05,2.4,8),MAT.kayuTua,1.6,8.1,.4));
 // benteng kecil Banda kanan
 const benteng=new THREE.Group();benteng.position.set(4.6,0,-4.2);T13.add(benteng);
@@ -198,12 +289,13 @@ for(const [x,y] of [[-.8,.45],[.35,.45],[-.25,1.3]]){
 }
 barikade.position.set(.4,0,-1.7);
 const awan13=D.awan();awan13.position.set(5,8.4,-15);latar(awan13);T13.add(awan13);
-const pasukanBelanda=buatPasukan(4,'kemeja-kantor',21);
+const pasukanBelanda=buatPasukan(4,'kolonial-voc',21);
 
 // ---- TEMPAT 14: MONOPOLI, pohon pulau lain dibakar ----
-const T14=tempat[2];
+const T14=tempat[1];
 T14.add(P.tanahRealistis('rumput',36,26,0,-1));
-lautLatar(T14,-13);
+const laut14=lautLatar(T14,-13);
+const buih14=buihTepi(T14,34,0,-7.6);latar(buih14);
 const gunung14=P.gunungApi(1.0);gunung14.position.set(-6.8,0,-13);latar(gunung14);T14.add(gunung14);
 const pohonTebang=new THREE.Group();pohonTebang.position.set(1.6,0,-3.2);T14.add(pohonTebang);
 const pohonDalam=P.pohonPala(4.6,16);pohonTebang.add(pohonDalam);
@@ -240,14 +332,14 @@ for(const rz of [.7,-.7]){
 }
 petiKarung(T14);
 // kapak di tangan penebang Belanda
-const penebang=buatPasukan(1,'kemeja-kantor',31)[0];
+const penebang=buatPasukan(1,'kolonial-voc',31)[0];
 const kapak=new THREE.Group();
 kapak.add(mesh(new THREE.CylinderGeometry(.04,.04,1.05,8),MAT.kayuTua,0,-.4,0));
 const mataKapak=mesh(new THREE.BoxGeometry(.42,.34,.07),MAT.besi,.2,-.82,0);
 kapak.add(mataKapak);
 
 // ---- TEMPAT 15: TIMBANGAN 1 PON PALA = EMAS (Eropa) ----
-const T15=tempat[3];
+const T15=tempat[2];
 lantaiBersih(T15,MAT.lantaiBersih);
 const dinding15=mesh(new THREE.BoxGeometry(20,9,.4),MAT.plaster,0,4.5,-6);
 latar(dinding15);T15.add(dinding15);
@@ -290,9 +382,9 @@ T15.add(karungHero);
 petiKarung(T15);
 
 // ---- TEMPAT 16: RUN ditukar MANHATTAN ----
-const T16=tempat[4];
-const laut16=mesh(new THREE.BoxGeometry(48,.2,34),MAT.laut,0,-.12,-4);
-laut16.castShadow=false;T16.add(laut16);
+const T16=tempat[3];
+const laut16=lautRealistis(T16,34,36,3,-4,-.10,.11);
+const jejak16=jejakKapal(T16);jejak16.position.set(0,0,-1.7);jejak16.scale.setScalar(.55);
 function pulauRun(x,z){
   const g=new THREE.Group();g.position.set(x,0,z);
   g.add(mesh(new THREE.CylinderGeometry(2.1,2.6,.8,26),MAT.pasirBersih,0,.3,0));
@@ -348,8 +440,7 @@ function buatPapanPop(parent,teks,sub,bg,w,h,x,y,z,tMasuk,tKeluar,miring=0){
   papanPop.push({p,tMasuk,tKeluar,y,miring});
   return p;
 }
-buatPapanPop(T12,'PORTUGIS','DATANG','#046a38',2.5,1.0,-1.3,6.2,-3.2, .25,1.72,-.06);
-buatPapanPop(T13,'BANDA','DIREBUT!','#a83226',2.6,1.05,.2,5.6,-3.6, 2.25,3.42,.07);
+buatPapanPop(T13,'BANDA','DIREBUT!','#a83226',2.6,1.05,.2,5.6,-3.6, 1.55,3.42,.07);
 buatPapanPop(T14,'POHON','DIBAKAR','#a83226',2.6,1.05,-1.2,5.9,-3.8, 4.3,6.95,-.06);
 buatPapanPop(T15,'1 PON PALA','= EMAS','#7a2d1e',3.0,1.05,.4,6.1,-3.8, 8.2,10.65,.05);
 buatPapanPop(T16,'RUN-MANHATTAN','DITUKAR','#14532d',3.6,.8,0,6.4,-4.2, 11.45,13.35,-.05);
@@ -397,11 +488,10 @@ function gambarDOF(){
 }
 
 // HARD CUT antar tempat (grammar Setau): kamera per segmen, tanpa whip
-const BATAS=[0,1.9,3.55,7.2,10.9,13.56];
+const BATAS=[0,3.55,7.2,10.9,13.56]; // Portugis dihapus: Belanda langsung 0-3.55
 const KAMERA=[
   // [pos awal, pos akhir, lihat] lokal per tempat
-  [[-5.2,2.6,12.5],[-2.2,3.4,10.2],[0.2,4.2,-4.5]],   // kapal raksasa mendekat
-  [[3.8,3.4,14.2],[1.6,3.0,12.2],[0.1,2.7,-3.2]],     // Belanda merebut
+  [[4.6,3.8,15.2],[1.6,3.0,12.2],[0.1,2.9,-3.2]],     // Belanda VOC merebut (kapal besar mendekat)
   [[-5.0,3.2,11.6],[-2.0,2.9,9.8],[0.4,2.6,-3.4]],    // pohon dibakar
   [[-5.6,3.4,13.2],[-2.2,3.1,11.4],[0.5,2.8,-3.4]],   // timbangan
   [[0,5.8,15.2],[0,4.8,13.4],[0,2.4,-3.8]],           // Run-Manhattan
@@ -410,7 +500,7 @@ const ramp=(t,a,b)=>easeInOut(clamp01((t-a)/(b-a)));
 
 window.DUR=13.56;
 window.renderFrame=(t)=>{
-  const seg=t<BATAS[1]?0:t<BATAS[2]?1:t<BATAS[3]?2:t<BATAS[4]?3:4;
+  const seg=t<BATAS[1]?0:t<BATAS[2]?1:t<BATAS[3]?2:3;
   const pSeg=clamp01((t-BATAS[seg])/(BATAS[seg+1]-BATAS[seg]));
   const [p0,p1,lihat]=KAMERA[seg];
   const pc=easeInOut(pSeg);
@@ -424,53 +514,39 @@ window.renderFrame=(t)=>{
   sun.target.position.set(seg*JARAK,0,-3);
   fill.position.set(seg*JARAK+8,7,-6);
 
-  // ---- SEG 0: kapal Portugis RAKSASA berlayar mendekat kamera ----
-  const majuP=seg===0?ramp(t,0,1.9):1;
-  kapalPortugis.position.set(lerp(-2.6,.4,majuP),.05+Math.sin(t*.85)*.1,lerp(-10.5,-5.6,majuP));
-  kapalPortugis.rotation.z=Math.sin(t*.7)*.02;
-  kibarkan(benderaPortugis,t,.16);
-  if(kapalPortugis.userData.bendera)kapalPortugis.userData.bendera.visible=false;
-  gunung12.userData.asap.forEach((a,i)=>{a.position.x=Math.sin(i*1.7+t*.35)*.35;});
-  pasukanPortugis.forEach(({h,pakaian},i)=>{
-    h.group.visible=seg===0;
-    if(seg!==0)return;
-    // pasukan di geladak kapal raksasa, menunjuk ke Banda
-    const gx=kapalPortugis.position.x+[-2.4,-.8,.9,2.5][i];
-    h.group.position.set(gx,2.95+Math.sin(t*.85)*.1,kapalPortugis.position.z+.9-(i%2)*.7);
-    h.group.rotation.y=.5;
-    h.update(t,{pose:i%2?'menunjuk':'diam',pakaian,ekspresi:'biasa',bicara:0});
-  });
-
-  // ---- SEG 1: Belanda turun merebut, hero bertahan di barikade ----
-  const majuB=seg===1?ramp(t,1.9,3.55):(seg>1?1:0);
-  kapalBelanda.position.set(lerp(-3.6,-2.3,majuB),.05+Math.sin(t*.85+1)*.09,lerp(-8.8,-6.8,majuB));
+  // ---- SEG 0: Belanda VOC turun merebut, hero bertahan di barikade ----
+  const majuB=seg===0?ramp(t,0,2.2):1;
+  kapalBelanda.position.set(lerp(-4.4,-2.3,majuB),.05+Math.sin(t*.85+1)*.09,lerp(-10.2,-6.8,majuB));
+  jejakBelanda.position.set(kapalBelanda.position.x,0,kapalBelanda.position.z);
+  jejakBelanda.rotation.y=-.55;
+  buih13.position.z=-3.1+Math.sin(t*1.6)*.22; buih13.material.opacity=.65+Math.sin(t*1.6)*.25;
   kapalBelanda.rotation.z=Math.sin(t*.7+1)*.02;
   kibarkan(benderaBelanda,t,.15);
   if(kapalBelanda.userData.bendera)kapalBelanda.userData.bendera.visible=false;
   kibarkan(benderaBanda,t,.05);
   // barikade terdorong mundur saat pasukan menekan
-  const tekan=seg===1?ramp(t,2.55,3.45):0;
+  const tekan=seg===0?ramp(t,2.35,3.45):0;
   barikade.position.x=.4+tekan*1.15;
   barikade.rotation.z=tekan*.06*Math.sin(t*9);
   pasukanBelanda.forEach(({h,pakaian},i)=>{
-    h.group.visible=seg===1;
-    if(seg!==1)return;
-    // pasukan TURUN dari kapal, berlari maju mendorong barikade
-    const turun=ramp(t,1.95+i*.16,3.1+i*.1);
+    h.group.visible=seg===0;
+    if(seg!==0)return;
+    // pasukan VOC TURUN dari kapal, berlari maju mendorong barikade
+    const turun=ramp(t,.75+i*.22,2.55+i*.12);
     const x=lerp(-3.4,-.7-(i%2)*.8,turun);
     const z=lerp(-5.6,-1.7+((i/2)|0)*1.1,turun);
     const y=lerp(2.6,0,Math.min(1,turun*1.25));
-    h.group.position.set(JARAK+x,y,z);
+    h.group.position.set(x,y,z);
     h.group.rotation.y=Math.atan2(1.2-x,-1.7-z);
     h.update(t,{pose:turun<.92?'jalan':'presentasi',pakaian,
       ekspresi:'terkejut',bicara:0,cadence:2.6,ayun:.55,
       faseJalan:t*2.6*Math.PI+i*1.4});
   });
 
-  // ---- SEG 2: monopoli — penebang menebang, pohon tumbang terbakar ----
-  const tebang=seg===2?ramp(t,3.7,5.0):(seg>2?1:0);
-  const tumbang=seg===2?ramp(t,5.0,5.9):(seg>2?1:0);
-  const bakar=seg===2?ramp(t,5.5,6.4):(seg>2?1:0);
+  // ---- SEG 1: monopoli — penebang menebang, pohon tumbang terbakar ----
+  const tebang=seg===1?ramp(t,3.7,5.0):(seg>1?1:0);
+  const tumbang=seg===1?ramp(t,5.0,5.9):(seg>1?1:0);
+  const bakar=seg===1?ramp(t,5.5,6.4):(seg>1?1:0);
   pohonTebang.rotation.z=tumbang*1.18;
   pohonTebang.position.y=-tumbang*.15;
   apiGrup.visible=bakar>0;
@@ -484,18 +560,18 @@ window.renderFrame=(t)=>{
     s.scale.setScalar(bakar*(1+Math.sin(t*1.3+i)*.12));
   });
   // coretan silang menggambar
-  silang.visible=seg===2&&t>4.15;
+  silang.visible=seg===1&&t>4.15;
   garisSilang.forEach((g,i)=>{
-    const gambar=seg===2?ramp(t,4.2+i*.35,4.75+i*.35):0;
+    const gambar=seg===1?ramp(t,4.2+i*.35,4.75+i*.35):0;
     g.scale.set(1,Math.max(.001,gambar),1);
   });
   pohon14.forEach((p,i)=>{p.rotation.z=Math.sin(t*.8+i*1.3)*.012;});
   gunung14.userData.asap.forEach((a,i)=>{a.position.x=Math.sin(i*1.7+t*.35)*.35;});
-  penebang.h.group.visible=seg===2;
-  if(seg===2){
-    // penebang Belanda AKTIF mengayun kapak ke batang pohon
+  penebang.h.group.visible=seg===1;
+  if(seg===1){
+    // penebang Belanda VOC AKTIF mengayun kapak ke batang pohon
     const ayun=tebang<1?Math.sin((t-3.7)*7.5):0;
-    penebang.h.group.position.set(2*JARAK+.55,0,-2.35);
+    penebang.h.group.position.set(JARAK+.55,0,-2.35);
     penebang.h.group.rotation.y=.85;
     penebang.h.group.rotation.x=tebang<1?ayun*.16:0;
     penebang.h.update(t,{pose:'menunjuk',pakaian:penebang.pakaian,
@@ -505,9 +581,9 @@ window.renderFrame=(t)=>{
     kapak.rotation.x=tebang<1?ayun*.9-.4:-.4;
   }
 
-  // ---- SEG 3: hero membawa karung, menuang pon pala ke timbangan ----
-  const jalanTimbang=seg===3?ramp(t,7.25,8.55):(seg>3?1:0);
-  const tuang=seg===3?ramp(t,8.7,9.6):(seg>3?1:0);
+  // ---- SEG 2: hero membawa karung, menuang pon pala ke timbangan ----
+  const jalanTimbang=seg===2?ramp(t,7.25,8.55):(seg>2?1:0);
+  const tuang=seg===2?ramp(t,8.7,9.6):(seg>2?1:0);
   palaTumpuk.visible=tuang>0;
   palaTumpuk.scale.setScalar(Math.max(.001,tuang));
   const miring=tuang*.10+Math.sin(t*1.4)*.012*tuang;
@@ -515,8 +591,8 @@ window.renderFrame=(t)=>{
   piringGrup.forEach(pg=>{pg.rotation.z=miring;});
   emasTumpuk.position.y=miring*2.55;
   palaTumpuk.position.y=3.38-miring*2.55;
-  karungHero.visible=seg===3;
-  if(seg===3){
+  karungHero.visible=seg===2;
+  if(seg===2){
     // karung diangkat hero lalu dituang ke piring kanan
     const angkat=ramp(t,8.55,9.0);
     karungHero.position.set(
@@ -527,15 +603,15 @@ window.renderFrame=(t)=>{
     karungHero.scale.setScalar(1-tuang*.55);
   }
 
-  // ---- SEG 4: Run ditukar Manhattan, pulau berpindah sisi ----
-  const tukar=seg===4?ramp(t,11.35,13.15):0;
+  // ---- SEG 3: Run ditukar Manhattan, pulau berpindah sisi ----
+  const tukar=seg===3?ramp(t,11.35,13.15):0;
   runGrup.position.x=lerp(-3.4,3.4,Math.sin(tukar*Math.PI/2));
   runGrup.position.z=-4.2-Math.sin(tukar*Math.PI)*1.5;
   manGrup.position.x=lerp(3.4,-3.4,Math.sin(tukar*Math.PI/2));
   manGrup.position.z=-4.2+Math.sin(tukar*Math.PI)*1.5;
   runGrup.position.y=Math.sin(tukar*Math.PI)*.35;
   manGrup.position.y=Math.sin(tukar*Math.PI)*.35;
-  panahTukar.visible=seg===4;
+  panahTukar.visible=seg===3;
   panahTukar.position.x=Math.sin(t*2.2)*.18;
   kapal16.position.y=.02+Math.sin(t*.9)*.07;
   kapal16.rotation.z=Math.sin(t*.7)*.03;
@@ -555,34 +631,26 @@ window.renderFrame=(t)=>{
 
   // ===== HERO AKTIF MENJELASKAN: tindakan per frasa =====
   if(seg===0){
-    // berlari di dermaga menunjuk kapal Portugis raksasa
-    const lari=ramp(t,0,1.55);
-    hero.group.position.set(lerp(-3.6,-1.1,lari),0,-.7);
-    hero.group.rotation.y=lari<1?.95:.35;hero.group.rotation.x=0;hero.group.rotation.z=0;
-    hero.update(t,{pose:lari<1?'jalan':'menunjuk',dariPose:'jalan',
-      campur:ramp(t,1.45,1.85),pakaian:'jubah-tradisional',
-      ekspresi:'terkejut',bicara:0,cadence:2.7,ayun:.55,faseJalan:t*2.7*Math.PI});
-  }else if(seg===1){
     // bertahan mendorong barikade melawan pasukan Belanda
-    const dorong=ramp(t,2.5,3.45);
-    hero.group.position.set(JARAK+1.55+dorong*1.15,0,-1.7);
+    const dorong=ramp(t,2.3,3.45);
+    hero.group.position.set(1.55+dorong*1.15,0,-1.7);
     hero.group.rotation.y=-Math.PI/2+.25;
     hero.group.rotation.x=-.14-dorong*.1+Math.sin(t*9)*.03*dorong;
     hero.update(t,{pose:'presentasi',pakaian:'jubah-tradisional',
       ekspresi:'terkejut',bicara:0});
-  }else if(seg===2){
+  }else if(seg===1){
     // warga Banda berlari mendekat, angkat tangan menahan pembakaran
     const dekat=ramp(t,3.7,4.9);
-    hero.group.position.set(2*JARAK+lerp(-3.4,-1.35,dekat),0,-1.5);
+    hero.group.position.set(JARAK+lerp(-3.4,-1.35,dekat),0,-1.5);
     hero.group.rotation.y=dekat<1?.95:.55;
     hero.group.rotation.x=0;
     hero.update(t,{pose:dekat<1?'jalan':'terkejut',dariPose:'jalan',
       campur:ramp(t,4.85,5.3),pakaian:'jubah-tradisional',
       ekspresi:'terkejut',bicara:0,cadence:2.5,ayun:.5,faseJalan:t*2.5*Math.PI});
-  }else if(seg===3){
+  }else if(seg===2){
     // berjalan membawa karung pala, lalu mengangkat menuang ke timbangan
     const angkat=ramp(t,8.55,9.15);
-    hero.group.position.set(3*JARAK+lerp(-3.3,-1.15,jalanTimbang),0,-1.15);
+    hero.group.position.set(2*JARAK+lerp(-3.3,-1.15,jalanTimbang),0,-1.15);
     hero.group.rotation.y=jalanTimbang<1?.95:.3;
     hero.group.rotation.x=-angkat*.08;
     hero.update(t,{pose:jalanTimbang<1?'jalan':'menunjuk',dariPose:'jalan',
@@ -592,13 +660,15 @@ window.renderFrame=(t)=>{
   }else{
     // di geladak kapal, menarik tali tukar Run-Manhattan
     const tarik=Math.sin((t-10.9)*3.4);
-    hero.group.position.set(4*JARAK-1.25+tarik*.22,1.18,-.95);
+    hero.group.position.set(3*JARAK-1.25+tarik*.22,1.18,-.95);
     hero.group.rotation.y=-.5;
     hero.group.rotation.x=tarik*.1;
     hero.update(t,{pose:'presentasi',pakaian:'jubah-tradisional',
       ekspresi:'senyum',bicara:0});
   }
 
+  gerakkanLaut(t,[laut13,laut14,laut16][seg] ? [[laut13],[laut14],[],[laut16]][seg] : []);
+  buih14.position.z=-7.6+Math.sin(t*1.4)*.25;
   latarLangit();
   gambarDOF();
   return 'ok';
