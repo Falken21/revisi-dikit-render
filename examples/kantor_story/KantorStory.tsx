@@ -58,22 +58,27 @@ const clockTex = () => canvasTex(512, 512, (x) => {
     x.fillText(String(n), 256 + Math.sin(a) * 182, 256 - Math.cos(a) * 182); }
 });
 
-const desk = (g: THREE.Group, x: number, z: number, screenTitle: string, accent: string, monDx: number, screenToCam: boolean) => {
-  box(g, 1.5, 0.07, 0.72, "#b07a45", x, 0.76, z);                       // top
-  box(g, 1.34, 0.06, 0.58, "#8a5a34", x, 0.7, z);
-  for (const [dx, dz] of [[-0.66, -0.28], [0.66, -0.28], [-0.66, 0.28], [0.66, 0.28]] as const)
+/** Desk with optional monitor (monDx null = no monitor, so nothing occludes the
+ *  seated character's face/phone). w = top width, monScale shrinks the monitor. */
+const desk = (g: THREE.Group, x: number, z: number, screenTitle: string, accent: string,
+  monDx: number | null, screenToCam: boolean, w = 1.28, monScale = 1) => {
+  box(g, w, 0.07, 0.72, "#b07a45", x, 0.76, z);                       // top
+  box(g, w - 0.16, 0.06, 0.58, "#8a5a34", x, 0.7, z);
+  for (const [dx, dz] of [[-(w / 2 - 0.09), -0.28], [w / 2 - 0.09, -0.28], [-(w / 2 - 0.09), 0.28], [w / 2 - 0.09, 0.28]] as const)
     box(g, 0.07, 0.72, 0.07, "#5d4630", x + dx, 0.36, z + dz);
   // monitor on a stand, keyboard, mug, papers
-  const mx = x + monDx;
-  box(g, 0.34, 0.04, 0.24, "#2c2f38", mx, 0.82, z + 0.08);
-  box(g, 0.07, 0.3, 0.05, "#2c2f38", mx, 0.98, z + 0.12);
-  box(g, 0.72, 0.46, 0.045, "#22252e", mx, 1.24, z + 0.1);
-  const scr = plane(g, 0.64, 0.38, new THREE.MeshBasicMaterial({ map: screenTex(screenTitle, accent), toneMapped: false }),
-    mx, 1.24, z + (screenToCam ? 0.074 : 0.126), screenToCam ? Math.PI : 0);
-  scr.rotation.y = screenToCam ? Math.PI : 0;
-  box(g, 0.52, 0.025, 0.18, "#e8e2d4", x - monDx * 0.4, 0.81, z - 0.18);
-  cyl(g, 0.045, 0.04, 0.1, accent, x + 0.58, 0.85, z - 0.16);
-  box(g, 0.3, 0.015, 0.42, "#ffffff", x - 0.52, 0.805, z - 0.05, 0.24);
+  if (monDx !== null) {
+    const mx = x + monDx, s = monScale;
+    box(g, 0.34 * s, 0.04, 0.24, "#2c2f38", mx, 0.82, z + 0.08);
+    box(g, 0.07, 0.3 * s, 0.05, "#2c2f38", mx, 0.82 + 0.16 * s, z + 0.12);
+    box(g, 0.72 * s, 0.46 * s, 0.045, "#22252e", mx, 0.82 + 0.42 * s, z + 0.1);
+    const scr = plane(g, 0.64 * s, 0.38 * s, new THREE.MeshBasicMaterial({ map: screenTex(screenTitle, accent), toneMapped: false }),
+      mx, 0.82 + 0.42 * s, z + (screenToCam ? 0.074 : 0.126), screenToCam ? Math.PI : 0);
+    scr.rotation.y = screenToCam ? Math.PI : 0;
+  }
+  box(g, 0.52, 0.025, 0.18, "#e8e2d4", x - (monDx ?? 0) * 0.25, 0.81, z - 0.18);
+  cyl(g, 0.045, 0.04, 0.1, accent, x + w / 2 - 0.17, 0.85, z - 0.16);
+  box(g, 0.3, 0.015, 0.42, "#ffffff", x - (w / 2 - 0.23), 0.805, z - 0.05, 0.24);
 };
 const chair = (g: THREE.Group, x: number, z: number, color: string, ry = 0) => {
   const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
@@ -135,11 +140,13 @@ const buildOffice = (): { group: THREE.Group; dyn: Dyn } => {
     x.fillText("KELUAR →", 256, 84); }) }), -2.97, 2.02, 1.47, Math.PI + 0.5);
   ball(g, 0.045, "#f2b92e", -2.72, 1.02, 1.38);
 
-  // desks + chairs: Dimas & Sinta behind theirs, Raka's behind him
-  desk(g, 1.58, 0.86, "LAPORAN", "#f07d1e", 0.55, false);
-  desk(g, -1.3, 0.86, "JADWAL", "#c2337b", -0.55, false);
-  desk(g, 0.48, 0.58, "TUGAS RAKA", "#0e9a8b", 0.52, true);
-  chair(g, 1.58, 1.5, "#37415c"); chair(g, -1.3, 1.5, "#7a2c52"); chair(g, 0.05, 1.05, "#2c5f57", -0.7);
+  // desks + chairs: Dimas & Sinta behind theirs, Raka's behind him.
+  // No monitor on Dimas's desk (he games on his phone — nothing may cover face/phone);
+  // Raka's monitor shrunk and offset to the Bos side so it no longer covers Dimas.
+  desk(g, 1.42, 0.84, "LAPORAN", "#f07d1e", null, false);
+  desk(g, -1.3, 0.86, "JADWAL", "#c2337b", -0.6, false, 1.28, 0.8);
+  desk(g, 0.48, 0.58, "TUGAS RAKA", "#0e9a8b", -0.42, true, 1.28, 0.82);
+  chair(g, 1.42, 1.48, "#37415c"); chair(g, -1.3, 1.5, "#7a2c52"); chair(g, 0.05, 1.05, "#2c5f57", -0.7);
   // plant + floor lamp-ish pendants
   cyl(g, 0.2, 0.26, 0.42, "#c94f38", 2.65, 0.21, 0.7);
   cyl(g, 0.035, 0.05, 0.8, "#5d7a3a", 2.65, 0.75, 0.7);
@@ -186,8 +193,8 @@ const buildOffice = (): { group: THREE.Group; dyn: Dyn } => {
   const handle = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.022, 8, 24, Math.PI), flatPaint("#5d4630"));
   handle.position.y = 0.2; handle.castShadow = true; bag.add(handle);
   const phone = new THREE.Group(); g.add(phone);
-  box(phone, 0.3, 0.16, 0.025, "#22252e", 0, 0, 0);
-  const gameGlow = plane(phone, 0.27, 0.13, new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(256, 128, (x) => {
+  box(phone, 0.44, 0.25, 0.025, "#22252e", 0, 0, 0);
+  const gameGlow = plane(phone, 0.405, 0.215, new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(256, 128, (x) => {
     x.fillStyle = "#173a6e"; x.fillRect(0, 0, 256, 128);
     x.fillStyle = "#5fe6e0"; x.beginPath(); x.arc(70, 64, 26, 0, Math.PI * 2); x.fill();
     x.fillStyle = "#ffd23a"; x.fillRect(150, 30, 70, 16); x.fillRect(150, 58, 48, 16); x.fillRect(150, 86, 60, 16);
@@ -236,7 +243,7 @@ const Inner: React.FC = () => {
   d.minHand.rotation.z = -((mins % 60) / 60) * Math.PI * 2;
   d.hourHand.rotation.z = -(((mins / 60) % 12) / 12) * Math.PI * 2;
   d.bag.position.set(...sintaBag(F)); d.bag.rotation.z = 0.12 * Math.sin(F * 0.32) * (F > 212 ? 1 : 0.2);
-  d.phone.position.set(...dimasPhone(F)); d.phone.rotation.x = -0.5; d.phone.rotation.z = 0.06 * Math.sin(F * 1.7);
+  d.phone.position.set(...dimasPhone(F)); d.phone.rotation.x = -0.28; d.phone.rotation.z = 0.06 * Math.sin(F * 1.7);
   (d.gameGlow.material as THREE.MeshBasicMaterial).color.setScalar(0.9 + 0.18 * Math.sin(F * 0.9));
 
   const camD = W.chars.worldToLocal(cam.position.clone());

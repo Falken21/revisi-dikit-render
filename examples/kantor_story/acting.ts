@@ -89,8 +89,12 @@ export function dimasPose(f: number): Pose3 {
   const at = D2(DIMAS_AT), turn = FACE_CAM - 0.12;
   const bounce = Math.abs(Math.sin(f * 0.32)) * 0.05;         // excited little hops in the chair
   const thumb = Math.sin(f * 1.7) * 0.035;
+  // hands wide apart gripping the phone ends, held up over the desk so the glowing
+  // screen reads at phone size: hand y = (0.94 + 0.92) * 0.5 = 0.93 m, phone centre
+  // ~0.96 m (bottom ~0.84 m, clear of the 0.80 m desk top); centre offset -0.35 D
+  // toward frame centre, nothing between camera and phone (Raka's monitor moved away)
   const pose = seated(at, turn,
-    [0.24, 0.34 + thumb, 0.6], [-0.24, 0.34 - thumb, 0.6],
+    [0.01, 0.92 + thumb, 1.22], [-0.71, 0.92 - thumb, 1.22],
     { ...DIMAS.face, blink: blinkAt(f, [84, 196, 276]) }, 0.09, FACE_CAM - 0.18);
   pose.hips = [pose.hips[0], pose.hips[1] + bounce, pose.hips[2]];
   pose.head = { ...pose.head, tilt: 0.1 * Math.sin(f * 0.32), dy: bounce * 0.7 };

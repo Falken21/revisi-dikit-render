@@ -7,9 +7,9 @@ export const m2D = (m: number) => m / D_SCALE;
 // Character marks [x,z] in metres. Raka+Bos play in front, Dimas+Sinta behind their desks.
 export const RAKA_AT: [number, number] = [0.48, -0.18];
 export const BOS_AT: [number, number] = [-0.52, -0.02];
-export const DIMAS_AT: [number, number] = [1.58, 1.42];   // seated
+export const DIMAS_AT: [number, number] = [1.42, 1.4];    // seated gaming; in + forward as a unit with desk/chair, face fully in frame
 export const SINTA_FROM: [number, number] = [-1.3, 1.42];  // seated, then walks out
-export const SINTA_EXIT: [number, number] = [-1.78, -0.95]; // towards the door, camera-right
+export const SINTA_EXIT: [number, number] = [-1.54, -0.72]; // towards the door, camera-right; face still in frame at f245
 
 // Raka's desk (behind him) and where the dumped folder stack lands
 export const RAKA_DESK: [number, number] = [0.48, 0.58];
@@ -31,14 +31,15 @@ const lerp3 = (a: number[], b: number[], t: number) =>
   [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] as [number, number, number];
 const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
-/** One continuous move: slow push-in + slight arc right as Sinta leaves. Never still. */
+/** One continuous move: wide enough that all four faces stay fully in frame (Dimas
+ *  camera-left, Sinta leaving camera-right), slow push-in + slight arc. Never still. */
 export const officeCam = (F: number): Shot => {
   const k = Math.min(1, Math.max(0, F / (FRAMES - 1)));
   const e = smooth(k);
-  const pos = lerp3([0.38, 2.02, -5.45], [-0.38, 1.86, -4.95], e);
+  const pos = lerp3([0.22, 2.2, -6.28], [-0.18, 2.06, -5.74], e);
   pos[1] += 0.05 * Math.sin(k * Math.PI * 2);
-  const target = lerp3([0.02, 1.3, 0.4], [-0.12, 1.22, 0.3], e);
-  return { pos, target, fov: 54 - 4 * e, roll: 0.8 * Math.sin(k * Math.PI) };
+  const target = lerp3([-0.08, 1.42, 0.35], [-0.12, 1.38, 0.3], e);
+  return { pos, target, fov: 56 - 4.5 * e, roll: 0.8 * Math.sin(k * Math.PI) };
 };
 
 /** Pop-board envelope: 0 hidden → overshoot pop → hold → shrink away. */

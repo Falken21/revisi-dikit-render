@@ -1,0 +1,65 @@
+# GitHub Actions render for Kantor Realistis — 5 parallel frame chunks + assemble.
+# Copy to .github/workflows/render.yml in the render repo (branch b4), or replace
+# its contents via the web UI (token has no workflow scope). Repo root must contain
+# package.json, kit/, examples/, scripts/, public/ — fetch-assets pulls the CC0
+# PBR textures (wood_floor, painted_plaster_wall, wood_table_worn) + skies.
+# Measured: kantor_story 300 f at 1080x1920 in 5 jobs finished in ~2-3 min.
+name: render
+on: workflow_dispatch
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: c0, frames: "0-59" }
+          - { name: c1, frames: "60-119" }
+          - { name: c2, frames: "120-179" }
+          - { name: c3, frames: "180-239" }
+          - { name: c4, frames: "240-299" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run fetch-assets
+      - run: npx esbuild examples/kantor_realistis/checks.ts --bundle --platform=node --outfile=out/kr-checks.cjs --log-level=error && node out/kr-checks.cjs
+      - run: >-
+          npx remotion render examples/kantor_realistis/index.ts KantorRealistis
+          out/kr-${{ matrix.name }}.mp4
+          --frames=${{ matrix.frames }}
+          --gl=swangle --concurrency=2 --timeout=120000 --crf=16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kr-${{ matrix.name }}
+          path: out/kr-${{ matrix.name }}.mp4
+          retention-days: 7
+  assemble:
+    needs: chunk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: chunks
+          merge-multiple: true
+      - name: Install ffmpeg (runner image has none)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Concatenate chunks (stream copy, same encode settings)
+        run: |
+          ls chunks
+          for f in chunks/kr-c0.mp4 chunks/kr-c1.mp4 chunks/kr-c2.mp4 chunks/kr-c3.mp4 chunks/kr-c4.mp4; do
+            echo "file '$PWD/$f'" >> list.txt
+          done
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy kantor-realistis-master.mp4
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=nb_read_frames,width,height,r_frame_rate \
+            -show_entries format=duration -of default=noprint_wrappers=1 kantor-realistis-master.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kantor-realistis-master
+          path: kantor-realistis-master.mp4
+          retention-days: 7
