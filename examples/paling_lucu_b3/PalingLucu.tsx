@@ -18,7 +18,7 @@ import { contactShadow } from "../../kit/light";
 import { BOARD_POS, BOARD_W, BOARDS, BOX_HOME, D_SCALE, HEIGHT, SHELF, SUN_DIR, WIDTH,
   SPEECH, boardStateB1, cinemaCam, clampRange, doorOpenB1, popScale } from "./layout";
 import { genPlaque, loadGenLogo } from "../gen_logo";
-import { CAST, FRIENDS, friendPose3, friendSquash3, rakaHairLag3, rakaPose3, rakaSquash3,
+import { CAST, FRIENDS, friendOpacity3, friendPose3, friendSquash3, rakaHairLag3, rakaPose3, rakaSquash3,
   type CastMember } from "./acting";
 import type { Pose3 } from "../../kit/character/skeleton";
 
@@ -294,6 +294,7 @@ type Dyn = {
   pendants: THREE.Group[]; signGroup: THREE.Group; pennantMats: THREE.MeshStandardMaterial[];
   speech: THREE.Group; phoneScreenMat: THREE.MeshBasicMaterial;
   pennants: THREE.Mesh[]; bag: THREE.Group; cafe: THREE.Group; stringLights: THREE.Group;
+  cafeChairs: THREE.Group[]; roomChair: THREE.Group;
 };
 
 function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
@@ -536,8 +537,8 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     bulb.castShadow = false;
   }
   // KURSI ber-sandaran: semua duduk menempel ergonomis (seat 0.52, kaki lantai)
-  const chairAt = (cx: number, cz: number, col: string) => {
-    const ch = new THREE.Group(); ch.position.set(cx, 0, cz); g.add(ch);
+  const chairAt = (cx: number, cz: number, col: string, parent: THREE.Group = g) => {
+    const ch = new THREE.Group(); ch.position.set(cx, 0, cz); parent.add(ch);
     box(ch, 0.58, 0.07, 0.5, std(col, 0.72), 0, 0.34, 0);                  // seat top 0.375 = hips hem
     box(ch, 0.56, 0.62, 0.07, std(col, 0.72), 0, 0.72, 0.27);              // backrest behind body
     box(ch, 0.5, 0.1, 0.05, darkWood, 0, 1.06, 0.27);
@@ -547,9 +548,10 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     box(ch, 0.52, 0.04, 0.04, darkWood, 0, 0.12, -0.22);                   // foot bar
     return ch;
   };
-  chairAt(0, 0.58, "#0e7a6e");
-  chairAt(-1.18, 0.35, "#e07b1e"); chairAt(1.18, 0.39, "#c2337b");
-  chairAt(-0.82, 1.31, "#2f62c9"); chairAt(0.88, 1.35, "#d9a441");
+  const cafeChairs = [chairAt(0, 0.58, "#0e7a6e"),
+    chairAt(-1.18, 0.35, "#e07b1e"), chairAt(1.18, 0.39, "#c2337b"),
+    chairAt(-0.82, 1.31, "#2f62c9"), chairAt(0.88, 1.35, "#d9a441")];
+  const roomChair = chairAt(0, 0.65, "#31435c", home); // tempat duduk kamar Raka
   // dynamic product boxes (2 hero + extras for storyboard shelf6/held4)
   const boxDefs: [string, string][] = [["KOPI", "#0e7a6e"], ["SABUN", "#c2337b"], ["TEH", "#d9a441"],
     ["SUSU", "#2f62c9"], ["MIE", "#d96c2c"], ["GULA", "#8f2c5f"]];
@@ -581,7 +583,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     if (wp.z > 2.55) mm.castShadow = false;
   });
   return { group: g, dyn: { boards, storyBoard, storyBoardMats, boxes, doorPivot, stacks,
-    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats, pennants, bag, speech, phoneScreenMat, cafe, stringLights } };
+    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats, pennants, bag, speech, phoneScreenMat, cafe, stringLights, cafeChairs, roomChair } };
 }
 
 function addCharacter(chars: THREE.Group, cast: CastMember, pose: Pose3, env: Env,
@@ -688,7 +690,7 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
 
   const d = W.dyn;
   // ---- dynamic state per mode ----
-  let charList: { cast: CastMember; pose: Pose3; squash?: number; hairLag?: number }[] = [];
+  let charList: { cast: CastMember; pose: Pose3; squash?: number; hairLag?: number; opacity?: number }[] = [];
   if (spec) {
     charList = [];
   } else {
@@ -696,8 +698,13 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
     const nightE = night * night * (3 - 2 * night);
     d.shop.visible = F < 278; d.home.visible = F >= 278; d.stacks.visible = false;
     d.cafe.visible = F < 278; d.stringLights.visible = F < 278;
+    d.cafeChairs.forEach((ch) => { ch.visible = F < 278; });
     d.pendants.forEach((pd) => { pd.visible = F < 278; });
-    gl.toneMappingExposure = 1.18 - 0.5 * nightE;
+    // transisi halus: cahaya meredup dalam whip-orbit, set berganti di titik
+    // tergelap, lalu naik lagi di kamar — bukan potong kasar
+    const dipT = Math.min(1, Math.max(0, (F - 252) / 52));
+    const dip = Math.sin(dipT * Math.PI);
+    gl.toneMappingExposure = (1.18 - 0.5 * nightE) * (1 - 0.72 * dip * dip);
     W.L.light.sun.intensity = 4.6 - 4.35 * nightE;
     W.L.light.sky.intensity = 0.58 - 0.46 * nightE;
     scene.background = new THREE.Color("#3a2c20").lerp(new THREE.Color("#0d1420"), nightE);
@@ -742,7 +749,8 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
     d.boxes.forEach((b) => { b.visible = false; });
     d.bag.visible = false;
     charList = [{ cast: CAST.raka, pose: rakaPose3(F), squash: rakaSquash3(F), hairLag: rakaHairLag3(F) },
-      ...(F < 292 ? FRIENDS.map((c) => ({ cast: c.cast, pose: friendPose3(F, c), squash: friendSquash3(F, c),
+      ...(F < 280 ? FRIENDS.map((c) => ({ cast: c.cast, pose: friendPose3(F, c), squash: friendSquash3(F, c),
+        opacity: friendOpacity3(F),
         hairLag: 0.1 * Math.sin(F * c.freq + c.phase) })) : [])];
   }
   // rack-focus cue: as focus pulls near (shelf -> Raka), foreground
@@ -762,7 +770,16 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
   const env: Env = { cam: [camD.x, camD.y, camD.z], light: [keyD.x, keyD.y, keyD.z],
     shadow: "#120d08", shadowStrength: 0.28, shadowLength: 1, ground: 0.034 };
   useLayoutEffect(() => {
-    const gs = charList.map((c) => addCharacter(W.chars, c.cast, c.pose, env, c.squash ?? 1, c.hairLag ?? 0));
+    const gs = charList.map((c) => {
+      const grp = addCharacter(W.chars, c.cast, c.pose, env, c.squash ?? 1, c.hairLag ?? 0);
+      if (c.opacity !== undefined && c.opacity < 1) grp.traverse((o) => {
+        const mm = o as THREE.Mesh; if (!mm.isMesh) return;
+        const mats = Array.isArray(mm.material) ? mm.material : [mm.material];
+        mats.forEach((m) => { m.transparent = true; m.opacity = c.opacity ?? 1; m.depthWrite = (c.opacity ?? 1) > 0.6; });
+        mm.castShadow = false;
+      });
+      return grp;
+    });
     applySiteLight(W.chars, { color: "#fff3e0", ambient: "#e2d4c2", lamps: [] });
     invalidate();
     return () => gs.forEach((g) => { W.chars.remove(g); disposeCharacter(g); });

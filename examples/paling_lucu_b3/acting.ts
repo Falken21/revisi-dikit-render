@@ -269,9 +269,10 @@ export function rakaPose3(F: number): Pose3 {
   const micro = (ph: number): V3 => [0.028 * Math.sin(f * 0.17 + ph), 0.038 * Math.sin(f * 0.21 + ph), 0.022 * Math.sin(f * 0.13 + ph)];
   const mR = micro(1), mL = micro(3);
   const wave = seg(f, 205, 225) * (1 - seg(f, 245, 268));               // melambai teman pulang
+  const settle = seg(f, 258, 302);                                      // pindah menetap di kursi kamar
   return makePose({
-    x: 0.025 * Math.sin(f * 0.07), z: 0.55, turn: sp3(K3.turn, f, 0.85), seated: true,
-    hipsY: sp3(K3.hipsY, f, 0.9) + 0.009 * Math.sin(f * 0.27) * laugh,
+    x: 0.025 * Math.sin(f * 0.07) * (1 - settle), z: 0.55 + 0.07 * settle, turn: sp3(K3.turn, f, 0.85), seated: true,
+    hipsY: sp3(K3.hipsY, f, 0.9) + 0.009 * Math.sin(f * 0.27) * laugh - 0.018 * Math.sin(settle * Math.PI),
     hipsDX: 0.022 * Math.sin(f * 0.09) * laugh, hipsDZ: 0.013 * Math.sin(f * 0.07 + 1),
     handR: [sp3(K3.hrx, f, 0.8) + mR[0] + 0.25 * wave, sp3(K3.hry, f, 0.8) + mR[1] + 0.55 * wave + 0.12 * Math.sin(f * 0.55) * wave, sp3(K3.hrz, f, 0.8) + mR[2]],
     handL: [sp3(K3.hlx, f, 0.8) + mL[0], sp3(K3.hly, f, 0.8) + mL[1], sp3(K3.hlz, f, 0.8) + mL[2]],
@@ -280,16 +281,18 @@ export function rakaPose3(F: number): Pose3 {
     dy: sp3(K3.dy, f, 0.85), face: rakaFace3(f), breathePhase: f,
   });
 }
-const LEAVE: Record<string, number> = { dimas: 202, sinta: 214, bima: 226, tio: 238 };
+// Revisi Falken: teman TIDAK berjalan pulang aneh keluar frame. Mereka tetap
+// duduk melambai, lalu memudar dalam transisi orbit-whip + redup cahaya;
+// Raka menetap duduk di kursi kamar gelap.
+const WAVE_AT: Record<string, number> = { dimas: 200, sinta: 210, bima: 220, tio: 230 };
 export const friendSquash3 = (F: number, c: FriendCfg) =>
-  clampRange(1 + 0.016 * c.amp * Math.sin(F * c.freq + c.phase) * (1 - seg(F, LEAVE[c.cast.id], LEAVE[c.cast.id] + 30)), 0.94, 1.06);
+  clampRange(1 + 0.016 * c.amp * Math.sin(F * c.freq + c.phase) * (1 - seg(F, 215, 260)), 0.94, 1.06);
+export const friendOpacity3 = (F: number) => 1 - seg(F, 248, 278);
 export function friendPose3(F: number, c: FriendCfg): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
   const laugh = Math.sin(f * c.freq + c.phase), laugh2 = Math.sin(f * c.freq * 0.83 + c.phase + 1.7);
-  const energy = 0.55 + 0.65 * seg(f, 70, 120) * (1 - seg(f, 185, 220));
-  const dir = c.x < 0 ? -1 : 1;
-  const L = seg(f, LEAVE[c.cast.id], LEAVE[c.cast.id] + 52);            // berdiri, melambai, pulang
-  const wave = seg(f, LEAVE[c.cast.id] - 6, LEAVE[c.cast.id] + 8) * (1 - seg(f, LEAVE[c.cast.id] + 26, LEAVE[c.cast.id] + 44));
+  const energy = (0.55 + 0.65 * seg(f, 70, 120)) * (1 - 0.75 * seg(f, 195, 245));
+  const wave = seg(f, WAVE_AT[c.cast.id], WAVE_AT[c.cast.id] + 14) * (1 - seg(f, 252, 272));
   const pose = makePose({
     x: c.x + 0.025 * Math.sin(f * 0.08 + c.phase), z: c.z, seated: true,
     turn: c.turn + 0.08 * Math.sin(f * 0.09 + c.phase),
@@ -300,25 +303,10 @@ export function friendPose3(F: number, c: FriendCfg): Pose3 {
     handL: [-0.54 - 0.1 * laugh * energy, 0.26 + 0.14 * Math.max(0, laugh2) * energy, 0.54],
     headTurn: c.turn + 0.07 * Math.sin(f * 0.08 + c.phase),
     tilt: 0.07 * laugh * energy, dy: 0.012 * laugh * energy,
-    face: { ...(L > 0.4 ? FACES.happy : { ...FACES.laughBig,
+    face: { ...(wave > 0.4 ? FACES.happy : { ...FACES.laughBig,
         mouthOpen: 0.6 + 0.4 * (0.5 + 0.5 * Math.sin(f * c.freq + c.phase + 0.5)) * Math.min(1, energy) }),
       blink: blinkAt(f, [60 + c.phase * 20, 240]) },
     breathePhase: f + c.phase * 30,
   });
-  if (L > 0) {
-    const dx = dir * L * 5.4, dz = -L * 1.5;                            // pose units (world = x0.5)
-    pose.hips[0] += dx; pose.hips[2] += dz;
-    pose.hips[1] = pose.hips[1] * (1 - L) + 1.1 * L + 0.035 * Math.abs(Math.sin(f * 0.42 + c.phase)) * L * (1 - L * 0.4);
-    pose.turn = pose.turn * (1 - L) + (Math.PI - dir * 1.25) * L;
-    pose.head.turn = pose.head.turn * (1 - L) + (Math.PI - dir * 0.7) * L;
-    for (const [foot, side] of [[pose.footR, 1], [pose.footL, -1]] as const) {
-      const step = Math.max(0, Math.sin(f * 0.42 + c.phase + (side > 0 ? 0 : Math.PI))) * 0.14 * L;
-      foot.p[0] = foot.p[0] * (1 - L) + (pose.hips[0] + 0.28 * side) * L;
-      foot.p[1] = foot.p[1] * (1 - L) + ANKLE_D * L + step;
-      foot.p[2] = foot.p[2] * (1 - L) + (pose.hips[2] + 0.18 * Math.sin(f * 0.42 + c.phase + (side > 0 ? 0 : Math.PI))) * L;
-      foot.heading = pose.turn;
-    }
-    pose.handR[0] += dx; pose.handR[2] += dz; pose.handL[0] += dx; pose.handL[2] += dz;
-  }
   return pose;
 }

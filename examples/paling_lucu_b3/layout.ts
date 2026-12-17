@@ -62,9 +62,9 @@ export const CAMERA_SHOTS: CamSeg[] = [
   { f0: 0, f1: 65, technique: "orbit depan tongkrongan senyum paksa", kind: "flow", from: S(0, 1.4, -6.1, 0, 1.05, 0.55, 54, 0), to: S(-2.2, 1.6, -5.4, 0, 1.05, 0.55, 52, 0.8) },
   { f0: 65, f1: 125, technique: "crash zoom wajah Raka melucu lagi", kind: "crash", from: S(-2.2, 1.6, -5.4, 0, 1.05, 0.55, 52, 0.8), to: S(-0.5, 1.25, -2.7, 0, 1.15, 0.55, 42, -0.6, 3.4) },
   { f0: 125, f1: 195, technique: "truck rendah teman tertawa", kind: "flow", from: S(-0.5, 1.25, -2.7, 0, 1.15, 0.55, 42, -0.6, 3.4), to: S(2.3, 1.1, -4.8, 0, 1.05, 0.55, 52, -1.2) },
-  { f0: 195, f1: 260, technique: "crane up out teman pulang", kind: "flow", from: S(2.3, 1.1, -4.8, 0, 1.05, 0.55, 52, -1.2), to: S(1.8, 3.1, -7.8, 0, 1.0, 0.65, 56, 0.8) },
-  { f0: 260, f1: 320, technique: "whip dive masuk kamar gelap", kind: "whip", from: S(1.8, 3.1, -7.8, 0, 1.0, 0.65, 56, 0.8), to: S(-2.4, 1.7, -4.7, 0, 1.05, 0.6, 50, 1.0, 5) },
-  { f0: 320, f1: 395, technique: "orbit pelan kamar Raka sendiri", kind: "flow", from: S(-2.4, 1.7, -4.7, 0, 1.05, 0.6, 50, 1.0, 5), to: S(2.0, 1.35, -4.5, 0, 1.05, 0.6, 50, -0.8, 5) },
+  { f0: 195, f1: 262, technique: "orbit melingkari tongkrongan teman melambai duduk", kind: "flow", from: S(2.3, 1.1, -4.8, 0, 1.05, 0.55, 52, -1.2), to: S(-2.7, 1.75, -5.1, 0, 1.05, 0.55, 52, 1.0, 5) },
+  { f0: 262, f1: 322, technique: "whip dive orbit masuk kamar gelap Raka menetap duduk", kind: "whip", from: S(-2.7, 1.75, -5.1, 0, 1.05, 0.55, 52, 1.0, 5), to: S(-1.5, 1.4, -3.7, 0, 1.05, 0.6, 48, -0.6, 4.2) },
+  { f0: 322, f1: 395, technique: "orbit pelan kamar Raka sendiri", kind: "flow", from: S(-1.5, 1.4, -3.7, 0, 1.05, 0.6, 48, -0.6, 4.2), to: S(2.0, 1.35, -4.5, 0, 1.05, 0.6, 50, -0.8, 5) },
   { f0: 395, f1: 480, technique: "pedestal down dolly push wajah sendiri", kind: "flow", from: S(2.0, 1.35, -4.5, 0, 1.05, 0.6, 50, -0.8, 5), to: S(0.55, 1.2, -3.0, 0, 1.12, 0.55, 44, 0.3, 3.8) },
 ];
 export const cameraTechniqueAt = (F: number) => CAMERA_SHOTS.find((s) => F >= s.f0 && F < s.f1)?.technique ?? "crane up";
