@@ -696,21 +696,21 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
   } else {
     const night = Math.min(1, Math.max(0, (F - 252) / 48));
     const nightE = night * night * (3 - 2 * night);
-    d.shop.visible = F < 278; d.home.visible = F >= 278; d.stacks.visible = false;
-    d.cafe.visible = F < 278; d.stringLights.visible = F < 278;
-    d.cafeChairs.forEach((ch) => { ch.visible = F < 278; });
-    d.pendants.forEach((pd) => { pd.visible = F < 278; });
+    d.shop.visible = F < 266; d.home.visible = F >= 266; d.stacks.visible = false;
+    d.cafe.visible = F < 266; d.stringLights.visible = F < 266;
+    d.cafeChairs.forEach((ch) => { ch.visible = F < 266; });
+    d.pendants.forEach((pd) => { pd.visible = F < 266; });
     // transisi halus: cahaya meredup dalam whip-orbit, set berganti di titik
     // tergelap, lalu naik lagi di kamar — bukan potong kasar
-    const dipT = Math.min(1, Math.max(0, (F - 252) / 52));
+    const dipT = Math.min(1, Math.max(0, (F - 238) / 56));
     const dip = Math.sin(dipT * Math.PI);
-    gl.toneMappingExposure = (1.18 - 0.5 * nightE) * (1 - 0.72 * dip * dip);
+    gl.toneMappingExposure = (1.18 - 0.5 * nightE) * (1 - 0.84 * dip * dip);
     W.L.light.sun.intensity = 4.6 - 4.35 * nightE;
     W.L.light.sky.intensity = 0.58 - 0.46 * nightE;
     scene.background = new THREE.Color("#3a2c20").lerp(new THREE.Color("#0d1420"), nightE);
     if (scene.fog) scene.fog.color.lerpColors(new THREE.Color("#3a2c20"), new THREE.Color("#0d1420"), nightE);
     d.doorPivot.rotation.y = 0; d.stacks.visible = false;
-    d.signGroup.visible = F < 278;
+    d.signGroup.visible = F < 266;
     d.signMat.emissiveIntensity = 0.35 + 0.06 * Math.sin(F * 0.2);
     d.storyBoard.visible = false;
     d.brain.visible = d.calendar.visible = d.money.visible = false;
@@ -749,7 +749,7 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
     d.boxes.forEach((b) => { b.visible = false; });
     d.bag.visible = false;
     charList = [{ cast: CAST.raka, pose: rakaPose3(F), squash: rakaSquash3(F), hairLag: rakaHairLag3(F) },
-      ...(F < 280 ? FRIENDS.map((c) => ({ cast: c.cast, pose: friendPose3(F, c), squash: friendSquash3(F, c),
+      ...(F < 266 ? FRIENDS.map((c) => ({ cast: c.cast, pose: friendPose3(F, c), squash: friendSquash3(F, c),
         opacity: friendOpacity3(F),
         hairLag: 0.1 * Math.sin(F * c.freq + c.phase) })) : [])];
   }
@@ -758,7 +758,7 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
   const rackK = clampRange((6.0 - (s.focus ?? 6)) / 1.0, 0, 1);
   d.pennantMats.forEach((m) => { m.opacity = 1 - 0.45 * rackK; });
   d.dust.position.y = 0.05 * Math.sin(F * 0.021); d.dust.position.x = 0.06 * Math.sin(F * 0.013 + 2);
-  d.shaftMat.opacity = (0.14 + 0.025 * Math.sin(F * 0.045)) * (F < 278 ? 1 : 0.12);
+  d.shaftMat.opacity = (0.14 + 0.025 * Math.sin(F * 0.045)) * (F < 266 ? 1 : 0.12);
   d.pendants.forEach((p, i) => { p.rotation.z = 0.012 * Math.sin(F * 0.05 + i * 2.1); });
   d.signGroup.rotation.z = 0.035 * Math.sin(F * 0.14) + 0.02 * Math.sin(F * 0.047 + 1);
   d.signGroup.rotation.x = 0.02 * Math.sin(F * 0.11 + 2);

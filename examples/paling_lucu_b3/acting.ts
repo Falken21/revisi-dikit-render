@@ -287,7 +287,7 @@ export function rakaPose3(F: number): Pose3 {
 const WAVE_AT: Record<string, number> = { dimas: 200, sinta: 210, bima: 220, tio: 230 };
 export const friendSquash3 = (F: number, c: FriendCfg) =>
   clampRange(1 + 0.016 * c.amp * Math.sin(F * c.freq + c.phase) * (1 - seg(F, 215, 260)), 0.94, 1.06);
-export const friendOpacity3 = (F: number) => 1 - seg(F, 248, 278);
+export const friendOpacity3 = (F: number) => (F < 266 ? 1 : 0); // hilang di titik tergelap whip, bukan fade hantu
 export function friendPose3(F: number, c: FriendCfg): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
   const laugh = Math.sin(f * c.freq + c.phase), laugh2 = Math.sin(f * c.freq * 0.83 + c.phase + 1.7);

@@ -21,8 +21,8 @@ for (const c of FRIENDS) {
     && Math.abs(waving.hips[0] - seated.hips[0]) < 0.3,
     `${seated.hips[0].toFixed(2)}->${waving.hips[0].toFixed(2)} hipsY ${waving.hips[1].toFixed(2)}`);
 }
-ok("friends fade in transition", friendOpacity3(240) > 0.95 && friendOpacity3(265) < 0.6 && friendOpacity3(279) < 0.05,
-  `${friendOpacity3(240).toFixed(2)} ${friendOpacity3(265).toFixed(2)} ${friendOpacity3(279).toFixed(2)}`);
+ok("friends gone at darkest whip point", friendOpacity3(260) === 1 && friendOpacity3(267) === 0,
+  `${friendOpacity3(260)} ${friendOpacity3(267)}`);
 ok("raka settles room chair", rakaPose3(350).hips[2] > rakaPose3(200).hips[2],
   `${rakaPose3(200).hips[2].toFixed(2)}->${rakaPose3(350).hips[2].toFixed(2)}`);
 let motion = 0, ph = rakaPose3(0).hips;
