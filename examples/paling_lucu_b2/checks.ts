@@ -1,9 +1,10 @@
-import { BOARDS, CAMERA_SHOTS, FRAMES, cinemaCam } from "./layout";
+import { BOARDS, CAMERA_SHOTS, FRAMES, SPEECH, cinemaCam } from "./layout";
 import { FRIENDS, friendPose2, rakaPose2 } from "./acting";
 let fail = 0;
 const ok = (n: string, c: boolean, e = "") => { console.log(c ? "PASS" : "FAIL", n, e); if (!c) fail++; };
 ok("frames 510 = 17s", FRAMES === 510);
-ok("boards tagihan+tumben", !!BOARDS.tagihan && !!BOARDS.tumben);
+ok("board tagihan only, tumben = balon kata", !!BOARDS.tagihan && !("tumben" in BOARDS) && SPEECH.lines[0] === "Tumben");
+ok("raka menengok ke tio", rakaPose2(455).head.turn < 2.6 && rakaPose2(360).head.turn > 2.8, `${rakaPose2(360).head.turn.toFixed(2)}->${rakaPose2(455).head.turn.toFixed(2)}`);
 let minS = 1e9, maxS = 0, prev = cinemaCam(0).pos;
 for (let f = 1; f < FRAMES; f++) { const p = cinemaCam(f).pos;
   const v = Math.hypot(p[0]-prev[0], p[1]-prev[1], p[2]-prev[2]);

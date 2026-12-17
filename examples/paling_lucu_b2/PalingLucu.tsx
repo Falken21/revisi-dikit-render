@@ -16,7 +16,7 @@ import { roundedBox, texBase, texturesReady, pbrSet, type PBRSet } from "../../k
 import { mountLights, skyUrls, haloTex } from "../pirate_ship/lights";
 import { contactShadow } from "../../kit/light";
 import { BOARD_POS, BOARD_W, BOARDS, BOX_HOME, D_SCALE, HEIGHT, SHELF, SUN_DIR, WIDTH,
-  boardStateB1, cinemaCam, clampRange, doorOpenB1, popScale } from "./layout";
+  SPEECH, boardStateB1, cinemaCam, clampRange, doorOpenB1, popScale } from "./layout";
 import { genPlaque, loadGenLogo } from "../gen_logo";
 import { CAST, FRIENDS, friendPose2, friendSquash2, rakaHairLag2, rakaPose2, rakaSquash2,
   type CastMember } from "./acting";
@@ -74,6 +74,18 @@ const boardTex = (l1: string, l2: string, bg: string) => canvasTex(1024, 340, (x
     x.fillText(t, 512, y);
   };
   fit(l1, 112, 124); fit(l2, 240, 104);
+});
+const speechTex = (l1: string, l2: string) => canvasTex(1024, 560, (x) => {
+  x.clearRect(0, 0, 1024, 560);
+  // ekor balon di bawah-kiri, menunjuk ke Tio
+  x.fillStyle = "#ffffff"; x.strokeStyle = "#241a16"; x.lineWidth = 16; x.lineJoin = "round";
+  x.beginPath(); x.moveTo(215, 392); x.lineTo(385, 392); x.lineTo(238, 542); x.closePath();
+  x.fill(); x.stroke();
+  x.beginPath(); x.roundRect(18, 18, 988, 392, 96); x.fill(); x.stroke();
+  x.fillStyle = "#ffffff"; x.fillRect(228, 372, 142, 30); // tutup garis ekor di dalam balon
+  x.fillStyle = "#241a16"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = "900 148px Arial, sans-serif"; x.fillText(l1, 512, 138);
+  x.font = "900 132px Arial, sans-serif"; x.fillText(l2, 512, 292);
 });
 const signTex = () => canvasTex(1024, 360, (x) => {
   x.fillStyle = "#d63a2e"; x.beginPath(); x.roundRect(10, 10, 1004, 340, 40); x.fill();
@@ -255,6 +267,7 @@ type Dyn = {
   brain: THREE.Group; calendar: THREE.Group; phone: THREE.Group; money: THREE.Group;
   signMat: THREE.MeshStandardMaterial; dust: THREE.Points; shaftMat: THREE.MeshBasicMaterial;
   pendants: THREE.Group[]; signGroup: THREE.Group; pennantMats: THREE.MeshStandardMaterial[];
+  speech: THREE.Group; phoneScreenMat: THREE.MeshBasicMaterial;
   pennants: THREE.Mesh[]; bag: THREE.Group;
 };
 
@@ -407,8 +420,9 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   plane(calendar, 0.66, 0.85, new THREE.MeshStandardMaterial({ map: calendarTex(), roughness: 0.65 }), 0, 0, 0, Math.PI);
   cyl(calendar, 0.025, 0.025, 1.15, darkWood, 0, -1.0, 0.05);
   const phone = new THREE.Group(); phone.visible = false; g.add(phone);
-  box(phone, 0.4, 0.68, 0.035, std("#171a20", 0.35, 0.3), 0, 0, 0);
-  plane(phone, 0.37, 0.64, new THREE.MeshBasicMaterial({ map: phoneTex(), toneMapped: false }), 0, 0, -0.021, Math.PI);
+  box(phone, 0.2, 0.4, 0.022, std("#171a20", 0.35, 0.3), 0, 0, 0);
+  const phoneScreenMat = new THREE.MeshBasicMaterial({ map: phoneTex(), toneMapped: false, transparent: true, opacity: 0 });
+  plane(phone, 0.182, 0.375, phoneScreenMat, 0, 0, -0.013, Math.PI);
   const money = new THREE.Group(); money.visible = false; g.add(money);
   for (let i = 0; i < 7; i++)
     box(money, 0.3, 0.012, 0.15, std(i % 2 ? "#9ad67f" : "#7fc46a", 0.85), (i - 3) * 0.045, i * 0.014, (i % 3) * 0.03, (i - 3) * 0.16);
@@ -514,6 +528,10 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     boards[name] = mkBoard(new THREE.MeshBasicMaterial({ map: boardTex(def.lines[0], def.lines[1], def.bg), transparent: true, toneMapped: false }));
   const storyBoardMats = [new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false })];
   const storyBoard = mkBoard(storyBoardMats[0]);
+  // balon kata Tio: putih berekor, bukan papan merah
+  const speech = new THREE.Group(); speech.position.set(...SPEECH.pos); speech.visible = false; g.add(speech);
+  plane(speech, SPEECH.w, SPEECH.w * 560 / 1024,
+    new THREE.MeshBasicMaterial({ map: speechTex(SPEECH.lines[0], SPEECH.lines[1]), transparent: true, toneMapped: false }), 0, 0, 0, Math.PI);
 
   // architecture must not shadow the characters (silhouette cheat, as kantor)
   g.updateMatrixWorld(true);
@@ -525,7 +543,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     if (wp.z > 2.55) mm.castShadow = false;
   });
   return { group: g, dyn: { boards, storyBoard, storyBoardMats, boxes, doorPivot, stacks,
-    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats, pennants, bag } };
+    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats, pennants, bag, speech, phoneScreenMat } };
 }
 
 function addCharacter(chars: THREE.Group, cast: CastMember, pose: Pose3, env: Env,
@@ -646,16 +664,19 @@ const Inner: React.FC<{ mode: "b2" | "story" }> = () => {
     const segL = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (F - a) / (b - a))); return t * t * (3 - 2 * t); };
     const lift = segL(70, 112), pov = segL(148, 188), flip = segL(256, 284), down = segL(284, 312);
     const px = 0.42 + (0.18 - 0.42) * lift + (0.24 - 0.18) * pov + (0.46 - 0.24) * down;
-    const py = 0.7 + (0.8 - 0.7) * lift + 0.08 * Math.sin(lift * Math.PI) - 0.05 * pov + (0.66 - 0.75) * down
+    const py = 0.665 + (0.8 - 0.665) * lift + 0.08 * Math.sin(lift * Math.PI) - 0.05 * pov + (0.66 - 0.75) * down
       + 0.012 * Math.sin(F * 0.14) * pov * (1 - flip);
     const pz = -0.08 + (0.14 + 0.08) * lift + (0.24 - 0.14) * pov + (-0.14 - 0.24) * down;
     d.phone.visible = true;
     d.phone.position.set(px, py, pz);
-    // layar menghadap kamera -> diputar ke Raka utk POV -> dibalik tengkurap di meja
-    d.phone.rotation.set(-0.3 * lift - 0.18 * pov - 1.05 * flip,
+    // awal: HP tengkurap gelap di meja, tampilan TIDAK ditampilkan.
+    // Kamera menyoroti HP (pedestal/crash 55-145): HP diangkat, layar menyala.
+    // lalu diputar ke Raka utk POV -> dibalik tengkurap lagi di meja.
+    d.phoneScreenMat.opacity = segL(84, 110) * (1 - segL(256, 282));
+    d.phone.rotation.set(-1.52 * (1 - lift) - 0.3 * lift - 0.18 * pov - 1.05 * flip,
       Math.PI * pov + 0.1 * Math.sin(F * 0.05) * lift * (1 - pov),
       0.05 * Math.sin(F * 0.09) * lift * (1 - flip));
-    const pulse = (1 + 0.12 * pov * (1 - flip)) * (1 + 0.02 * Math.sin(F * 0.35) * pov * (1 - flip));
+    const pulse = 1 + 0.015 * Math.sin(F * 0.35) * pov * (1 - flip); // ukuran tetap proporsional, kamera yang zoom
     d.phone.scale.setScalar(pulse);
     for (const [name, def] of Object.entries(BOARDS)) {
       const st = boardStateB1(F, name), b = d.boards[name];
@@ -665,6 +686,12 @@ const Inner: React.FC<{ mode: "b2" | "story" }> = () => {
       b.rotation.z = 0.03 * Math.min(1, st.scale)
         + 0.014 * Math.sin(F * 0.13) + 0.02 * Math.sin(F * 0.31) * Math.exp(-Math.max(0, F - def.span[0]) / 18);
     }
+    // balon kata Tio pop + wobble; Raka menengok ke Tio lalu tertawa lagi
+    const sk = popScale(F, SPEECH.span);
+    d.speech.visible = sk > 0.01;
+    d.speech.scale.setScalar(Math.max(0.01, sk) * (1 + 0.02 * Math.sin(F * 0.3)));
+    d.speech.position.set(SPEECH.pos[0], SPEECH.pos[1] + 0.02 * Math.sin(F * 0.16), SPEECH.pos[2]);
+    d.speech.rotation.z = 0.025 * Math.sin(F * 0.22) + 0.03 * Math.exp(-Math.max(0, F - SPEECH.span[0]) / 16) * Math.sin((F - SPEECH.span[0]) * 0.5);
     d.boxes.forEach((b) => { b.visible = false; });
     d.bag.visible = false;
     charList = [{ cast: CAST.raka, pose: rakaPose2(F), squash: rakaSquash2(F), hairLag: rakaHairLag2(F) },

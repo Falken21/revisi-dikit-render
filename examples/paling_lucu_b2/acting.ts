@@ -124,10 +124,10 @@ export function rakaPose(F: number): Pose3 {
 
 export interface FriendCfg { cast: CastMember; x: number; z: number; turn: number; phase: number; freq: number; amp: number }
 export const FRIENDS: FriendCfg[] = [
-  { cast: DIMAS, x: -1.18, z: 0.32, turn: 2.65, phase: 0, freq: 0.36, amp: 1 },
-  { cast: SINTA, x: 1.18, z: 0.36, turn: 3.45, phase: 2.1, freq: 0.41, amp: 0.9 },
-  { cast: BIMA, x: -0.82, z: 1.28, turn: 2.8, phase: 4.0, freq: 0.33, amp: 0.8 },
-  { cast: TIO, x: 0.88, z: 1.32, turn: 3.3, phase: 1.2, freq: 0.39, amp: 0.85 },
+  { cast: DIMAS, x: -1.18, z: 0.32, turn: 2.65, phase: 0, freq: 0.21, amp: 1 },
+  { cast: SINTA, x: 1.18, z: 0.36, turn: 3.45, phase: 2.1, freq: 0.24, amp: 0.9 },
+  { cast: BIMA, x: -0.82, z: 1.28, turn: 2.8, phase: 4.0, freq: 0.19, amp: 0.8 },
+  { cast: TIO, x: 0.88, z: 1.32, turn: 3.3, phase: 1.2, freq: 0.23, amp: 0.85 },
 ];
 export const friendSquash = (F: number, c: FriendCfg) =>
   clampRange(1 + 0.035 * c.amp * Math.sin(F * c.freq + c.phase) + 0.012 * Math.sin(F * 0.11 + c.phase), 0.9, 1.1);
@@ -159,32 +159,35 @@ export { mix };
 const KF2 = [0, 60, 105, 160, 215, 265, 330, 400, 455, 520, 599];
 const K2 = {
   hipsY: [0.75, 0.79, 0.74, 0.73, 0.75, 0.74, 0.73, 0.73, 0.8, 0.76, 0.74],
-  turn:  [3.05, 3.2, 3.08, 3.12, 3.0, 3.15, 2.95, 3.05, 3.2, 3.08, 3.1],
-  head:  [3.1, 3.3, 3.1, 3.12, 3.0, 3.18, 2.9, 3.02, 3.28, 3.12, 3.12],
-  hrx:   [0.6, 0.85, 0.42, 0.34, 0.32, 0.7, 0.48, 0.46, 0.88, 0.62, 0.58],
-  hry:   [0.3, 0.62, 0.22, 0.18, 0.28, 0.45, 0.12, 0.1, 0.66, 0.34, 0.28],
+  turn:  [3.05, 3.2, 3.08, 3.12, 3.0, 3.15, 2.95, 2.98, 2.4, 3.02, 3.1],
+  head:  [3.1, 3.3, 3.1, 3.12, 3.0, 3.18, 2.9, 2.98, 2.34, 3.06, 3.12],
+  hrx:   [0.58, 0.7, 0.42, 0.34, 0.32, 0.62, 0.48, 0.46, 0.72, 0.6, 0.56],
+  hry:   [0.28, 0.42, 0.22, 0.18, 0.28, 0.38, 0.12, 0.1, 0.48, 0.32, 0.26],
   hrz:   [0.5, 0.55, 0.72, 0.74, 0.6, 0.55, 0.5, 0.5, 0.55, 0.52, 0.5],
-  hlx:   [-0.6, -0.85, -0.5, -0.34, -0.32, -0.72, -0.5, -0.48, -0.86, -0.62, -0.58],
-  hly:   [0.3, 0.6, 0.2, 0.18, 0.3, 0.44, 0.12, 0.1, 0.64, 0.34, 0.28],
+  hlx:   [-0.58, -0.7, -0.5, -0.34, -0.32, -0.64, -0.5, -0.48, -0.72, -0.6, -0.56],
+  hly:   [0.28, 0.4, 0.2, 0.18, 0.3, 0.37, 0.12, 0.1, 0.46, 0.32, 0.26],
   hlz:   [0.5, 0.55, 0.62, 0.62, 0.56, 0.55, 0.5, 0.5, 0.55, 0.52, 0.5],
-  tilt:  [0.06, 0.15, 0.02, 0, -0.05, 0.06, -0.03, 0, 0.16, 0.05, 0.03],
+  tilt:  [0.04, 0.09, 0.02, 0, -0.04, 0.05, -0.02, 0, 0.1, 0.04, 0.02],
   dy:    [0, 0.02, -0.05, -0.09, -0.09, -0.02, -0.04, -0.04, 0.03, 0, 0],
 };
 const sp2 = (vals: number[], F: number, t = 0.88) => splineAt(KF2, vals, F, t);
 export const rakaSquash2 = (F: number) => clampRange(1
-  + 0.03 * Math.sin(F * 0.4) * (1 - seg(F, 80, 120))
-  - 0.02 * seg(F, 120, 180) * (1 - seg(F, 240, 300))
-  + 0.035 * Math.sin(F * 0.44 + 1) * seg(F, 445, 480) * (1 - seg(F, 540, 590))
-  + spring(F, 455, -0.04, 0.5, 15), 0.88, 1.12);
+  + 0.016 * Math.sin(F * 0.24) * (1 - seg(F, 80, 120))
+  - 0.014 * seg(F, 120, 180) * (1 - seg(F, 240, 300))
+  + 0.018 * Math.sin(F * 0.26 + 1) * seg(F, 445, 480) * (1 - seg(F, 540, 590))
+  + spring(F, 455, -0.025, 0.42, 16), 0.92, 1.08);
 export const rakaHairLag2 = (F: number) => clampRange(
-  0.15 * Math.sin(F * 0.3) * (1 - seg(F, 80, 120)) + 0.16 * Math.sin(F * 0.32 + 2) * seg(F, 445, 485), -0.3, 0.3);
+  0.09 * Math.sin(F * 0.2) * (1 - seg(F, 80, 120)) + 0.1 * Math.sin(F * 0.22 + 2) * seg(F, 445, 485), -0.2, 0.2);
 function rakaFace2(F: number): Face {
   let face = faceChange(FACES.laughBig, FACES.flat, seg(F, 92, 125));       // lihat HP
   face = faceChange(face, FACES.smug, seg(F, 258, 288));                    // senyum dipaksa
   face = faceChange(face, FACES.flat, seg(F, 305, 350));                    // diam, telat
-  face = faceChange(face, FACES.laughBig, seg(F, 420, 448));                // telat tertawa
+  face = faceChange(face, FACES.laughBig, seg(F, 428, 452));                // menengok ke Tio, tertawa lagi
   face = faceChange(face, FACES.happy, seg(F, 482, 505));
-  return { ...face, blink: Math.max(blinkAt(F, [50, 190, 360, 500]), face.blink ?? 0) };
+  const laughAmt = (1 - seg(F, 80, 120)) + seg(F, 435, 465) * (1 - seg(F, 530, 575));
+  return { ...face, mouthOpen: face.mouth === "laugh"
+      ? 0.62 + 0.38 * (0.5 + 0.5 * Math.sin(F * 0.26 + 0.6)) * Math.min(1, laughAmt) : face.mouthOpen,
+    blink: Math.max(blinkAt(F, [50, 190, 360, 500]), face.blink ?? 0) };
 }
 export function rakaPose2(F: number): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
@@ -193,34 +196,37 @@ export function rakaPose2(F: number): Pose3 {
   const mR = micro(1), mL = micro(3);
   return makePose({
     x: 0.03 * Math.sin(f * 0.07), z: 0.55, turn: sp2(K2.turn, f, 0.85), seated: true,
-    hipsY: sp2(K2.hipsY, f, 0.9) + 0.01 * Math.sin(f * 0.42) * laugh,
-    hipsDX: 0.025 * Math.sin(f * 0.09) * laugh, hipsDZ: 0.014 * Math.sin(f * 0.07 + 1),
+    hipsY: sp2(K2.hipsY, f, 0.9) + 0.008 * Math.sin(f * 0.26) * laugh + 0.004 * Math.sin(f * 0.52 + 1) * laugh,
+    hipsDX: 0.025 * Math.sin(f * 0.09) * laugh + 0.12 * seg(f, 398, 435) * (1 - seg(f, 472, 505)), hipsDZ: 0.014 * Math.sin(f * 0.07 + 1),
     handR: [sp2(K2.hrx, f, 0.8) + mR[0], sp2(K2.hry, f, 0.8) + mR[1], sp2(K2.hrz, f, 0.8) + mR[2]],
     handL: [sp2(K2.hlx, f, 0.8) + mL[0], sp2(K2.hly, f, 0.8) + mL[1], sp2(K2.hlz, f, 0.8) + mL[2]],
     headTurn: sp2(K2.head, f, 0.85) + 0.035 * Math.sin(f * 0.11),
-    tilt: sp2(K2.tilt, f, 0.85) + 0.045 * Math.sin(f * 0.34) * laugh,
+    tilt: sp2(K2.tilt, f, 0.85) + 0.035 * Math.sin(f * 0.23) * laugh,
     dy: sp2(K2.dy, f, 0.85), face: rakaFace2(f), breathePhase: f,
   });
 }
 export const friendSquash2 = (F: number, c: FriendCfg) =>
-  clampRange(1 + 0.032 * c.amp * Math.sin(F * c.freq + c.phase) + 0.01 * Math.sin(F * 0.11 + c.phase), 0.9, 1.1);
+  clampRange(1 + 0.016 * c.amp * Math.sin(F * c.freq + c.phase) + 0.006 * Math.sin(F * 0.09 + c.phase), 0.94, 1.06);
 export function friendPose2(F: number, c: FriendCfg): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
   const laugh = Math.sin(f * c.freq + c.phase), laugh2 = Math.sin(f * c.freq * 0.83 + c.phase + 1.7);
-  const joke = seg(f, 268, 315) * (1 - seg(f, 405, 445));       // bercanda, menunjuk Raka
+  const joke = seg(f, 332, 382) * (1 - seg(f, 448, 488));       // Tio bercanda, balon kata pop
   const energy = 0.8 + 0.35 * joke + 0.25 * seg(f, 430, 470);
-  const point = c.cast.id === "dimas" ? joke : joke * 0.35;
+  const point = c.cast.id === "tio" ? joke : joke * 0.35;
+  const speaking = c.cast.id === "tio" && f >= 382 && f <= 442;
   return makePose({
     x: c.x + 0.025 * Math.sin(f * 0.08 + c.phase), z: c.z, seated: true,
     turn: c.turn + 0.09 * Math.sin(f * 0.09 + c.phase) + (c.x < 0 ? 0.22 : -0.22) * joke,
-    hipsY: 0.74 + 0.02 * c.amp * energy * Math.abs(laugh),
-    hipsDX: 0.03 * Math.sin(f * c.freq * 0.5 + c.phase) * energy,
-    hipsDZ: 0.016 * Math.sin(f * 0.07 + c.phase),
-    handR: [0.55 + 0.28 * laugh2 * energy + 0.35 * point, 0.28 + 0.4 * Math.max(0, laugh) * energy + 0.3 * point, 0.55 + 0.3 * point],
-    handL: [-0.55 - 0.26 * laugh * energy, 0.28 + 0.38 * Math.max(0, laugh2) * energy, 0.55],
-    headTurn: c.turn + 0.12 * Math.sin(f * 0.1 + c.phase) + (c.x < 0 ? 0.3 : -0.3) * joke,
-    tilt: 0.13 * laugh * energy, dy: 0.022 * laugh * energy,
-    face: { ...(joke > 0.5 ? FACES.smug : FACES.laughBig),
+    hipsY: 0.74 + 0.011 * c.amp * energy * (0.5 + 0.5 * laugh) + 0.004 * Math.sin(f * 0.5 + c.phase) * energy,
+    hipsDX: 0.02 * Math.sin(f * c.freq * 0.6 + c.phase) * energy,
+    hipsDZ: 0.01 * Math.sin(f * 0.06 + c.phase),
+    handR: [0.54 + 0.11 * laugh2 * energy + 0.32 * point, 0.26 + 0.15 * Math.max(0, laugh) * energy + 0.26 * point, 0.54 + 0.28 * point],
+    handL: [-0.54 - 0.1 * laugh * energy, 0.26 + 0.14 * Math.max(0, laugh2) * energy, 0.54],
+    headTurn: c.turn + 0.07 * Math.sin(f * 0.08 + c.phase) + (c.x < 0 ? 0.3 : -0.3) * joke,
+    tilt: 0.07 * laugh * energy, dy: 0.012 * laugh * energy,
+    face: { ...(speaking ? (Math.sin(f * 0.85) > 0 ? FACES.happy : FACES.smug)
+        : joke > 0.5 && c.cast.id === "tio" ? FACES.smug
+        : { ...FACES.laughBig, mouthOpen: 0.6 + 0.4 * (0.5 + 0.5 * Math.sin(f * c.freq + c.phase + 0.5)) }),
       blink: blinkAt(f, [60 + c.phase * 20, 260 + c.phase * 15, 470]) },
     breathePhase: f + c.phase * 30,
   });
