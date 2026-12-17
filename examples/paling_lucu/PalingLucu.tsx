@@ -296,7 +296,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   box(g, 11, 0.85, 0.06, darkWood, 0, 0.425, 2.94);
   box(g, 11, 0.08, 0.09, std("#c9a35c", 0.32, 0.85), 0, 0.88, 2.92);
   // REAL round Gen logo plaque (Falken: logo, bukan tulisan) — modest size
-  const plaque = genPlaque(logoTex, 0.62); plaque.position.set(-2.95, 3.18, 2.9); g.add(plaque);
+  const plaque = genPlaque(logoTex, 0.62); plaque.position.set(1.62, 3.22, 2.9); g.add(plaque);
   box(g, 0.6, 0.82, 0.05, std("#5d4630", 0.65), 0.05, 3.1, 2.92);
   plane(g, 0.5, 0.72, new THREE.MeshStandardMaterial({ map: posterTex("KOPI", "MALAM INI", "#c2337b"), roughness: 0.58 }), 0.05, 3.1, 2.89, Math.PI);
 
@@ -363,7 +363,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   plane(gudang, 0.92, 0.3, new THREE.MeshStandardMaterial({ map: canvasTex(640, 210, (x) => {
     x.fillStyle = "#37415c"; x.beginPath(); x.roundRect(6, 6, 628, 198, 28); x.fill();
     x.fillStyle = "#fff"; x.font = "900 96px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillText("GUDANG", 320, 108); }), roughness: 0.6 }), 2.5, 3.08, 2.88, Math.PI);
+    x.fillText("KOPI", 320, 108); }), roughness: 0.6 }), 2.5, 3.08, 2.88, Math.PI);
   // towering stacks (storyboard reveal; hidden/scaled in Bagian 1)
   const stacks = new THREE.Group(); g.add(stacks);
   cardboardStack(stacks, 2.55, 2.15, 7, 1.05, 0.12);
