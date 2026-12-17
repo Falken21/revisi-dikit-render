@@ -165,7 +165,7 @@ export function sopirPose(F: number): Pose3 {
   return makePose({
     x: busX(f) + DRIVER_DX, z: BUS_Z - 0.3,
     turn: Math.PI / 2 - 0.55 * galak, // badan searah bus, menoleh ke kamera
-    hipsY: 1.32 + 0.016 * Math.sin(f * 0.34) + 0.01 * Math.sin(f * 0.9),
+    hipsY: 1.52 + 0.016 * Math.sin(f * 0.34) + 0.01 * Math.sin(f * 0.9),
     handR: [0.42 + m[0] * 0.5, 0.34 + m[1] * 0.5, 0.72],
     handL: [-0.42 + m[0] * 0.5, 0.34 + m[1] * 0.5, 0.72],
     headTurn: Math.PI / 2 + (Math.PI / 2) * galak + shake,

@@ -82,9 +82,9 @@ export function cinemaCam(F: number): Shot {
   } else if (shot === 4) {
     // crash zoom mengikuti sopir: antisipasi mundur tipis lalu menyambar
     const dx = busX(f) + DRIVER_DX;
-    const head: [number, number, number] = [dx, 1.45, BUS_Z];
-    const a = S(dx - 1.5, 1.78, BUS_Z - 4.9, ...head, 52, 0.6);
-    const b = S(dx - 0.18, 1.56, BUS_Z - 2.35, ...head, 42, -0.4);
+    const head: [number, number, number] = [dx, 1.63, BUS_Z];
+    const a = S(dx - 1.5, 1.95, BUS_Z - 4.9, ...head, 52, 0.6);
+    const b = S(dx - 0.18, 1.74, BUS_Z - 2.35, ...head, 42, -0.4);
     const crash = u < 0.14 ? -0.035 * Math.sin((u / 0.14) * Math.PI)
       : Math.pow(ease((u - 0.14) / 0.86), 1.35);
     s = mixShot(a, b, crash);
@@ -92,8 +92,8 @@ export function cinemaCam(F: number): Shot {
     // orbit dari samping motor ke belakang Bang Ojol, berakhir POV jalan banjir
     const a = S(-3.55, 1.55, -0.75, -1.35, 0.98, 1.35, 52, -0.8);
     const mid = S(-3.05, 1.7, 1.9, -1.35, 0.95, 1.1, 50, -0.2);
-    const b = S(-1.5, 1.88, 3.04, -1.25, 0.55, -2.2, 55, 0.3);
-    s = u < 0.34 ? mixShot(a, mid, ease(u / 0.34)) : u < 0.72 ? mixShot(mid, b, ease((u - 0.34) / 0.38)) : mixShot(b, S(-1.44, 1.8, 2.82, -1.22, 0.5, -2.4, 56, 0.2), ease((u - 0.72) / 0.28));
+    const b = S(-1.82, 1.92, 3.04, -1.02, 0.55, -2.2, 55, 0.3);
+    s = u < 0.34 ? mixShot(a, mid, ease(u / 0.34)) : u < 0.72 ? mixShot(mid, b, ease((u - 0.34) / 0.38)) : mixShot(b, S(-1.76, 1.84, 2.82, -1.0, 0.5, -2.4, 56, 0.2), ease((u - 0.72) / 0.28));
   }
   // handheld hidup, tidak pernah nol
   s.pos[0] += 0.022 * Math.sin(f * 0.11) + 0.009 * Math.sin(f * 0.043 + 1.3);

@@ -95,10 +95,10 @@ const busSideTex = () => canvasTex(1024, 256, (x) => {
   x.fillStyle = "#1d6fd1"; x.fillRect(0, 0, 1024, 256);
   x.fillStyle = "#ffd23a"; x.fillRect(0, 168, 1024, 34);
   x.fillStyle = "#ffffff"; x.font = "900 92px Arial"; x.textAlign = "left";
-  x.fillText("BUS KOTA", 42, 128);
-  x.fillStyle = "#0b3d73"; x.beginPath(); x.arc(918, 104, 78, 0, 7); x.fill();
+  x.fillText("BUS KOTA", 238, 128);
+  x.fillStyle = "#0b3d73"; x.beginPath(); x.arc(112, 104, 78, 0, 7); x.fill();
   x.fillStyle = "#ffffff"; x.font = "900 104px Arial"; x.textAlign = "center";
-  x.fillText("12", 918, 140);
+  x.fillText("12", 112, 140);
 });
 const asphaltTex = () => canvasTex(1024, 512, (x) => {
   x.fillStyle = "#3c444c"; x.fillRect(0, 0, 1024, 512);
@@ -187,7 +187,7 @@ function buildBus(): { bus: THREE.Group; wheels: THREE.Mesh[]; wake: THREE.Group
   // pintu lipat + tangga
   box(bus, 0.62, 1.5, 0.05, std("#155aab", 0.45), 0.02, 1.05, -0.76);
   box(bus, 1.0, 1.5, 0.08, std("#274b63", 0.9), 1.62, 1.25, 0.42); // interior gelap belakang sopir
-  box(bus, 0.62, 0.85, 0.18, std("#7b3fa0", 0.8), 1.62, 0.95, 0.28); // jok sopir
+  box(bus, 0.62, 0.85, 0.18, std("#7b3fa0", 0.8), 1.62, 1.08, 0.28); // jok sopir
   plane(bus, 0.5, 0.55, glass, 0.02, 1.52, -0.79, Math.PI);
   // setir sopir
   const wheel = mesh(bus, new THREE.TorusGeometry(0.21, 0.028, 10, 28), std("#22262c", 0.5), 1.98, 1.12, -0.37, 0.5, Math.PI / 2.4);
@@ -379,7 +379,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   // awan mendung gelap
   const clouds = new THREE.Group(); g.add(clouds);
   const cloudMat = std("#9db0bf", 1); const cloudMat2 = std("#b4c4d0", 1);
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 0; i++) {
     const cx = -9 + (i % 8) * 2.6, cz = i < 8 ? 10 : -13, cy = 8.0 + (i % 3) * 0.7;
     const cl = ball(clouds, 1.5, i % 2 ? cloudMat : cloudMat2, cx, cy, cz, 0.42);
     cl.scale.x = 1.9; cl.castShadow = false;
@@ -530,6 +530,7 @@ const Inner: React.FC = () => {
     texBase(staticFile("tex/"));
     gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.06; gl.localClippingEnabled = true;
     scene.background = new THREE.Color("#8fa3b0");
+  scene.traverse((o) => { if (o.renderOrder === -9) o.visible = false; });
     scene.fog = new THREE.Fog("#93a7b4", 13, 34);
     const L = mountLights(scene, gl);
     scene.traverse((o) => { if (o.renderOrder === -9) o.visible = false; }); // langit mendung abu, bukan biru cerah
@@ -552,6 +553,7 @@ const Inner: React.FC = () => {
   scene.updateMatrixWorld(true);
   W.L.blend("afternoon", "afternoon", 0);
   scene.background = new THREE.Color("#8fa3b0");
+  scene.traverse((o) => { if (o.renderOrder === -9) o.visible = false; });
   W.L.light.move(new THREE.Vector3(...SUN_DIR));
   W.L.light.sun.color.set("#d8e2ea"); W.L.light.sun.intensity = 2.1; // matahari tertutup awan
   W.L.light.sun.shadow.radius = 3.2;
