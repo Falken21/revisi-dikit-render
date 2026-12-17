@@ -720,7 +720,7 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
     d.doorFrame.visible = F < 292; // pintu rumah terbuka: slab penghalang hilang
     // transisi drone aerial: cahaya meredup saat naik orbit, set berganti di
     // titik tergelap (292), lalu drone dive mengikuti Raka masuk rumah
-    const dipT = Math.min(1, Math.max(0, (F - 264) / 56));
+    const dipT = Math.min(1, Math.max(0, (F - 272) / 40));
     const dip = Math.sin(dipT * Math.PI);
     gl.toneMappingExposure = (1.18 - 0.5 * nightE) * (1 - 0.84 * dip * dip);
     W.L.light.sun.intensity = 4.6 - 4.35 * nightE;
