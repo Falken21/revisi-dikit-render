@@ -1,8 +1,17 @@
 name: render
 on: workflow_dispatch
 jobs:
-  render:
+  chunk:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: c0, frames: "0-59" }
+          - { name: c1, frames: "60-119" }
+          - { name: c2, frames: "120-179" }
+          - { name: c3, frames: "180-239" }
+          - { name: c4, frames: "240-299" }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -12,8 +21,23 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run fetch-assets
-      - run: npx remotion render examples/pirate_ship/index.ts PirateShip out/pirate.mp4 --scale=0.5 --gl=swangle --concurrency=2 --timeout=120000
+      - run: npx remotion render examples/kantor_story/index.ts KantorStory out/kantor-${{ matrix.name }}.mp4 --frames=${{ matrix.frames }} --gl=swangle --concurrency=2 --timeout=120000 --crf=16
       - uses: actions/upload-artifact@v4
         with:
-          name: pirate
-          path: out/pirate.mp4
+          name: kantor-${{ matrix.name }}
+          path: out/kantor-${{ matrix.name }}.mp4
+  assemble:
+    needs: chunk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: chunks
+          merge-multiple: true
+      - run: |
+          for f in chunks/kantor-c0.mp4 chunks/kantor-c1.mp4 chunks/kantor-c2.mp4 chunks/kantor-c3.mp4 chunks/kantor-c4.mp4; do echo "file '$PWD/$f'" >> list.txt; done
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy kantor-master.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kantor-master
+          path: kantor-master.mp4
