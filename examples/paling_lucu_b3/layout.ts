@@ -30,8 +30,8 @@ export function splineAt(keysF: number[], vals: number[], F: number, tension = 0
   return hermite(vals[i], vals[i + 1], tan(i) * dt * tension, tan(i + 1) * dt * tension, u);
 }
 export const BOARDS = {
-  pulang: { span: [292, 368] as [number, number], lines: ["SEMUA PULANG", "DENGAN SENANG"] as [string, string], bg: "#26355e" },
-  sendiri: { span: [400, 465] as [number, number], lines: ["KECUALI", "DIRINYA SENDIRI"] as [string, string], bg: "#1b2438" },
+  pulang: { span: [262, 334] as [number, number], lines: ["SEMUA PULANG", "DENGAN SENANG"] as [string, string], bg: "#26355e" },
+  sendiri: { span: [405, 468] as [number, number], lines: ["KECUALI", "DIRINYA SENDIRI"] as [string, string], bg: "#1b2438" },
 };
 // Balon kata teman (Tio, kuning di kiri Raka): pop saat ia bilang
 // "Tumben nggak lucu" (~12,7 dtk), ekor menunjuk ke Tio. Bukan papan pop.
@@ -62,10 +62,12 @@ export const CAMERA_SHOTS: CamSeg[] = [
   { f0: 0, f1: 65, technique: "orbit depan tongkrongan senyum paksa", kind: "flow", from: S(0, 1.4, -6.1, 0, 1.05, 0.55, 54, 0), to: S(-2.2, 1.6, -5.4, 0, 1.05, 0.55, 52, 0.8) },
   { f0: 65, f1: 125, technique: "crash zoom wajah Raka melucu lagi", kind: "crash", from: S(-2.2, 1.6, -5.4, 0, 1.05, 0.55, 52, 0.8), to: S(-0.5, 1.25, -2.7, 0, 1.15, 0.55, 42, -0.6, 3.4) },
   { f0: 125, f1: 195, technique: "truck rendah teman tertawa", kind: "flow", from: S(-0.5, 1.25, -2.7, 0, 1.15, 0.55, 42, -0.6, 3.4), to: S(2.3, 1.1, -4.8, 0, 1.05, 0.55, 52, -1.2) },
-  { f0: 195, f1: 262, technique: "orbit melingkari tongkrongan teman melambai duduk", kind: "flow", from: S(2.3, 1.1, -4.8, 0, 1.05, 0.55, 52, -1.2), to: S(-2.7, 1.75, -5.1, 0, 1.05, 0.55, 52, 1.0, 5) },
-  { f0: 262, f1: 322, technique: "whip dive orbit masuk kamar gelap Raka menetap duduk", kind: "whip", from: S(-2.7, 1.75, -5.1, 0, 1.05, 0.55, 52, 1.0, 5), to: S(-1.5, 1.4, -3.7, 0, 1.05, 0.6, 48, -0.6, 4.2) },
-  { f0: 322, f1: 395, technique: "orbit pelan kamar Raka sendiri", kind: "flow", from: S(-1.5, 1.4, -3.7, 0, 1.05, 0.6, 48, -0.6, 4.2), to: S(2.0, 1.35, -4.5, 0, 1.05, 0.6, 50, -0.8, 5) },
-  { f0: 395, f1: 480, technique: "pedestal down dolly push wajah sendiri", kind: "flow", from: S(2.0, 1.35, -4.5, 0, 1.05, 0.6, 50, -0.8, 5), to: S(0.55, 1.2, -3.0, 0, 1.12, 0.55, 44, 0.3, 3.8) },
+  { f0: 195, f1: 248, technique: "orbit melingkari tongkrongan teman melambai duduk", kind: "flow", from: S(2.3, 1.1, -4.8, 0, 1.05, 0.55, 52, -1.2), to: S(-2.7, 1.75, -5.1, 0, 1.05, 0.55, 52, 1.0, 5) },
+  { f0: 248, f1: 292, technique: "drone aerial naik orbit di atas tongkrongan Raka berdiri", kind: "flow", from: S(-2.7, 1.75, -5.1, 0, 1.05, 0.55, 52, 1.0, 5), to: S(2.85, 3.55, -4.35, 0.3, 0.65, 0.75, 58, -2.0, 6) },
+  { f0: 292, f1: 338, technique: "drone dive orbit mengikuti Raka masuk pintu rumah", kind: "whip", from: S(2.85, 3.55, -4.35, 0.3, 0.65, 0.75, 58, -2.0, 6), to: S(2.55, 2.45, -3.35, 1.75, 0.75, 1.95, 54, 1.2, 5) },
+  { f0: 338, f1: 378, technique: "drone orbit mengikuti Raka berjalan ke sofa", kind: "flow", from: S(2.55, 2.45, -3.35, 1.75, 0.75, 1.95, 54, 1.2, 5), to: S(-2.35, 1.85, -4.15, 0.25, 0.72, 0.85, 50, -0.8, 4.6) },
+  { f0: 378, f1: 425, technique: "drone orbit sofa Raka duduk mengendap", kind: "flow", from: S(-2.35, 1.85, -4.15, 0.25, 0.72, 0.85, 50, -0.8, 4.6), to: S(1.65, 1.45, -4.3, 0, 0.8, 0.92, 50, 0.6, 4.8) },
+  { f0: 425, f1: 480, technique: "dolly push wajah sendiri di sofa", kind: "flow", from: S(1.65, 1.45, -4.3, 0, 0.8, 0.92, 50, 0.6, 4.8), to: S(0.5, 1.18, -2.85, 0, 0.92, 0.9, 44, 0.3, 3.8) },
 ];
 export const cameraTechniqueAt = (F: number) => CAMERA_SHOTS.find((s) => F >= s.f0 && F < s.f1)?.technique ?? "crane up";
 type CamKey = { f: number } & Shot;

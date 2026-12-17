@@ -294,7 +294,8 @@ type Dyn = {
   pendants: THREE.Group[]; signGroup: THREE.Group; pennantMats: THREE.MeshStandardMaterial[];
   speech: THREE.Group; phoneScreenMat: THREE.MeshBasicMaterial;
   pennants: THREE.Mesh[]; bag: THREE.Group; cafe: THREE.Group; stringLights: THREE.Group;
-  cafeChairs: THREE.Group[]; roomChair: THREE.Group;
+  cafeChairs: THREE.Group[]; doorFrame: THREE.Object3D; gudangSign: THREE.Object3D;
+  poster: THREE.Group; homeSign: THREE.Object3D;
 };
 
 function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
@@ -340,8 +341,9 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   box(g, 11, 0.08, 0.09, std("#c9a35c", 0.32, 0.85), 0, 0.88, 2.92);
   // REAL round Gen logo plaque (Falken: logo, bukan tulisan) — modest size
   const plaque = genPlaque(logoTex, 0.62); plaque.position.set(1.62, 3.22, 2.9); g.add(plaque);
-  box(g, 0.6, 0.82, 0.05, std("#5d4630", 0.65), 0.05, 3.1, 2.92);
-  plane(g, 0.5, 0.72, new THREE.MeshStandardMaterial({ map: posterTex("KOPI", "MALAM INI", "#c2337b"), roughness: 0.58 }), 0.05, 3.1, 2.89, Math.PI);
+  const poster = new THREE.Group(); g.add(poster);
+  box(poster, 0.6, 0.82, 0.05, std("#5d4630", 0.65), 0.05, 3.1, 2.92);
+  plane(poster, 0.5, 0.72, new THREE.MeshStandardMaterial({ map: posterTex("KOPI", "MALAM INI", "#c2337b"), roughness: 0.58 }), 0.05, 3.1, 2.89, Math.PI);
 
   const shop = new THREE.Group(); g.add(shop);
   // hero shelf + side shelves (dense world, hero level nearly empty)
@@ -397,13 +399,14 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   box(gudang, 0.1, 2.75, 0.7, std("#241c16", 1), 3.12, 1.375, 3.2).castShadow = false;
   cardboardStack(gudang, 2.72, 3.28, 5, 0.92, 0.1); // faint inside, samar in B1
   cardboardStack(gudang, 2.18, 3.38, 3, 0.85, -0.15);
-  box(gudang, 1.42, 2.9, 0.14, std("#5d4630", 0.75), 2.5, 1.45, 2.96).castShadow = false; // frame slab behind door edges
+  const doorFrame = box(gudang, 1.42, 2.9, 0.14, std("#5d4630", 0.75), 2.5, 1.45, 2.96); // slab kafe; disembunyikan saat pintu rumah terbuka
+  doorFrame.castShadow = false;
   const doorPivot = new THREE.Group(); doorPivot.position.set(1.92, 0, 2.9); gudang.add(doorPivot);
   box(doorPivot, 1.16, 2.72, 0.08, pbr(deskSet, 0.9, 2.0, "#8a6844", 0.82, 0.45), 0.58, 1.36, 0);
   box(doorPivot, 0.86, 1.05, 0.03, std("#6e4f30", 0.85), 0.58, 1.95, -0.055);
   box(doorPivot, 0.86, 0.85, 0.03, std("#6e4f30", 0.85), 0.58, 0.62, -0.055);
   ball(doorPivot, 0.05, std("#d9b36a", 0.3, 0.85), 1.02, 1.32, -0.09);
-  plane(gudang, 0.92, 0.3, new THREE.MeshStandardMaterial({ map: canvasTex(640, 210, (x) => {
+  const gudangSign = plane(gudang, 0.92, 0.3, new THREE.MeshStandardMaterial({ map: canvasTex(640, 210, (x) => {
     x.fillStyle = "#37415c"; x.beginPath(); x.roundRect(6, 6, 628, 198, 28); x.fill();
     x.fillStyle = "#fff"; x.font = "900 96px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
     x.fillText("KOPI", 320, 108); }), roughness: 0.6 }), 2.5, 3.08, 2.88, Math.PI);
@@ -414,33 +417,46 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   cardboardStack(stacks, 3.25, 2.45, 8, 1.0, 0.05);
   cardboardStack(stacks, 2.5, 1.45, 4, 0.9, 0.3);
 
-  // home set (storyboard frasa 6): sofa, table with unopened boxes, lamp
+  // home set: SOFA tengah tempat Raka duduk (bukan kursi), meja samping,
+  // lampu lantai, pintu rumah kanan-belakang. Proporsi mengikuti karakter:
+  // bantalan sofa top 0.40 = pinggul Raka duduk (hipsY 0.80 D x 0.5).
   const home = new THREE.Group(); home.visible = false; g.add(home);
-  const sofaMat = pbr(pbrSet("leather_white", "2k"), 2.2, 2.2, "#5d7a8a", 0.8, 0.6, 0.18);
-  box(home, 1.9, 0.42, 0.82, sofaMat, -1.15, 0.42, 1.35);
-  box(home, 1.9, 0.78, 0.24, sofaMat, -1.15, 0.95, 1.68);
-  for (const dx of [-0.98, 0.98]) box(home, 0.26, 0.62, 0.82, sofaMat, -1.15 + dx, 0.62, 1.35);
-  for (const dx of [-0.45, 0.45]) box(home, 0.8, 0.16, 0.7, pbr(pbrSet("rough_linen", "2k"), 2.6, 2.6, "#e8dcc2", 0.95, 0.35), -1.15 + dx, 0.68, 1.3);
-  box(home, 1.25, 0.07, 0.65, wood, 0.55, 0.52, 0.95);
-  for (const dx of [-0.55, 0.55]) for (const dz of [-0.25, 0.25])
-    cyl(home, 0.03, 0.03, 0.5, darkWood, 0.55 + dx, 0.26, 0.95 + dz);
-  const hb1 = productBox("KOPI", "#0e7a6e", "#0e7a6e"); hb1.visible = false; home.add(hb1);
-  const hb2 = productBox("SABUN", "#c2337b", "#c2337b"); hb2.visible = false; home.add(hb2);
-  cyl(home, 0.05, 0.04, 0.11, std("#d63a2e", 0.4), 0.55, 0.62, 0.72);
-  cyl(home, 0.025, 0.025, 1.55, std("#2c3038", 0.45, 0.5), 1.85, 0.78, 1.5);
-  cyl(home, 0.16, 0.24, 0.34, new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffca66", emissiveIntensity: 0.85, roughness: 0.7 }), 1.85, 1.68, 1.5);
-  plant(home, 2.5, 0.6, 1.1);
+  const sofaMat = pbr(pbrSet("leather_white", "2k"), 2.2, 2.2, "#4d6a7d", 0.8, 0.6, 0.18);
+  const cushionMat = pbr(pbrSet("rough_linen", "2k"), 2.6, 2.6, "#7d97a8", 0.95, 0.35);
+  box(home, 2.05, 0.3, 0.68, sofaMat, 0, 0.19, 1.04);                    // base sofa
+  for (const dx of [-0.48, 0.48]) box(home, 0.9, 0.14, 0.6, cushionMat, dx, 0.33, 1.0); // bantalan duduk top 0.40
+  box(home, 2.05, 0.62, 0.22, sofaMat, 0, 0.65, 1.42);                   // sandaran punggung
+  for (const dx of [-0.48, 0.48]) box(home, 0.88, 0.5, 0.14, cushionMat, dx, 0.66, 1.3); // bantalan sandaran
+  for (const dx of [-1.08, 1.08]) box(home, 0.24, 0.42, 0.72, sofaMat, dx, 0.42, 1.05); // sandaran tangan
+  for (const dx of [-0.92, 0.92]) for (const dz of [0.78, 1.3])
+    cyl(home, 0.035, 0.045, 0.09, darkWood, dx, 0.045, dz);              // kaki sofa
+  box(home, 0.52, 0.34, 0.12, std("#c9a35c", 0.9), -0.72, 0.52, 1.22).rotation.z = 0.16; // bantal kecil
+  box(home, 0.46, 0.3, 0.11, std("#8f2c5f", 0.9), 0.78, 0.5, 1.24).rotation.z = -0.13;
+  // meja kecil depan-kanan sofa (tidak menghalangi kaki/jalur masuk)
+  box(home, 0.95, 0.06, 0.52, wood, 1.02, 0.34, 0.12);
+  for (const dx of [-0.4, 0.4]) for (const dz of [-0.2, 0.2])
+    cyl(home, 0.028, 0.028, 0.32, darkWood, 1.02 + dx, 0.16, 0.12 + dz);
+  cyl(home, 0.05, 0.04, 0.11, std("#d63a2e", 0.4), 0.82, 0.43, 0.02);
+  cyl(home, 0.025, 0.025, 1.35, std("#2c3038", 0.45, 0.5), -1.62, 0.68, 1.42);
+  cyl(home, 0.15, 0.22, 0.32, new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffca66", emissiveIntensity: 0.85, roughness: 0.7 }), -1.62, 1.48, 1.42);
+  const lampGlow = new THREE.PointLight("#ffc98a", 0.7, 5.5, 1.8); lampGlow.position.set(-1.62, 1.42, 1.3); home.add(lampGlow);
+  plant(home, -2.55, -0.55, 1.05);
+  // label pintu rumah di atas pintu masuk
+  const homeSign = plane(home, 0.92, 0.3, new THREE.MeshStandardMaterial({ map: canvasTex(640, 210, (x) => {
+    x.fillStyle = "#26355e"; x.beginPath(); x.roundRect(6, 6, 628, 198, 28); x.fill();
+    x.fillStyle = "#fff"; x.font = "900 92px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText("RUMAH", 320, 108); }), roughness: 0.6 }), 2.5, 3.08, 2.88, Math.PI);
   // kamar gelap: jendela malam bulan, jam dinding, kasur, buku
   plane(home, 1.72, 2.58, new THREE.MeshBasicMaterial({ map: nightTex(), color: "#b9c8e2" }), -2.15, 2.72, 2.9, Math.PI);
   cyl(home, 0.34, 0.34, 0.06, std("#3a2c20", 0.6), -0.85, 3.05, 2.9, 0, Math.PI / 2);
   plane(home, 0.64, 0.64, new THREE.MeshStandardMaterial({ map: clockTex(), transparent: true, roughness: 0.6 }), -0.85, 3.05, 2.86, Math.PI);
-  const bed = new THREE.Group(); bed.position.set(2.35, 0, 0.85); bed.rotation.y = -0.55; home.add(bed);
+  const bed = new THREE.Group(); bed.position.set(-2.6, 0, 1.15); bed.rotation.y = 0.5; home.add(bed);
   box(bed, 1.7, 0.3, 0.95, darkWood, 0, 0.22, 0);
   box(bed, 1.62, 0.22, 0.88, std("#dfe6ee", 0.95), 0, 0.46, 0);
   box(bed, 1.05, 0.14, 0.9, std("#37506e", 0.95), 0.26, 0.56, 0);
   box(bed, 0.5, 0.16, 0.62, std("#f7f1e2", 0.95), -0.52, 0.6, 0);
   box(bed, 0.09, 0.85, 0.95, darkWood, -0.88, 0.55, 0);
-  for (let i = 0; i < 4; i++) box(home, 0.3, 0.05 + i * 0.008, 0.22, std(PROD_COLS[i * 2 + 1], 0.8), 0.55, 0.59 + i * 0.055, 0.95, i * 0.22);
+  for (let i = 0; i < 4; i++) box(home, 0.3, 0.05 + i * 0.008, 0.22, std(PROD_COLS[i * 2 + 1], 0.8), 1.18, 0.4 + i * 0.055, 0.18, i * 0.22);
   // plakat Gen kafe tetap satu-satunya logo (hindari dobel di kamar)
 
   // brain thought (frasa 14), calendar (12/15/19), phone (19), money (7)
@@ -551,7 +567,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   const cafeChairs = [chairAt(0, 0.58, "#0e7a6e"),
     chairAt(-1.18, 0.35, "#e07b1e"), chairAt(1.18, 0.39, "#c2337b"),
     chairAt(-0.82, 1.31, "#2f62c9"), chairAt(0.88, 1.35, "#d9a441")];
-  const roomChair = chairAt(0, 0.65, "#31435c", home); // tempat duduk kamar Raka
+  // Raka duduk di sofa home (bukan kursi kamar lagi)
   // dynamic product boxes (2 hero + extras for storyboard shelf6/held4)
   const boxDefs: [string, string][] = [["KOPI", "#0e7a6e"], ["SABUN", "#c2337b"], ["TEH", "#d9a441"],
     ["SUSU", "#2f62c9"], ["MIE", "#d96c2c"], ["GULA", "#8f2c5f"]];
@@ -583,7 +599,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     if (wp.z > 2.55) mm.castShadow = false;
   });
   return { group: g, dyn: { boards, storyBoard, storyBoardMats, boxes, doorPivot, stacks,
-    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats, pennants, bag, speech, phoneScreenMat, cafe, stringLights, cafeChairs, roomChair } };
+    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats, pennants, bag, speech, phoneScreenMat, cafe, stringLights, cafeChairs, doorFrame, gudangSign, poster, homeSign } };
 }
 
 function addCharacter(chars: THREE.Group, cast: CastMember, pose: Pose3, env: Env,
@@ -694,23 +710,28 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
   if (spec) {
     charList = [];
   } else {
-    const night = Math.min(1, Math.max(0, (F - 252) / 48));
+    const night = Math.min(1, Math.max(0, (F - 262) / 55));
     const nightE = night * night * (3 - 2 * night);
-    d.shop.visible = F < 266; d.home.visible = F >= 266; d.stacks.visible = false;
-    d.cafe.visible = F < 266; d.stringLights.visible = F < 266;
-    d.cafeChairs.forEach((ch) => { ch.visible = F < 266; });
-    d.pendants.forEach((pd) => { pd.visible = F < 266; });
-    // transisi halus: cahaya meredup dalam whip-orbit, set berganti di titik
-    // tergelap, lalu naik lagi di kamar — bukan potong kasar
-    const dipT = Math.min(1, Math.max(0, (F - 238) / 56));
+    d.shop.visible = F < 292; d.home.visible = F >= 292; d.stacks.visible = false;
+    d.cafe.visible = F < 292; d.stringLights.visible = F < 292;
+    d.cafeChairs.forEach((ch) => { ch.visible = F < 292; });
+    d.pendants.forEach((pd) => { pd.visible = F < 292; });
+    d.poster.visible = F < 292; d.gudangSign.visible = F < 292;
+    d.doorFrame.visible = F < 292; // pintu rumah terbuka: slab penghalang hilang
+    // transisi drone aerial: cahaya meredup saat naik orbit, set berganti di
+    // titik tergelap (292), lalu drone dive mengikuti Raka masuk rumah
+    const dipT = Math.min(1, Math.max(0, (F - 264) / 56));
     const dip = Math.sin(dipT * Math.PI);
     gl.toneMappingExposure = (1.18 - 0.5 * nightE) * (1 - 0.84 * dip * dip);
     W.L.light.sun.intensity = 4.6 - 4.35 * nightE;
     W.L.light.sky.intensity = 0.58 - 0.46 * nightE;
     scene.background = new THREE.Color("#3a2c20").lerp(new THREE.Color("#0d1420"), nightE);
     if (scene.fog) scene.fog.color.lerpColors(new THREE.Color("#3a2c20"), new THREE.Color("#0d1420"), nightE);
-    d.doorPivot.rotation.y = 0; d.stacks.visible = false;
-    d.signGroup.visible = F < 266;
+    // pintu rumah: terbuka saat Raka masuk (292-312), menutup di belakangnya (326-350)
+    const doorSeg = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (F - a) / (b - a))); return t * t * (3 - 2 * t); };
+    d.doorPivot.rotation.y = 2.35 * doorSeg(290, 312) * (1 - doorSeg(326, 350));
+    d.stacks.visible = false;
+    d.signGroup.visible = F < 292;
     d.signMat.emissiveIntensity = 0.35 + 0.06 * Math.sin(F * 0.2);
     d.storyBoard.visible = false;
     d.brain.visible = d.calendar.visible = d.money.visible = false;
@@ -749,7 +770,7 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
     d.boxes.forEach((b) => { b.visible = false; });
     d.bag.visible = false;
     charList = [{ cast: CAST.raka, pose: rakaPose3(F), squash: rakaSquash3(F), hairLag: rakaHairLag3(F) },
-      ...(F < 266 ? FRIENDS.map((c) => ({ cast: c.cast, pose: friendPose3(F, c), squash: friendSquash3(F, c),
+      ...(F < 292 ? FRIENDS.map((c) => ({ cast: c.cast, pose: friendPose3(F, c), squash: friendSquash3(F, c),
         opacity: friendOpacity3(F),
         hairLag: 0.1 * Math.sin(F * c.freq + c.phase) })) : [])];
   }
@@ -758,7 +779,7 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
   const rackK = clampRange((6.0 - (s.focus ?? 6)) / 1.0, 0, 1);
   d.pennantMats.forEach((m) => { m.opacity = 1 - 0.45 * rackK; });
   d.dust.position.y = 0.05 * Math.sin(F * 0.021); d.dust.position.x = 0.06 * Math.sin(F * 0.013 + 2);
-  d.shaftMat.opacity = (0.14 + 0.025 * Math.sin(F * 0.045)) * (F < 266 ? 1 : 0.12);
+  d.shaftMat.opacity = (0.14 + 0.025 * Math.sin(F * 0.045)) * (F < 292 ? 1 : 0.12);
   d.pendants.forEach((p, i) => { p.rotation.z = 0.012 * Math.sin(F * 0.05 + i * 2.1); });
   d.signGroup.rotation.z = 0.035 * Math.sin(F * 0.14) + 0.02 * Math.sin(F * 0.047 + 1);
   d.signGroup.rotation.x = 0.02 * Math.sin(F * 0.11 + 2);

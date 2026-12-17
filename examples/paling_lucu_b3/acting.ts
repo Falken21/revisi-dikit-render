@@ -2,7 +2,7 @@
 // squash, dinamika sekunder. Raka tertawa -> mendadak datar (0-3 dtk),
 // lalu melucu lagi; teman tertawa fase tidak seragam mengelilinginya.
 import { local, type Pose3, type V3, type Face } from "../../kit/character/skeleton";
-import { blinkAt, faceChange, mix } from "../../kit/character/motion";
+import { blinkAt, faceChange, mix, mix3, stepWalk, type StepPlan } from "../../kit/character/motion";
 import type { Style3 } from "../../kit/character/build";
 import { ANKLE_D, D_SCALE, FACE, FRAMES, clampRange, seg, splineAt } from "./layout";
 
@@ -263,16 +263,32 @@ function rakaFace3(F: number): Face {
       ? 0.6 + 0.4 * (0.5 + 0.5 * Math.sin(F * 0.27 + 0.6)) * laughAmt : face.mouthOpen,
     blink: Math.max(blinkAt(F, [40, 150, 300, 420]), face.blink ?? 0) };
 }
+const dl3 = (turn: number, right: number, up: number, front: number): V3 => local([0, 0, 0], turn, right, up, front);
+const mixPose3 = (a: Pose3, b: Pose3, t: number): Pose3 => ({
+  hips: mix3(a.hips, b.hips, t), turn: mix(a.turn, b.turn, t), lean: [0, 0], bend: [0, 0], coat: 0,
+  head: { turn: mix(a.head?.turn ?? a.turn, b.head?.turn ?? b.turn, t),
+    tilt: mix(a.head?.tilt ?? 0, b.head?.tilt ?? 0, t), dy: mix(a.head?.dy ?? 0, b.head?.dy ?? 0, t), faceY: FACE.faceY },
+  footR: { p: mix3(a.footR.p, b.footR.p, t), heading: mix(a.footR.heading, b.footR.heading, t), toe: 0 },
+  footL: { p: mix3(a.footL.p, b.footL.p, t), heading: mix(a.footL.heading, b.footL.heading, t), toe: 0 },
+  handR: mix3(a.handR, b.handR, t), handL: mix3(a.handL, b.handL, t),
+  elbowPoleR: dl3(mix(a.turn, b.turn, t), 0.85, -0.35, -0.45), elbowPoleL: dl3(mix(a.turn, b.turn, t), -0.85, -0.35, -0.45),
+  kneePoleR: dl3(mix(a.turn, b.turn, t), 0.14, -0.05, 1), kneePoleL: dl3(mix(a.turn, b.turn, t), -0.14, -0.05, 1),
+  face: t < 0.5 ? a.face : b.face,
+});
+// Masuk rumah: pintu belakang-kanan (dunia 2.5, 2.62) -> depan sofa (0.3, 0.42).
+// Koordinat pose = D (dunia / D_SCALE). Kaki menapak planted via stepWalk.
+const HOME_WALK: StepPlan = { f0: 292, origin: [2.5 / D_SCALE, 2.62 / D_SCALE],
+  heading: Math.atan2((0.3 - 2.5) / D_SCALE, (0.42 - 2.62) / D_SCALE),
+  L: 0.82, width: 0.17, steps: 8, height: 1.08, drop: 0.09 };
 export function rakaPose3(F: number): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
   const laugh = seg(f, 55, 95) * (1 - seg(f, 190, 240));
   const micro = (ph: number): V3 => [0.028 * Math.sin(f * 0.17 + ph), 0.038 * Math.sin(f * 0.21 + ph), 0.022 * Math.sin(f * 0.13 + ph)];
   const mR = micro(1), mL = micro(3);
-  const wave = seg(f, 205, 225) * (1 - seg(f, 245, 268));               // melambai teman pulang
-  const settle = seg(f, 258, 302);                                      // pindah menetap di kursi kamar
-  return makePose({
-    x: 0.025 * Math.sin(f * 0.07) * (1 - settle), z: 0.55 + 0.07 * settle, turn: sp3(K3.turn, f, 0.85), seated: true,
-    hipsY: sp3(K3.hipsY, f, 0.9) + 0.009 * Math.sin(f * 0.27) * laugh - 0.018 * Math.sin(settle * Math.PI),
+  const wave = seg(f, 205, 225) * (1 - seg(f, 248, 270));               // melambai teman pulang
+  const cafeSeated = makePose({
+    x: 0.025 * Math.sin(f * 0.07), z: 0.55, turn: sp3(K3.turn, f, 0.85), seated: true,
+    hipsY: sp3(K3.hipsY, f, 0.9) + 0.009 * Math.sin(f * 0.27) * laugh,
     hipsDX: 0.022 * Math.sin(f * 0.09) * laugh, hipsDZ: 0.013 * Math.sin(f * 0.07 + 1),
     handR: [sp3(K3.hrx, f, 0.8) + mR[0] + 0.25 * wave, sp3(K3.hry, f, 0.8) + mR[1] + 0.55 * wave + 0.12 * Math.sin(f * 0.55) * wave, sp3(K3.hrz, f, 0.8) + mR[2]],
     handL: [sp3(K3.hlx, f, 0.8) + mL[0], sp3(K3.hly, f, 0.8) + mL[1], sp3(K3.hlz, f, 0.8) + mL[2]],
@@ -280,6 +296,39 @@ export function rakaPose3(F: number): Pose3 {
     tilt: sp3(K3.tilt, f, 0.85) + 0.04 * Math.sin(f * 0.25) * laugh,
     dy: sp3(K3.dy, f, 0.85), face: rakaFace3(f), breathePhase: f,
   });
+  if (f < 238) return cafeSeated;
+  // berdiri dari kursi kafe, melangkah maju selagi drone naik aerial
+  const standing = makePose({
+    x: 0, z: 0.2, turn: 3.1, seated: false, hipsY: 1.1,
+    handR: [0.72, 0.55 + 0.14 * Math.sin(f * 0.55) * wave, 0.4], handL: [-0.52, -0.05, 0.32],
+    headTurn: 3.05, tilt: 0.02, dy: -0.05, face: rakaFace3(f), breathePhase: f,
+  });
+  if (f < 292) return mixPose3(cafeSeated, standing, seg(f, 238, 264));
+  // masuk rumah: jalan menapak dari pintu ke sofa, tangan berayun lelah
+  const w = stepWalk(HOME_WALK, f);
+  const wTurn = HOME_WALK.heading;
+  const swing = 0.3 * w.forwardR;
+  const walking: Pose3 = { hips: w.hips, turn: wTurn, lean: [0, 0], bend: [0, 0], coat: 0,
+    head: { turn: wTurn + 0.35, tilt: -0.03, dy: -0.09, faceY: FACE.faceY },
+    footR: w.footR, footL: w.footL,
+    handR: local(w.hips, wTurn, 0.54, -0.12, 0.3 - swing),
+    handL: local(w.hips, wTurn, -0.54, -0.12, 0.3 + swing),
+    elbowPoleR: dl3(wTurn, 0.85, -0.35, -0.45), elbowPoleL: dl3(wTurn, -0.85, -0.35, -0.45),
+    kneePoleR: dl3(wTurn, 0.14, -0.05, 1), kneePoleL: dl3(wTurn, -0.14, -0.05, 1),
+    face: { ...FACES.flat, blink: blinkAt(f, [320, 372]) } };
+  if (f < 378) return walking;
+  // duduk di SOFA (bukan kursi): pinggul di bantalan sofa, paha ke depan,
+  // kaki menapak lantai, tangan di pangkuan/sandaran, badan mengendap
+  const settleBounce = spring(f, 404, -0.03, 0.45, 14);
+  const sofa = makePose({
+    x: 0, z: 0.95, turn: Math.PI + 0.04 * Math.sin(f * 0.05), seated: true,
+    hipsY: 0.8 + settleBounce + 0.005 * Math.sin(f * 0.09),
+    hipsDX: 0.012 * Math.sin(f * 0.06), hipsDZ: 0,
+    handR: [0.62, 0.02, 0.42], handL: [-0.5, 0.08, 0.58],
+    headTurn: Math.PI + 0.05 * Math.sin(f * 0.07), tilt: -0.03 + 0.02 * Math.sin(f * 0.08),
+    dy: -0.1, face: { ...FACES.flat, blink: blinkAt(f, [420, 462]) }, breathePhase: f,
+  });
+  return mixPose3(walking, sofa, seg(f, 378, 406));
 }
 // Revisi Falken: teman TIDAK berjalan pulang aneh keluar frame. Mereka tetap
 // duduk melambai, lalu memudar dalam transisi orbit-whip + redup cahaya;
@@ -287,7 +336,7 @@ export function rakaPose3(F: number): Pose3 {
 const WAVE_AT: Record<string, number> = { dimas: 200, sinta: 210, bima: 220, tio: 230 };
 export const friendSquash3 = (F: number, c: FriendCfg) =>
   clampRange(1 + 0.016 * c.amp * Math.sin(F * c.freq + c.phase) * (1 - seg(F, 215, 260)), 0.94, 1.06);
-export const friendOpacity3 = (F: number) => (F < 266 ? 1 : 0); // hilang di titik tergelap whip, bukan fade hantu
+export const friendOpacity3 = (F: number) => (F < 292 ? 1 : 0); // hilang di titik tergelap transisi drone, bukan fade hantu
 export function friendPose3(F: number, c: FriendCfg): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
   const laugh = Math.sin(f * c.freq + c.phase), laugh2 = Math.sin(f * c.freq * 0.83 + c.phase + 1.7);
