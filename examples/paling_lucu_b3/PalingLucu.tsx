@@ -700,7 +700,7 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
     gl.toneMappingExposure = 1.18 - 0.34 * nightE;
     W.L.light.sun.intensity = 4.6 - 4.15 * nightE;
     W.L.light.sky.intensity = 0.58 - 0.46 * nightE;
-    (scene.background as THREE.Color).lerpColors(new THREE.Color("#3a2c20"), new THREE.Color("#0d1420"), nightE);
+    scene.background = new THREE.Color("#3a2c20").lerp(new THREE.Color("#0d1420"), nightE);
     if (scene.fog) scene.fog.color.lerpColors(new THREE.Color("#3a2c20"), new THREE.Color("#0d1420"), nightE);
     d.doorPivot.rotation.y = 0; d.stacks.visible = false;
     d.signGroup.visible = F < 278;
