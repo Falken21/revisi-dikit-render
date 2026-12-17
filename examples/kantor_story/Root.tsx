@@ -6,7 +6,7 @@ import { Composition, Sequence } from "remotion";
 // OFFSET shifts cat frames: run1 OFFSET=0 -> frames 0-299,
 // run2 OFFSET=300 -> frames 300-455 (first 156 chunk frames).
 import { KucingJatuh } from "../kucing_jatuh/KucingJatuh";
-const OFFSET = 0;
+const OFFSET = 300;
 const Entry: React.FC = () => (
   <Sequence from={-OFFSET}><KucingJatuh /></Sequence>
 );
