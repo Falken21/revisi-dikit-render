@@ -410,13 +410,21 @@ export const rakaHairLag4 = (F: number) => clampRange(
 // menahan tangis sambil tersenyum kecil: kelopak agak berat, alis dalam
 // terangkat (sedih), senyum mungil — bukan wajah tertawa
 const FACE_TEARY: Face = { eyes: "moon", lid: 0.34, mouth: "smile", mouthScale: 0.7,
-  brows: { ang: 0.3, height: 0.09 }, eyesY: 0.035 };
+  brows: { ang: 0.3, height: 0.09 }, eyesY: 0.035, teary: 1 };
 function rakaFace4(F: number): Face {
   let face = faceChange(FACES.flat, { eyes: "O", mouth: "o", mouthOpen: 0.5, brows: { ang: 0.25, height: 0.08 }, eyesY: 0.02 }, seg(F, 50, 64));
   face = faceChange(face, FACES.flat, seg(F, 86, 112));            // fokus membaca
   face = faceChange(face, FACE_TEARY, seg(F, 238, 276));           // berkaca + senyum kecil
-  const slowBlink = F >= 284 && F <= 296 ? Math.sin((F - 284) / 12 * Math.PI) * 0.9 : 0;
-  return { ...face, blink: Math.max(blinkAt(F, [26, 140, 205, 338]), slowBlink, face.blink ?? 0) };
+  // air mata lahir dari kelopak: genangan mulai terisi saat membaca pesan
+  // (f205, kamera POV), penuh saat orbit balik ke depan; jejak pipi turun
+  // pelan sesudahnya. Digambar di kanvas wajah — bukan tempelan di dunia.
+  const teary = seg(F, 205, 288);
+  const tearSlide = seg(F, 296, 350);
+  // kedip menahan: dua kedip pelan, genangan tertekan kelopak tiap kedip
+  const hold1 = F >= 284 && F <= 298 ? Math.sin((F - 284) / 14 * Math.PI) * 0.92 : 0;
+  const hold2 = F >= 324 && F <= 336 ? Math.sin((F - 324) / 12 * Math.PI) * 0.78 : 0;
+  return { ...face, teary, tearSlide, tearPhase: F * 0.09,
+    blink: Math.max(blinkAt(F, [26, 140]), hold1, hold2, face.blink ?? 0) };
 }
 export function rakaPose4(F: number): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);

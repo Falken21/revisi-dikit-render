@@ -61,6 +61,8 @@ export function faceChange(a: Face, b: Face, q: number): Face {
     mouth: mouth.mouth, mouthTilt: mouth.mouthTilt, mouthX: mouth.mouthX,
     mouthScale: q < 0.68 ? 1 - 0.4 * ramp(q, 0.5, 0.68) : 0.55 + 0.45 * ramp(q, 0.68, 0.9),
     mouthOpen: q < 0.68 ? mouth.mouthOpen : mix(0.35, mouth.mouthOpen ?? 1, ramp(q, 0.68, 0.95)),
+    teary: mix(a.teary ?? 0, b.teary ?? 0, q), tearSlide: mix(a.tearSlide ?? 0, b.tearSlide ?? 0, q),
+    tearPhase: b.tearPhase ?? a.tearPhase,
   };
 }
 

@@ -276,6 +276,80 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
       x.fillStyle = "#ffffff"; x.beginPath(); x.arc(ix - 0.034, iy - 0.04, 0.024, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(ix + 0.034, iy + 0.034, 0.011, 0, Math.PI * 2); x.fill();
       x.restore(); x.beginPath(); x.ellipse(0, 0, 0.112, ry, 0, 0, Math.PI * 2); x.stroke(); x.restore();
     }
+    // mata berkaca: air mata BUKAN tempelan — digambar di kanvas wajah yang
+    // sama, di-clip bentuk mata itu sendiri, jadi genangan menggeser,
+    // menyempit saat menoleh, dan tertekan kedip bersama kelopaknya.
+    const teary = Math.min(1, Math.max(0, face.teary ?? 0));
+    if (teary > 0.01 && (kind === "moon" || kind === "line")) {
+      const phase = face.tearPhase ?? 0;
+      const ry = Math.max(0.012, 0.1 * (face.lid ?? 0.75) * ab);   // tinggi setengah-bulan mata saat ini (kedip menekan)
+      const rx = 0.068, cy = 0.004;
+      // kelopak bawah basah: sheen kemerahan lembut menyatu kulit di bawah mata
+      x.save();
+      const wet = x.createRadialGradient(0, cy + ry + 0.012, 0.004, 0, cy + ry + 0.012, 0.095);
+      wet.addColorStop(0, `rgba(240,178,152,${0.26 * teary})`); wet.addColorStop(1, "rgba(240,178,152,0)");
+      x.fillStyle = wet; x.beginPath(); x.ellipse(0, cy + ry + 0.014, 0.09, 0.03, 0, 0, Math.PI * 2); x.fill();
+      x.restore();
+      // genangan di DALAM mata: clip elips mata, permukaan air (meniskus)
+      // naik seiring teary; kedip menyempitkan ry sehingga air tertekan naik
+      const menY = cy + ry * (0.8 - 0.72 * teary) + 0.0016 * Math.sin(phase * 1.7 + side);
+      x.save();
+      x.beginPath(); x.ellipse(0, cy, rx, ry, 0, 0, Math.PI); x.clip();
+      const pool = x.createLinearGradient(0, menY, 0, cy + ry);
+      pool.addColorStop(0, `rgba(236,248,255,${0.92 * teary})`);
+      pool.addColorStop(0.55, `rgba(186,220,240,${0.78 * teary})`);
+      pool.addColorStop(1, `rgba(140,188,220,${0.68 * teary})`);
+      x.fillStyle = pool;
+      x.beginPath(); x.moveTo(-rx, menY + 0.004);
+      x.quadraticCurveTo(0, menY - 0.006 - 0.002 * Math.sin(phase * 2.3), rx, menY + 0.004);
+      x.lineTo(rx, cy + ry + 0.01); x.lineTo(-rx, cy + ry + 0.01); x.closePath(); x.fill();
+      // garis meniskus terang di permukaan air
+      x.strokeStyle = `rgba(255,255,255,${0.95 * teary})`; x.lineWidth = 0.0055; x.lineCap = "round";
+      x.beginPath(); x.moveTo(-rx * 0.92, menY + 0.003);
+      x.quadraticCurveTo(0, menY - 0.005 - 0.002 * Math.sin(phase * 2.3), rx * 0.92, menY + 0.003); x.stroke();
+      // kilau bergerak menyapu permukaan genangan
+      const gx = Math.sin(phase) * rx * 0.55;
+      const glint = x.createRadialGradient(gx, menY + ry * 0.32, 0.001, gx, menY + ry * 0.32, 0.03);
+      glint.addColorStop(0, `rgba(255,255,255,${0.95 * teary})`); glint.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = glint; x.beginPath(); x.ellipse(gx, menY + ry * 0.32, 0.03, 0.012, -0.25, 0, Math.PI * 2); x.fill();
+      x.restore();
+      // manik air di sudut dalam, menyambung meniskus (belum jatuh)
+      const bx = -side * rx * 0.86, by = menY + 0.009, br = 0.0075 + 0.004 * teary;
+      const bead = x.createRadialGradient(bx - br * 0.35, by - br * 0.4, br * 0.15, bx, by, br);
+      bead.addColorStop(0, `rgba(255,255,255,${0.95 * teary})`);
+      bead.addColorStop(0.55, `rgba(190,222,242,${0.8 * teary})`);
+      bead.addColorStop(1, `rgba(130,175,205,${0.55 * teary})`);
+      x.save(); x.fillStyle = bead; x.beginPath(); x.ellipse(bx, by, br * 0.85, br, 0, 0, Math.PI * 2); x.fill(); x.restore();
+      // jejak pipi satu sisi: lahir dari kelopak bawah, turun mengikuti
+      // lengkung pipi, tepi lembut gradasi menyatu kulit, memudar sebelum mulut
+      const slide = Math.min(1, Math.max(0, face.tearSlide ?? 0));
+      if (side === 1 && slide > 0.01) {
+        const y0 = cy + ry + 0.004, len = 0.105 * slide, y1 = y0 + len;
+        const cxp = (t: number) => -0.012 + 0.02 * t * t + 0.004 * Math.sin(phase * 0.7 + t * 3);
+        for (const [wdt, a] of [[0.032, 0.14], [0.02, 0.24], [0.012, 0.36]] as const) {
+          const gr = x.createLinearGradient(0, y0, 0, y1);
+          gr.addColorStop(0, `rgba(196,226,244,${a * teary})`);
+          gr.addColorStop(0.75, `rgba(196,226,244,${a * 0.8 * teary})`);
+          gr.addColorStop(1, "rgba(196,226,244,0)");
+          x.save(); x.strokeStyle = gr; x.lineWidth = wdt; x.lineCap = "round";
+          x.beginPath(); x.moveTo(cxp(0), y0);
+          x.quadraticCurveTo(cxp(0.5), y0 + len * 0.55, cxp(1), y1); x.stroke(); x.restore();
+        }
+        // garis specular tipis di tengah jejak, kilau berjalan turun
+        const gr2 = x.createLinearGradient(0, y0, 0, y1);
+        gr2.addColorStop(0, `rgba(255,255,255,${0.5 * teary})`); gr2.addColorStop(1, "rgba(255,255,255,0)");
+        x.save(); x.strokeStyle = gr2; x.lineWidth = 0.0045; x.lineCap = "round";
+        x.beginPath(); x.moveTo(cxp(0) - 0.004, y0);
+        x.quadraticCurveTo(cxp(0.5) - 0.004, y0 + len * 0.55, cxp(1) - 0.004, y1); x.stroke(); x.restore();
+        // ujung jejak: manik kecil yang masih menyatu, bukan tetes lepas
+        if (slide < 0.98) {
+          const tr = 0.0075 * (0.5 + 0.5 * slide);
+          const tip = x.createRadialGradient(cxp(1) - tr * 0.35, y1 - tr * 0.4, tr * 0.15, cxp(1), y1, tr);
+          tip.addColorStop(0, `rgba(255,255,255,${0.9 * teary})`); tip.addColorStop(1, `rgba(150,195,225,${0.5 * teary})`);
+          x.save(); x.fillStyle = tip; x.beginPath(); x.ellipse(cxp(1), y1, tr * 0.85, tr * 1.15, 0, 0, Math.PI * 2); x.fill(); x.restore();
+        }
+      }
+    }
     if (m === "scar") {   // under the eye: a thin CURVED stroke with TWO cross stitches; it lives on the face canvas, so it turns and slides with the face
       x.save(); x.strokeStyle = "#2a1410"; x.lineCap = "round"; x.lineWidth = 0.0125; x.beginPath(); x.translate(side * 0.05, 0); x.moveTo(-0.046, 0.1); x.quadraticCurveTo(0.002, 0.136, 0.046, 0.096); x.stroke();   // on the cheek under the eye and outwards: it must not touch the eye or the mouth corner
       x.lineWidth = 0.0105; for (const [px, py, a] of [[-0.018, 0.1125, 0.22], [0.02, 0.1115, -0.24]]) { x.beginPath(); x.moveTo(px - 0.019 * Math.sin(a), py - 0.019 * Math.cos(a)); x.lineTo(px + 0.019 * Math.sin(a), py + 0.019 * Math.cos(a)); x.stroke(); }
