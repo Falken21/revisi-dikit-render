@@ -627,17 +627,17 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   for (const dx of [-0.105, 0.105]) {
     const m = new THREE.MeshBasicMaterial({ color: "#cfe6ff", transparent: true, opacity: 0, depthWrite: false });
     tearMats.push(m);
-    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.021, 12, 10), m);
-    drop.scale.set(0.75, 1.7, 0.4); drop.position.set(dx, -0.045, 0); tears.add(drop);
-    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 8),
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), m);
+    drop.scale.set(0.8, 1.55, 0.4); drop.position.set(dx, -0.018, 0); tears.add(drop);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8),
       new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false }));
     tearMats.push(shine.material as THREE.MeshBasicMaterial);
-    shine.position.set(dx + 0.012, -0.028, -0.012); tears.add(shine);
+    shine.position.set(dx + 0.014, -0.004, -0.014); tears.add(shine);
   }
   const slideMat = new THREE.MeshBasicMaterial({ color: "#cfe6ff", transparent: true, opacity: 0, depthWrite: false });
   tearMats.push(slideMat);
   const slide = new THREE.Mesh(new THREE.SphereGeometry(0.017, 12, 10), slideMat);
-  slide.scale.set(0.7, 1.9, 0.4); slide.position.set(0.115, -0.06, 0.004); slide.name = "slide"; tears.add(slide);
+  slide.scale.set(0.7, 1.9, 0.4); slide.position.set(0.115, -0.03, 0.004); slide.name = "slide"; tears.add(slide);
   // cahaya layar HP menyala di sofa (glow + light, layar sendiri tengkurap)
   const phoneGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: "#bfe0ff",
     blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
@@ -800,10 +800,10 @@ const Inner: React.FC<{ mode: "b4" | "story" }> = () => {
     const segL = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (F - a) / (b - a))); return t * t * (3 - 2 * t); };
     const tearK = segL(205, 245);
     d.tears.visible = tearK > 0.01;
-    d.tears.position.set(0.008 * Math.sin(F * 0.06), 1.145 + 0.006 * Math.sin(F * 0.09), 0.685);
+    d.tears.position.set(0.008 * Math.sin(F * 0.06), 1.13 + 0.006 * Math.sin(F * 0.09), 0.655);
     d.tearMats.forEach((m, i) => { m.opacity = tearK * (i === 4 ? 0.85 * segL(272, 300) : i % 2 ? 0.95 : 0.8); });
     const slide = d.tears.getObjectByName("slide");
-    if (slide) slide.position.y = -0.06 - 0.085 * segL(272, 345);
+    if (slide) slide.position.y = -0.03 - 0.055 * segL(272, 345);
     charList = [{ cast: CAST.raka, pose: rakaPose4(F), squash: rakaSquash4(F), hairLag: rakaHairLag4(F) }];
   }
   // rack-focus cue: as focus pulls near (shelf -> Raka), foreground

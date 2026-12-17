@@ -372,7 +372,7 @@ export function phoneState4(F: number) {
   const vib = f >= NOTIF_F && f < NOTIF_F + 14 ? Math.sin((f - NOTIF_F) * 2.4) * 0.006 * (1 - (f - NOTIF_F) / 14) : 0;
   const pos: [number, number, number] = [
     0.48 + (0.12 - 0.48) * lift + (0.10 - 0.12) * lower + vib + 0.004 * Math.sin(f * 0.5) * tremble,
-    0.425 + (0.78 - 0.425) * lift + arc * (1 - lower) + (0.58 - 0.78) * lower + 0.006 * Math.sin(f * 0.23) * lift * (1 - lower),
+    0.425 + (0.78 - 0.425) * lift + arc * (1 - lower) + (0.52 - 0.78) * lower + 0.006 * Math.sin(f * 0.23) * lift * (1 - lower),
     0.72 + (0.55 - 0.72) * lift + (0.52 - 0.55) * lower,
   ];
   // tengkurap (layar ke bawah, tampilan tidak muncul) -> dibalik menghadap

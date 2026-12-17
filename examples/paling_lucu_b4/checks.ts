@@ -25,7 +25,7 @@ ok("phone dark face-down before notif", phoneState4(NOTIF_F - 5).screen === 0 &&
 ok("phone glows at notif, screen still hidden", phoneState4(NOTIF_F + 10).glow > 0.5 && phoneState4(NOTIF_F + 10).screen === 0);
 ok("screen appears only when camera highlights HP", phoneState4(90).screen < 0.05 && phoneState4(180).screen > 0.95 && phoneState4(225).screen > 0.95);
 const held = phoneState4(180).pos, lap = phoneState4(320).pos;
-ok("phone held reading then lap", held[1] > 0.72 && lap[1] < 0.62, `${held[1].toFixed(2)} -> ${lap[1].toFixed(2)}`);
+ok("phone held reading then lap", held[1] > 0.72 && lap[1] < 0.56, `${held[1].toFixed(2)} -> ${lap[1].toFixed(2)}`);
 let motion = 0, ph = rakaPose4(0).handR;
 for (let f = 1; f < FRAMES; f++) { const h = rakaPose4(f).handR; motion += Math.hypot(h[0]-ph[0], h[1]-ph[1], h[2]-ph[2]); ph = h; }
 ok("raka alive hand travels", motion > 2.5, motion.toFixed(2));
