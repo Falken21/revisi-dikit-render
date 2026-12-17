@@ -655,7 +655,7 @@ const Inner: React.FC<{ mode: "b2" | "story" }> = () => {
     d.phone.rotation.set(-0.3 * lift - 0.18 * pov - 1.05 * flip,
       Math.PI * pov + 0.1 * Math.sin(F * 0.05) * lift * (1 - pov),
       0.05 * Math.sin(F * 0.09) * lift * (1 - flip));
-    const pulse = 1 + 0.022 * Math.sin(F * 0.35) * pov * (1 - flip);
+    const pulse = (1 + 0.28 * pov * (1 - flip)) * (1 + 0.02 * Math.sin(F * 0.35) * pov * (1 - flip));
     d.phone.scale.setScalar(pulse);
     for (const [name, def] of Object.entries(BOARDS)) {
       const st = boardStateB1(F, name), b = d.boards[name];
