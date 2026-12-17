@@ -645,7 +645,7 @@ const Inner: React.FC<{ mode: "b2" | "story" }> = () => {
     // HP tagihan: di meja -> diangkat Raka -> dibalik cepat -> ditaruh lagi
     const segL = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (F - a) / (b - a))); return t * t * (3 - 2 * t); };
     const lift = segL(70, 112), pov = segL(148, 188), flip = segL(256, 284), down = segL(284, 312);
-    const px = 0.42 + (0.18 - 0.42) * lift + (0.02 - 0.18) * pov + (0.46 - 0.02) * down;
+    const px = 0.42 + (0.18 - 0.42) * lift + (0.24 - 0.18) * pov + (0.46 - 0.24) * down;
     const py = 0.7 + (0.8 - 0.7) * lift + 0.08 * Math.sin(lift * Math.PI) - 0.05 * pov + (0.66 - 0.75) * down
       + 0.012 * Math.sin(F * 0.14) * pov * (1 - flip);
     const pz = -0.08 + (0.14 + 0.08) * lift + (0.24 - 0.14) * pov + (-0.14 - 0.24) * down;
@@ -655,7 +655,7 @@ const Inner: React.FC<{ mode: "b2" | "story" }> = () => {
     d.phone.rotation.set(-0.3 * lift - 0.18 * pov - 1.05 * flip,
       Math.PI * pov + 0.1 * Math.sin(F * 0.05) * lift * (1 - pov),
       0.05 * Math.sin(F * 0.09) * lift * (1 - flip));
-    const pulse = (1 + 0.28 * pov * (1 - flip)) * (1 + 0.02 * Math.sin(F * 0.35) * pov * (1 - flip));
+    const pulse = (1 + 0.12 * pov * (1 - flip)) * (1 + 0.02 * Math.sin(F * 0.35) * pov * (1 - flip));
     d.phone.scale.setScalar(pulse);
     for (const [name, def] of Object.entries(BOARDS)) {
       const st = boardStateB1(F, name), b = d.boards[name];
