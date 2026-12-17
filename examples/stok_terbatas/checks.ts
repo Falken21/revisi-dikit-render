@@ -125,7 +125,7 @@ rule("script 20 frasa", PHRASES20.length === 20 && PHRASES20[0].t0 === 0 && PHRA
   rule("crash + dolly zoom + rack signatures",
     crash.from.fov - crash.to.fov >= 8 && dz.to.fov - dz.from.fov >= 10
     && dz.to.pos[2] < dz.from.pos[2] - 0.7 && Math.abs((rack.to.focus ?? 0) - (rack.from.focus ?? 0)) >= 0.4
-    && cameraTechniqueAt(300) === "handheld" && cameraTechniqueAt(420) === "crane up",
+    && cameraTechniqueAt(300) === "handheld" && cameraTechniqueAt(375) === "crash zoom barang" && cameraTechniqueAt(420) === "zoom out pelan",
     `crash fov ${crash.from.fov}->${crash.to.fov}, dolly-zoom fov ${dz.from.fov}->${dz.to.fov} pos mundur, rack focus ${rack.from.focus}->${rack.to.focus}m`);
 }
 // Gen logo: real asset plaque in-world, no canvas "Gen" text anywhere
