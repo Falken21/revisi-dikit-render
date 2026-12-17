@@ -1,0 +1,62 @@
+# GitHub Actions render for the Kantor story — parallel frame chunks.
+# Copy this file to .github/workflows/render-kantor.yml in the render repo
+# (repo root must contain package.json, kit/, examples/, scripts/, public/).
+# Measured on the pirate example: 300 f at 540x960 took ~14 min in ONE job.
+# Here 300 f at 1080x1920 is split into 5 parallel jobs of 60 f each;
+# each job renders its chunk, then a final job concatenates with ffmpeg.
+# For a 60 s film (1800 f) use 10-20 chunks of 90-180 f the same way.
+name: render-kantor
+on: workflow_dispatch
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: c0, frames: "0-59" }
+          - { name: c1, frames: "60-119" }
+          - { name: c2, frames: "120-179" }
+          - { name: c3, frames: "180-239" }
+          - { name: c4, frames: "240-299" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run fetch-assets
+      - run: npx esbuild examples/kantor_story/checks.ts --bundle --platform=node --outfile=out/kantor-checks.cjs --log-level=error && node out/kantor-checks.cjs
+      - run: >-
+          npx remotion render examples/kantor_story/index.ts KantorStory
+          out/kantor-${{ matrix.name }}.mp4
+          --frames=${{ matrix.frames }}
+          --gl=swangle --concurrency=2 --timeout=120000 --crf=16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kantor-${{ matrix.name }}
+          path: out/kantor-${{ matrix.name }}.mp4
+          retention-days: 7
+  assemble:
+    needs: chunk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: chunks
+          merge-multiple: true
+      - name: Concatenate chunks (stream copy, same encode settings)
+        run: |
+          ls chunks
+          for f in chunks/kantor-c0.mp4 chunks/kantor-c1.mp4 chunks/kantor-c2.mp4 chunks/kantor-c3.mp4 chunks/kantor-c4.mp4; do
+            echo "file '$PWD/$f'" >> list.txt
+          done
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy kantor-master.mp4
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=nb_read_frames,width,height,r_frame_rate \
+            -show_entries format=duration -of default=noprint_wrappers=1 kantor-master.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kantor-master
+          path: kantor-master.mp4
+          retention-days: 7

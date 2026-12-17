@@ -49,7 +49,7 @@ export function captainPose(f: number): Pose3 {
   const talking = f >= B.captainTalks[0] && f < B.captainTalks[1];
   const face = speaking({ ...CAPTAIN.face, blink: blinkAt(f, [40, 86, 178, 262]) }, f, CAPTAIN_WORDS);
   return stance({ at: CAP, turn: CAP_TURN, weight: 1, open: 0.1, lean: [-0.03, -0.04 + 0.03 * s * (1 - r)], bend: [0.03, -0.02],
-    head: { turn: mix(0.2, -0.35, look), tilt: -0.05 + 0.06 * look, dy: talking ? 0.015 * Math.sin(f * 0.9) : 0 },
+    head: { turn: mix(0.75, 0.35, look), tilt: -0.05 + 0.06 * look, dy: talking ? 0.015 * Math.sin(f * 0.9) : 0, faceY: 0.07 },
     handR, handL: [-0.52, 0.36, 0.1], handLAt: CAPTAIN_HAND_ON_LID,
     elbowR: dl(CAP_TURN, 1, -0.2, -0.3), elbowL: dl(CAP_TURN, -1, -0.2, -0.3), face });
 }
@@ -78,7 +78,7 @@ export function deckhandPose(f: number): Pose3 {
   const nod = Math.sin(Math.PI * ramp(f, B.deckhandGrins + 4, B.deckhandGrins + 18));
   return { hips: w.hips, turn, lean: [0, 0.04 * w.env], footR: w.footR, footL: w.footL, handR, handL,
     elbowPoleR: dl(turn, 1, -0.3, -0.4), elbowPoleL: dl(turn, -1, -0.3, -0.4), kneePoleR: dl(turn, 0.2, 0, 1), kneePoleL: dl(turn, -0.2, 0, 1),
-    head: { turn: mix(0.1, 0.3, ramp(f, WALK_END, WALK_END + 12)), tilt: 0.05 * nod, dy: -0.06 * nod }, face };
+    head: { turn: mix(0.1, 0.3, ramp(f, WALK_END, WALK_END + 12)), tilt: 0.05 * nod, dy: -0.06 * nod, faceY: 0.1 }, face };
 }
 
 export const POSES = [{ id: "captain", pose: captainPose, style: CAPTAIN.style }, { id: "deckhand", pose: deckhandPose, style: DECKHAND.style }];

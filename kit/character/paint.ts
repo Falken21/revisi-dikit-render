@@ -314,10 +314,18 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   // mouth: slides 1.43 times as far as the eyes
   const w0: Record<string, number> = { smirk: 0.07, line: 0.1, wavy: 0.2, teeth: 0.25, o: 0.07, laugh: 0.24, smile: 0.2, talk: 1 };
   const w = w0[face.mouth] * (face.mouthScale ?? 1), open = face.mouthOpen ?? 1;
-  x.save(); x.translate(1.43 * dx + (face.mouthX ?? 0) * comp, 0.158 + dy * 1.1); x.rotate(face.mouthTilt ?? 0); x.scale(comp, 1);
-  if (mark && mark.t === "mustache") for (const sg of [-1, 1]) { // handlebar mustache: works as the nose (sheet §6)
-    x.beginPath(); x.moveTo(0, -0.08); x.bezierCurveTo(sg * 0.06, -0.105, sg * 0.15, -0.06, sg * 0.2, -0.112); x.bezierCurveTo(sg * 0.19, -0.03, sg * 0.08, -0.022, 0, -0.048); x.closePath(); x.fill();
+  // a mustache character's mouth sits a touch lower, so eyes / mustache / mouth stack with clear gaps
+  // and the mouth stays fully visible under the mustache instead of merging with it
+  const hasMustache = !!(mark && mark.t === "mustache");
+  x.save(); x.translate(1.43 * dx + (face.mouthX ?? 0) * comp, 0.158 + dy * 1.1 + (hasMustache ? 0.02 : 0)); x.scale(comp, 1);
+  if (hasMustache) for (const sg of [-1, 1]) { // handlebar mustache: level (never tilted with the mouth), wider than the mouth, bottom edge clear of it
+    x.beginPath(); x.moveTo(0, -0.09);
+    x.bezierCurveTo(sg * 0.07, -0.112, sg * 0.17, -0.082, sg * 0.235, -0.104); // top edge out to the raised tip
+    x.bezierCurveTo(sg * 0.248, -0.07, sg * 0.232, -0.04, sg * 0.2, -0.036);   // tip curls down
+    x.bezierCurveTo(sg * 0.12, -0.034, sg * 0.05, -0.038, 0, -0.046);          // bottom edge, held above the mouth
+    x.closePath(); x.fill();
   }
+  x.rotate(face.mouthTilt ?? 0);
   x.fillStyle = "#5C2027"; x.lineWidth = 0.024;
   if (face.mouth === "smirk") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0.008, 0, -0.018, w / 2, 0.01, 0.028); }
   else if (face.mouth === "line") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0, 0, 0.003, w / 2, 0, 0.026); }
