@@ -644,13 +644,19 @@ const Inner: React.FC<{ mode: "b2" | "story" }> = () => {
     d.brain.visible = d.calendar.visible = d.money.visible = false;
     // HP tagihan: di meja -> diangkat Raka -> dibalik cepat -> ditaruh lagi
     const segL = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (F - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const lift = segL(78, 118), flip = segL(212, 240), down = segL(248, 292);
-    const px = 0.42 + (0.24 - 0.42) * lift + (0.44 - 0.16) * down;
-    const py = 0.7 + (0.82 - 0.7) * lift + 0.1 * Math.sin(lift * Math.PI) + (0.7 - 0.82) * down;
-    const pz = -0.08 + (0.14 + 0.08) * lift + (-0.1 - 0.14) * down;
-    d.phone.visible = F < 330;
+    const lift = segL(70, 112), pov = segL(148, 188), flip = segL(256, 284), down = segL(284, 312);
+    const px = 0.42 + (0.18 - 0.42) * lift + (0.02 - 0.18) * pov + (0.46 - 0.02) * down;
+    const py = 0.7 + (0.8 - 0.7) * lift + 0.08 * Math.sin(lift * Math.PI) - 0.05 * pov + (0.66 - 0.75) * down
+      + 0.012 * Math.sin(F * 0.14) * pov * (1 - flip);
+    const pz = -0.08 + (0.14 + 0.08) * lift + (0.24 - 0.14) * pov + (-0.14 - 0.24) * down;
+    d.phone.visible = true;
     d.phone.position.set(px, py, pz);
-    d.phone.rotation.set(-0.32 * lift + 0.5 * flip, Math.PI * flip + 0.15 * Math.sin(F * 0.05) * lift, 0.06 * Math.sin(F * 0.09) * lift);
+    // layar menghadap kamera -> diputar ke Raka utk POV -> dibalik tengkurap di meja
+    d.phone.rotation.set(-0.3 * lift - 0.18 * pov - 1.05 * flip,
+      Math.PI * pov + 0.1 * Math.sin(F * 0.05) * lift * (1 - pov),
+      0.05 * Math.sin(F * 0.09) * lift * (1 - flip));
+    const pulse = 1 + 0.022 * Math.sin(F * 0.35) * pov * (1 - flip);
+    d.phone.scale.setScalar(pulse);
     for (const [name, def] of Object.entries(BOARDS)) {
       const st = boardStateB1(F, name), b = d.boards[name];
       b.visible = st.scale > 0.01;

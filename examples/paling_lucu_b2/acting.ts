@@ -161,14 +161,14 @@ const K2 = {
   hipsY: [0.75, 0.79, 0.74, 0.73, 0.75, 0.74, 0.73, 0.73, 0.8, 0.76, 0.74],
   turn:  [3.05, 3.2, 3.08, 3.12, 3.0, 3.15, 2.95, 3.05, 3.2, 3.08, 3.1],
   head:  [3.1, 3.3, 3.1, 3.12, 3.0, 3.18, 2.9, 3.02, 3.28, 3.12, 3.12],
-  hrx:   [0.6, 0.85, 0.42, 0.4, 0.55, 0.7, 0.48, 0.46, 0.88, 0.62, 0.58],
+  hrx:   [0.6, 0.85, 0.42, 0.34, 0.32, 0.7, 0.48, 0.46, 0.88, 0.62, 0.58],
   hry:   [0.3, 0.62, 0.22, 0.18, 0.28, 0.45, 0.12, 0.1, 0.66, 0.34, 0.28],
   hrz:   [0.5, 0.55, 0.72, 0.74, 0.6, 0.55, 0.5, 0.5, 0.55, 0.52, 0.5],
-  hlx:   [-0.6, -0.85, -0.5, -0.48, -0.6, -0.72, -0.5, -0.48, -0.86, -0.62, -0.58],
+  hlx:   [-0.6, -0.85, -0.5, -0.34, -0.32, -0.72, -0.5, -0.48, -0.86, -0.62, -0.58],
   hly:   [0.3, 0.6, 0.2, 0.18, 0.3, 0.44, 0.12, 0.1, 0.64, 0.34, 0.28],
   hlz:   [0.5, 0.55, 0.62, 0.62, 0.56, 0.55, 0.5, 0.5, 0.55, 0.52, 0.5],
   tilt:  [0.06, 0.15, 0.02, 0, -0.05, 0.06, -0.03, 0, 0.16, 0.05, 0.03],
-  dy:    [0, 0.02, -0.05, -0.06, -0.03, 0, -0.04, -0.04, 0.03, 0, 0],
+  dy:    [0, 0.02, -0.05, -0.09, -0.09, -0.02, -0.04, -0.04, 0.03, 0, 0],
 };
 const sp2 = (vals: number[], F: number, t = 0.88) => splineAt(KF2, vals, F, t);
 export const rakaSquash2 = (F: number) => clampRange(1
@@ -180,10 +180,10 @@ export const rakaHairLag2 = (F: number) => clampRange(
   0.15 * Math.sin(F * 0.3) * (1 - seg(F, 80, 120)) + 0.16 * Math.sin(F * 0.32 + 2) * seg(F, 445, 485), -0.3, 0.3);
 function rakaFace2(F: number): Face {
   let face = faceChange(FACES.laughBig, FACES.flat, seg(F, 92, 125));       // lihat HP
-  face = faceChange(face, FACES.smug, seg(F, 225, 262));                    // senyum dipaksa
-  face = faceChange(face, FACES.flat, seg(F, 330, 385));                    // diam, telat
-  face = faceChange(face, FACES.laughBig, seg(F, 448, 478));                // telat tertawa
-  face = faceChange(face, FACES.happy, seg(F, 545, 585));
+  face = faceChange(face, FACES.smug, seg(F, 258, 288));                    // senyum dipaksa
+  face = faceChange(face, FACES.flat, seg(F, 305, 350));                    // diam, telat
+  face = faceChange(face, FACES.laughBig, seg(F, 420, 448));                // telat tertawa
+  face = faceChange(face, FACES.happy, seg(F, 482, 505));
   return { ...face, blink: Math.max(blinkAt(F, [50, 190, 360, 500]), face.blink ?? 0) };
 }
 export function rakaPose2(F: number): Pose3 {
@@ -207,8 +207,8 @@ export const friendSquash2 = (F: number, c: FriendCfg) =>
 export function friendPose2(F: number, c: FriendCfg): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
   const laugh = Math.sin(f * c.freq + c.phase), laugh2 = Math.sin(f * c.freq * 0.83 + c.phase + 1.7);
-  const joke = seg(f, 300, 345) * (1 - seg(f, 430, 475));       // bercanda, menunjuk Raka
-  const energy = 0.8 + 0.35 * joke + 0.25 * seg(f, 455, 500);
+  const joke = seg(f, 268, 315) * (1 - seg(f, 405, 445));       // bercanda, menunjuk Raka
+  const energy = 0.8 + 0.35 * joke + 0.25 * seg(f, 430, 470);
   const point = c.cast.id === "dimas" ? joke : joke * 0.35;
   return makePose({
     x: c.x + 0.025 * Math.sin(f * 0.08 + c.phase), z: c.z, seated: true,

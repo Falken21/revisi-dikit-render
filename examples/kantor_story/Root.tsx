@@ -4,5 +4,5 @@ import { PalingLucuB2 } from "../paling_lucu_b2/PalingLucu";
 const OFFSET = 0;
 const Entry: React.FC = () => (<Sequence from={-OFFSET}><PalingLucuB2 /></Sequence>);
 export const Root: React.FC = () => (
-  <Composition id="KantorStory" component={Entry} durationInFrames={600} fps={30} width={1080} height={1920} />
+  <Composition id="KantorStory" component={Entry} durationInFrames={510} fps={30} width={1080} height={1920} />
 );

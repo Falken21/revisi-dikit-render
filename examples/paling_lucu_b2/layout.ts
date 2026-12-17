@@ -1,5 +1,5 @@
 // Yang Paling Lucu, Jarang Ditanya · Bagian 2 (12-32 dtk) semua DUDUK di kursi — gaya GEN (Gen3D)
-export const FPS = 30, WIDTH = 1080, HEIGHT = 1920, FRAMES = 600;
+export const FPS = 30, WIDTH = 1080, HEIGHT = 1920, FRAMES = 510;
 export const D_SCALE = 0.5;
 export const PHRASES: [number, number][] = [[0, 300], [300, 600]];
 export const SUN_DIR: [number, number, number] = [-0.42, 0.6, 0.68];
@@ -30,8 +30,8 @@ export function splineAt(keysF: number[], vals: number[], F: number, tension = 0
   return hermite(vals[i], vals[i + 1], tan(i) * dt * tension, tan(i + 1) * dt * tension, u);
 }
 export const BOARDS = {
-  tagihan: { span: [86, 252] as [number, number], lines: ["TAGIHAN", "PESAN DARI RUMAH"] as [string, string], bg: "#26355e" },
-  tumben: { span: [428, 562] as [number, number], lines: ["TUMBEN", "NGGAK LUCU"] as [string, string], bg: "#d63a2e" },
+  tagihan: { span: [92, 148] as [number, number], lines: ["TAGIHAN", "PESAN DARI RUMAH"] as [string, string], bg: "#26355e" },
+  tumben: { span: [386, 478] as [number, number], lines: ["TUMBEN", "NGGAK LUCU"] as [string, string], bg: "#d63a2e" },
 };
 export const easeOutBack = (x: number) => {
   const t = clamp01(x), c = 1.9;
@@ -54,16 +54,16 @@ type CamSeg = { f0: number; f1: number; technique: string; kind: "flow" | "crash
 const S = (px: number, py: number, pz: number, tx: number, ty: number, tz: number, fov: number, roll = 0, focus = 6): Shot =>
   ({ pos: [px, py, pz], target: [tx, ty, tz], fov, roll, focus, handheld: 1 });
 export const CAMERA_SHOTS: CamSeg[] = [
-  { f0: 0, f1: 34, technique: "orbit depan tongkrongan duduk", kind: "flow", from: S(0, 1.4, -6.1, 0, 1.05, 0.55, 54, 0), to: S(-2.0, 1.65, -5.6, 0, 1.05, 0.55, 52, 0.8) },
-  { f0: 34, f1: 68, technique: "orbit melingkari karakter duduk", kind: "flow", from: S(-2.0, 1.65, -5.6, 0, 1.05, 0.55, 52, 0.8), to: S(-3.3, 1.95, -4.35, 0, 1.05, 0.55, 50, 1.4) },
-  { f0: 68, f1: 112, technique: "pedestal truck ke HP", kind: "flow", from: S(-3.3, 1.95, -4.35, 0, 1.05, 0.55, 50, 1.4), to: S(-1.55, 1.0, -4.3, 0.15, 0.78, 0.1, 50, -1.2, 4.6) },
-  { f0: 112, f1: 180, technique: "crash zoom HP tagihan", kind: "crash", from: S(-1.55, 1.0, -4.3, 0.15, 0.78, 0.1, 50, -1.2, 4.6), to: S(-0.55, 1.05, -3.25, 0.18, 0.8, 0.12, 42, 0.6, 3.6) },
-  { f0: 180, f1: 252, technique: "rack orbit wajah Raka", kind: "flow", from: S(-0.55, 1.05, -3.25, 0.18, 0.8, 0.12, 42, 0.6, 3.6), to: S(1.65, 1.45, -3.9, 0, 1.12, 0.55, 47, -1.0, 5.4) },
-  { f0: 252, f1: 264, technique: "whip pan", kind: "whip", from: S(1.65, 1.45, -3.9, 0, 1.12, 0.55, 47, -1.0, 5.4), to: S(-2.3, 1.15, -5.0, -0.3, 1.05, 0.55, 54, 1.4) },
-  { f0: 264, f1: 352, technique: "truck rendah teman bercanda", kind: "flow", from: S(-2.3, 1.15, -5.0, -0.3, 1.05, 0.55, 54, 1.4), to: S(2.15, 1.0, -4.9, 0.3, 1.05, 0.55, 52, -1.4) },
-  { f0: 352, f1: 430, technique: "dolly zoom Raka diam", kind: "flow", from: S(2.15, 1.0, -4.9, 0.3, 1.05, 0.55, 52, -1.4), to: S(0.25, 1.3, -3.35, 0, 1.14, 0.55, 59, 0.2, 4.2) },
-  { f0: 430, f1: 500, technique: "handheld crash telat tertawa", kind: "crash", from: S(0.25, 1.3, -3.35, 0, 1.14, 0.55, 59, 0.2, 4.2), to: S(-0.85, 1.5, -3.55, 0, 1.14, 0.55, 44, -2.0, 4.0) },
-  { f0: 500, f1: 600, technique: "crane up out reveal", kind: "flow", from: S(-0.85, 1.5, -3.55, 0, 1.14, 0.55, 44, -2.0, 4.0), to: S(1.9, 3.2, -7.9, 0, 1.0, 0.65, 56, 0.8) },
+  { f0: 0, f1: 55, technique: "orbit depan tongkrongan duduk", kind: "flow", from: S(0, 1.4, -6.1, 0, 1.05, 0.55, 54, 0), to: S(-2.1, 1.65, -5.5, 0, 1.05, 0.55, 52, 0.8) },
+  { f0: 55, f1: 105, technique: "orbit melingkari pedestal ke HP", kind: "flow", from: S(-2.1, 1.65, -5.5, 0, 1.05, 0.55, 52, 0.8), to: S(-1.7, 1.05, -4.2, 0.1, 0.82, 0.15, 50, -1.0, 4.6) },
+  { f0: 105, f1: 145, technique: "crash zoom HP wajah Raka", kind: "crash", from: S(-1.7, 1.05, -4.2, 0.1, 0.82, 0.15, 50, -1.0, 4.6), to: S(-0.7, 1.1, -3.1, 0.1, 0.85, 0.2, 43, 0.5, 3.6) },
+  { f0: 145, f1: 192, technique: "orbit over shoulder masuk POV Raka", kind: "flow", from: S(-0.7, 1.1, -3.1, 0.1, 0.85, 0.2, 43, 0.5, 3.6), to: S(0.52, 1.78, 1.42, 0.02, 0.7, 0.18, 48, -0.6, 2.2) },
+  { f0: 192, f1: 255, technique: "POV Raka melihat HP tagihan push in", kind: "flow", from: S(0.52, 1.78, 1.42, 0.02, 0.7, 0.18, 48, -0.6, 2.2), to: S(0.38, 1.62, 1.08, 0.0, 0.7, 0.2, 45, 0.4, 1.8) },
+  { f0: 255, f1: 308, technique: "orbit keluar POV whip ke depan", kind: "whip", from: S(0.38, 1.62, 1.08, 0.0, 0.7, 0.2, 45, 0.4, 1.8), to: S(-2.35, 1.18, -4.85, -0.25, 1.02, 0.55, 54, 1.2) },
+  { f0: 308, f1: 362, technique: "truck rendah teman bercanda", kind: "flow", from: S(-2.35, 1.18, -4.85, -0.25, 1.02, 0.55, 54, 1.2), to: S(2.0, 1.02, -4.75, 0.25, 1.05, 0.55, 52, -1.2) },
+  { f0: 362, f1: 420, technique: "dolly zoom Raka diam tumben", kind: "flow", from: S(2.0, 1.02, -4.75, 0.25, 1.05, 0.55, 52, -1.2), to: S(0.3, 1.28, -3.3, 0, 1.12, 0.55, 59, 0.2, 4.2) },
+  { f0: 420, f1: 460, technique: "handheld crash telat tertawa", kind: "crash", from: S(0.3, 1.28, -3.3, 0, 1.12, 0.55, 59, 0.2, 4.2), to: S(-0.8, 1.48, -3.6, 0, 1.12, 0.55, 44, -1.8, 4.0) },
+  { f0: 460, f1: 510, technique: "crane up out reveal", kind: "flow", from: S(-0.8, 1.48, -3.6, 0, 1.12, 0.55, 44, -1.8, 4.0), to: S(1.7, 3.0, -7.6, 0, 1.0, 0.65, 56, 0.8) },
 ];
 export const cameraTechniqueAt = (F: number) => CAMERA_SHOTS.find((s) => F >= s.f0 && F < s.f1)?.technique ?? "crane up";
 type CamKey = { f: number } & Shot;

@@ -2,7 +2,7 @@ import { BOARDS, CAMERA_SHOTS, FRAMES, cinemaCam } from "./layout";
 import { FRIENDS, friendPose2, rakaPose2 } from "./acting";
 let fail = 0;
 const ok = (n: string, c: boolean, e = "") => { console.log(c ? "PASS" : "FAIL", n, e); if (!c) fail++; };
-ok("frames 600 = 20s", FRAMES === 600);
+ok("frames 510 = 17s", FRAMES === 510);
 ok("boards tagihan+tumben", !!BOARDS.tagihan && !!BOARDS.tumben);
 let minS = 1e9, maxS = 0, prev = cinemaCam(0).pos;
 for (let f = 1; f < FRAMES; f++) { const p = cinemaCam(f).pos;
