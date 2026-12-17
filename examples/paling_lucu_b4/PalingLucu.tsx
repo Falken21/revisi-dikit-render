@@ -627,8 +627,8 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   for (const dx of [-0.075, 0.075]) {
     const m = new THREE.MeshBasicMaterial({ color: "#5ea9dd", transparent: true, opacity: 0, depthWrite: false, depthTest: false });
     tearMats.push(m);
-    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), m);
-    drop.scale.set(0.85, 1.35, 0.4); drop.position.set(dx, -0.032, 0); drop.renderOrder = 20; tears.add(drop);
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.019, 12, 10), m);
+    drop.scale.set(0.85, 1.25, 0.4); drop.position.set(dx, -0.032, 0); drop.renderOrder = 20; tears.add(drop);
     const shine = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8),
       new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
     tearMats.push(shine.material as THREE.MeshBasicMaterial);
@@ -801,7 +801,7 @@ const Inner: React.FC<{ mode: "b4" | "story" }> = () => {
     const tearK = segL(268, 302); // hanya saat kamera kembali ke depan: air mata menempel wajah, tidak melayang di POV
     d.tears.visible = tearK > 0.01;
     d.tears.position.set(0.008 * Math.sin(F * 0.06), 1.12 + 0.006 * Math.sin(F * 0.09), 0.62);
-    d.tearMats.forEach((m, i) => { m.opacity = tearK * (i === 4 ? 0.85 * segL(272, 300) : i % 2 ? 0.95 : 0.8); });
+    d.tearMats.forEach((m, i) => { m.opacity = tearK * (i === 4 ? 0.5 * segL(272, 300) : i % 2 ? 0.9 : 0.55); });
     const slide = d.tears.getObjectByName("slide");
     if (slide) slide.position.y = -0.03 - 0.055 * segL(272, 345);
     charList = [{ cast: CAST.raka, pose: rakaPose4(F), squash: rakaSquash4(F), hairLag: rakaHairLag4(F) }];
