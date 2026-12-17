@@ -423,8 +423,8 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   box(home, 1.25, 0.07, 0.65, wood, 0.55, 0.52, 0.95);
   for (const dx of [-0.55, 0.55]) for (const dz of [-0.25, 0.25])
     cyl(home, 0.03, 0.03, 0.5, darkWood, 0.55 + dx, 0.26, 0.95 + dz);
-  const hb1 = productBox("KOPI", "#0e7a6e", "#0e7a6e"); hb1.position.set(0.32, 0.77, 0.95); home.add(hb1);
-  const hb2 = productBox("SABUN", "#c2337b", "#c2337b"); hb2.position.set(0.8, 0.77, 0.98); hb2.rotation.y = 0.2; home.add(hb2);
+  const hb1 = productBox("KOPI", "#0e7a6e", "#0e7a6e"); hb1.visible = false; home.add(hb1);
+  const hb2 = productBox("SABUN", "#c2337b", "#c2337b"); hb2.visible = false; home.add(hb2);
   cyl(home, 0.05, 0.04, 0.11, std("#d63a2e", 0.4), 0.55, 0.62, 0.72);
   cyl(home, 0.025, 0.025, 1.55, std("#2c3038", 0.45, 0.5), 1.85, 0.78, 1.5);
   cyl(home, 0.16, 0.24, 0.34, new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffca66", emissiveIntensity: 0.85, roughness: 0.7 }), 1.85, 1.68, 1.5);
@@ -433,14 +433,14 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   plane(home, 1.72, 2.58, new THREE.MeshBasicMaterial({ map: nightTex(), color: "#b9c8e2" }), -2.15, 2.72, 2.9, Math.PI);
   cyl(home, 0.34, 0.34, 0.06, std("#3a2c20", 0.6), -0.85, 3.05, 2.9, 0, Math.PI / 2);
   plane(home, 0.64, 0.64, new THREE.MeshStandardMaterial({ map: clockTex(), transparent: true, roughness: 0.6 }), -0.85, 3.05, 2.86, Math.PI);
-  const bed = new THREE.Group(); bed.position.set(2.15, 0, 1.75); bed.rotation.y = -0.32; home.add(bed);
+  const bed = new THREE.Group(); bed.position.set(2.35, 0, 0.85); bed.rotation.y = -0.55; home.add(bed);
   box(bed, 1.7, 0.3, 0.95, darkWood, 0, 0.22, 0);
   box(bed, 1.62, 0.22, 0.88, std("#dfe6ee", 0.95), 0, 0.46, 0);
   box(bed, 1.05, 0.14, 0.9, std("#37506e", 0.95), 0.26, 0.56, 0);
   box(bed, 0.5, 0.16, 0.62, std("#f7f1e2", 0.95), -0.52, 0.6, 0);
   box(bed, 0.09, 0.85, 0.95, darkWood, -0.88, 0.55, 0);
   for (let i = 0; i < 4; i++) box(home, 0.3, 0.05 + i * 0.008, 0.22, std(PROD_COLS[i * 2 + 1], 0.8), 0.55, 0.59 + i * 0.055, 0.95, i * 0.22);
-  const homePlaque = genPlaque(logoTex, 0.72); homePlaque.position.set(1.55, 2.75, 2.88); home.add(homePlaque);
+  // plakat Gen kafe tetap satu-satunya logo (hindari dobel di kamar)
 
   // brain thought (frasa 14), calendar (12/15/19), phone (19), money (7)
   const brain = new THREE.Group(); brain.visible = false; g.add(brain);
@@ -697,8 +697,8 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
     d.shop.visible = F < 278; d.home.visible = F >= 278; d.stacks.visible = false;
     d.cafe.visible = F < 278; d.stringLights.visible = F < 278;
     d.pendants.forEach((pd) => { pd.visible = F < 278; });
-    gl.toneMappingExposure = 1.18 - 0.34 * nightE;
-    W.L.light.sun.intensity = 4.6 - 4.15 * nightE;
+    gl.toneMappingExposure = 1.18 - 0.5 * nightE;
+    W.L.light.sun.intensity = 4.6 - 4.35 * nightE;
     W.L.light.sky.intensity = 0.58 - 0.46 * nightE;
     scene.background = new THREE.Color("#3a2c20").lerp(new THREE.Color("#0d1420"), nightE);
     if (scene.fog) scene.fog.color.lerpColors(new THREE.Color("#3a2c20"), new THREE.Color("#0d1420"), nightE);
