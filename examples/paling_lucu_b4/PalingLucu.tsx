@@ -624,10 +624,10 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   // mata berkaca: kilau air mata di bawah kedua mata + satu tetes meluncur pipi
   const tears = new THREE.Group(); tears.visible = false; g.add(tears);
   const tearMats: THREE.MeshBasicMaterial[] = [];
-  for (const dx of [-0.105, 0.105]) {
+  for (const dx of [-0.075, 0.075]) {
     const m = new THREE.MeshBasicMaterial({ color: "#5ea9dd", transparent: true, opacity: 0, depthWrite: false });
     tearMats.push(m);
-    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), m);
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), m);
     drop.scale.set(0.85, 1.35, 0.4); drop.position.set(dx, -0.032, 0); tears.add(drop);
     const shine = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8),
       new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false }));
@@ -637,7 +637,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   const slideMat = new THREE.MeshBasicMaterial({ color: "#5ea9dd", transparent: true, opacity: 0, depthWrite: false });
   tearMats.push(slideMat);
   const slide = new THREE.Mesh(new THREE.SphereGeometry(0.017, 12, 10), slideMat);
-  slide.scale.set(0.7, 1.9, 0.4); slide.position.set(0.115, -0.03, 0.004); slide.name = "slide"; tears.add(slide);
+  slide.scale.set(0.7, 1.9, 0.4); slide.position.set(0.082, -0.03, 0.004); slide.name = "slide"; tears.add(slide);
   // cahaya layar HP menyala di sofa (glow + light, layar sendiri tengkurap)
   const phoneGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: "#bfe0ff",
     blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
@@ -798,9 +798,9 @@ const Inner: React.FC<{ mode: "b4" | "story" }> = () => {
     // mata berkaca: muncul saat membaca lama, menguat di close-up akhir;
     // satu tetes meluncur pipi kanan pelan (f272-345)
     const segL = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (F - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const tearK = segL(205, 245);
+    const tearK = segL(268, 302); // hanya saat kamera kembali ke depan: air mata menempel wajah, tidak melayang di POV
     d.tears.visible = tearK > 0.01;
-    d.tears.position.set(0.008 * Math.sin(F * 0.06), 1.13 + 0.006 * Math.sin(F * 0.09), 0.63);
+    d.tears.position.set(0.008 * Math.sin(F * 0.06), 1.12 + 0.006 * Math.sin(F * 0.09), 0.62);
     d.tearMats.forEach((m, i) => { m.opacity = tearK * (i === 4 ? 0.85 * segL(272, 300) : i % 2 ? 0.95 : 0.8); });
     const slide = d.tears.getObjectByName("slide");
     if (slide) slide.position.y = -0.03 - 0.055 * segL(272, 345);
