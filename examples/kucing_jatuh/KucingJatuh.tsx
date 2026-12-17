@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { roundedBox, texBase, texturesReady, pbrSet, type PBRSet } from "../../kit/materials";
 import { mountLights, skyUrls, haloTex } from "../pirate_ship/lights";
 import { contactShadow } from "../../kit/light";
-import { WIDTH, HEIGHT, FACE, SUN_DIR, catPose, cinemaCam, popScale, BOARDS,
+import { WIDTH, HEIGHT, FACE, SUN_DIR, catPose, catDynamics, cinemaCam, popScale, BOARDS,
   heartState, earInset, eyeArrows, flashOpacity } from "./layout";
 
 const INK = "#321d26";
@@ -164,7 +164,8 @@ type CatRefs = { group: THREE.Group; front: THREE.Group; rear: THREE.Group; head
   legFL: THREE.Group; legFR: THREE.Group; legRL: THREE.Group; legRR: THREE.Group;
   earL: THREE.Group; earR: THREE.Group; eyeL: THREE.Group; eyeR: THREE.Group;
   pupilL: THREE.Group; pupilR: THREE.Group; browL: THREE.Mesh; browR: THREE.Mesh;
-  mouthO: THREE.Mesh; smile: THREE.Mesh; tailSegs: THREE.Group[]; bell: THREE.Mesh };
+  mouthO: THREE.Mesh; smile: THREE.Mesh; tailSegs: THREE.Group[]; bell: THREE.Mesh;
+  whiskerL: THREE.Group; whiskerR: THREE.Group };
 const buildCat = (): CatRefs => {
   const fur = new THREE.MeshStandardMaterial({ map: furTex(), roughness: 0.92, envMapIntensity: 0.35 });
   const furDark = std("#c46a28", 0.92), cream = std("#fff1dc", 0.9), pink = std("#e87a8a", 0.55);
@@ -246,16 +247,19 @@ const buildCat = (): CatRefs => {
     b.castShadow = false; return b;
   };
   const browL = brow(-1), browR = brow(1);
-  for (const side of [-1, 1]) { // blush + whiskers
+  const whiskers: THREE.Group[] = [];
+  for (const side of [-1, 1]) { // blush + whiskers (pivoted groups: they trail the motion)
     const blush = ball(head, 0.055, new THREE.MeshBasicMaterial({ color: "#f2a0a8", transparent: true, opacity: 0.55, toneMapped: false }),
       side * 0.24, -0.09, -0.27, 1.25, 0.72, 0.3); blush.castShadow = false;
+    const wg = new THREE.Group(); wg.position.set(side * 0.13, -0.12, -0.35); head.add(wg); whiskers.push(wg);
     for (let i = 0; i < 3; i++)
-      tube(head, new THREE.Vector3(side * 0.13, -0.1 - i * 0.035, -0.35),
-        new THREE.Vector3(side * 0.47, -0.04 - i * 0.07, -0.3), 0.0055, 0.003, std("#ffffff", 0.6)).castShadow = false;
+      tube(wg, new THREE.Vector3(0, 0.02 - i * 0.035, 0),
+        new THREE.Vector3(side * 0.34, 0.08 - i * 0.07, 0.05), 0.0055, 0.003, std("#ffffff", 0.6)).castShadow = false;
   }
   group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; } });
   return { group, front, rear, head, legFL, legFR, legRL, legRR, earL, earR,
-    eyeL: eL.g, eyeR: eR.g, pupilL: eL.pupil, pupilR: eR.pupil, browL, browR, mouthO, smile, tailSegs, bell };
+    eyeL: eL.g, eyeR: eR.g, pupilL: eL.pupil, pupilR: eR.pupil, browL, browR, mouthO, smile, tailSegs, bell,
+    whiskerL: whiskers[0], whiskerR: whiskers[1] };
 };
 
 // ---------- living room ----------
@@ -556,42 +560,73 @@ const Inner: React.FC = () => {
   W.L.light.fit(cam, 11, 5.5); scene.userData.camera = cam;
   if (W.L.halo) W.L.halo.visible = false;
 
-  // ---- cat acting for this frame ----
-  const p = catPose(F), c = W.cat, D = THREE.MathUtils.degToRad;
-  c.group.position.set(...p.pos);
-  c.group.rotation.set(p.pitch, p.yaw, 0);
-  c.group.scale.set(2 - p.squash > 1.12 ? 1.06 : 1 + (1 - p.squash) * 0.35, p.squash, 1 + (1 - p.squash) * 0.2);
-  const breatheK = 1 + p.breathe * 0.018;
+  // ---- cat acting for this frame (+ secondary dynamics follow-through) ----
+  const p = catPose(F), dyn = catDynamics(F), c = W.cat, D = THREE.MathUtils.degToRad;
+  const squashEff = THREE.MathUtils.clamp(p.squash + dyn.stretch * 0.55, 0.7, 1.2);
+  c.group.position.set(p.pos[0] + dyn.weightShift, p.pos[1] + (p.breathe - 0.5) * 0.012 * dyn.breatheAmp, p.pos[2]);
+  c.group.rotation.set(p.pitch + dyn.headBob * 0.35, p.yaw, dyn.weightShift * 0.7);
+  // volume-preserving squash & stretch: taller = narrower, squashed = wider
+  c.group.scale.set(1 + (1 - squashEff) * 0.38, squashEff, 1 + (1 - squashEff) * 0.22);
+  const breatheK = 1 + (p.breathe - 0.5) * 0.045 * dyn.breatheAmp;
   c.front.scale.set(breatheK, breatheK, 1);
+  const breatheRear = 1 + (Math.sin(F * 0.11 - 0.9) * 0.5) * 0.03 * dyn.breatheAmp; // delayed belly breath
+  c.rear.scale.set(breatheRear, breatheRear, 1);
   c.front.rotation.z = D(p.rollF); c.rear.rotation.z = D(p.rollR);
-  c.head.rotation.z = D(p.rollH - p.rollF) + p.headTilt;
-  c.head.rotation.x = -p.pupil[1] * 0.16 - p.sit * 0.55; // look toward fall / sit upright gaze
-  c.head.rotation.y = p.pupil[0] * 0.3;
-  const landBend = Math.max(0, 1 - p.squash) * 1.4;
-  c.legFL.rotation.set(-p.tuckF * 1.12 - landBend * 0.5 - p.sit * 0.48, 0, -p.spread * 0.4 - p.sit * 0.06);
-  c.legFR.rotation.set(-p.tuckF * 1.12 - landBend * 0.5 - p.sit * 0.48, 0, p.spread * 0.4 + p.sit * 0.06);
-  c.legRL.rotation.set(p.sit * -1.15 - landBend * 0.45 + p.spread * 0.14, 0, -p.spread * 0.46 - p.sit * 0.3);
-  c.legRR.rotation.set(p.sit * -1.15 - landBend * 0.45 + p.spread * 0.14, 0, p.spread * 0.46 + p.sit * 0.3);
-  c.earL.rotation.z = 0.16 + p.earFlat * 0.85; c.earR.rotation.z = -0.16 - p.earFlat * 0.85;
-  c.earL.rotation.x = p.earFlat * 0.5 + (F > 282 && F < 345 ? Math.max(0, Math.sin(F * 0.9)) * 0.14 : 0); // ear twitch phrase 4
-  c.earR.rotation.x = p.earFlat * 0.5;
-  const blink = (F % 97) > 93 ? 0.12 : 1;
+  c.head.rotation.z = D(p.rollH - p.rollF) + p.headTilt + dyn.headLag;
+  c.head.rotation.x = -p.pupil[1] * 0.16 - p.sit * 0.55 + dyn.headBob; // gaze + landing head lag
+  c.head.rotation.y = p.pupil[0] * 0.3 + dyn.saccade[0] * 0.35;
+  const landBend = Math.max(0, 1 - squashEff) * 1.4;
+  // legs paddle alternately while airborne (never mirror-identical), phase-lagged
+  const pad = dyn.paddle, ph = dyn.paddlePhase;
+  c.legFL.rotation.set(-p.tuckF * 1.12 - landBend * 0.5 - p.sit * 0.48 + Math.sin(ph) * 0.5 * pad, 0,
+    -p.spread * 0.4 - p.sit * 0.06 - 0.03 - Math.cos(ph) * 0.12 * pad);
+  c.legFR.rotation.set(-p.tuckF * 1.12 - landBend * 0.5 - p.sit * 0.48 + Math.sin(ph + Math.PI) * 0.5 * pad, 0,
+    p.spread * 0.4 + p.sit * 0.06 + 0.03 + Math.cos(ph + Math.PI) * 0.12 * pad);
+  c.legRL.rotation.set(p.sit * -1.15 - landBend * 0.45 + p.spread * 0.14 + Math.sin(ph + Math.PI * 0.85) * 0.42 * pad, 0,
+    -p.spread * 0.46 - p.sit * 0.3 - Math.cos(ph + 0.6) * 0.1 * pad);
+  c.legRR.rotation.set(p.sit * -1.15 - landBend * 0.45 + p.spread * 0.14 + Math.sin(ph + Math.PI * 1.85) * 0.42 * pad, 0,
+    p.spread * 0.46 + p.sit * 0.3 + Math.cos(ph + 0.6) * 0.1 * pad);
+  // ears trail the fall (lag), twitch while listening in phrase 4
+  const earTwitch = F > 282 && F < 345 ? Math.max(0, Math.sin(F * 0.9)) * 0.14 : 0;
+  c.earL.rotation.z = 0.16 + p.earFlat * 0.85 + dyn.tailLag * 0.16;
+  c.earR.rotation.z = -0.16 - p.earFlat * 0.85 + dyn.tailLag * 0.16;
+  c.earL.rotation.x = p.earFlat * 0.5 - dyn.earLag + earTwitch;
+  c.earR.rotation.x = p.earFlat * 0.5 - dyn.earLag * 0.88 + earTwitch * 0.5;
+  // whiskers sweep back/up against the fall, trembling slightly
+  const whiskTremble = Math.sin(F * 1.7) * 0.02 * (0.4 + dyn.airborne);
+  c.whiskerL.rotation.z = -dyn.whisker * 0.55 + whiskTremble;
+  c.whiskerR.rotation.z = dyn.whisker * 0.55 - whiskTremble;
+  c.whiskerL.rotation.x = dyn.whisker * 0.3; c.whiskerR.rotation.x = dyn.whisker * 0.3;
+  // organic blink: soft double-blink cycle, never a hard cut
+  const blinkPhase = F % 113;
+  const blinkDip = (c0: number, w: number, depth: number) =>
+    depth * Math.exp(-Math.pow((blinkPhase - c0) / w, 2));
+  const blink = 1 - blinkDip(4, 2.2, 0.88) - blinkDip(13, 1.8, 0.45);
   c.eyeL.scale.set(1, Math.max(0.05, p.eye * blink), 1); c.eyeR.scale.copy(c.eyeL.scale);
-  for (const pupil of [c.pupilL, c.pupilR]) pupil.position.set(p.pupil[0] * 0.026, p.pupil[1] * 0.03, -0.03);
+  for (const pupil of [c.pupilL, c.pupilR])
+    pupil.position.set((p.pupil[0] + dyn.saccade[0]) * 0.026, (p.pupil[1] + dyn.saccade[1]) * 0.03, -0.03);
   c.browL.position.y = FACE.eyeY + 0.145 + p.brow * 0.045; c.browR.position.y = c.browL.position.y;
   c.browL.rotation.z = -0.14 - p.brow * 0.5; c.browR.rotation.z = 0.14 + p.brow * 0.5;
   c.mouthO.scale.setScalar(Math.max(0.01, p.mouthO)); c.mouthO.visible = p.mouthO > 0.04;
   c.smile.scale.set(Math.max(0.01, p.smile), Math.max(0.01, p.smile * (0.7 + p.smile * 0.5)), 1);
   c.smile.visible = p.smile > 0.04;
-  c.tailSegs.forEach((segG, i) => { segG.rotation.x = -(0.16 + p.tail * 0.3) - i * 0.12; segG.rotation.y = Math.sin(F * 0.14 + i) * 0.1 * p.tail; });
-  c.bell.position.y = -0.17 + Math.sin(F * 0.7) * 0.008 * (1 + Math.abs(p.rollF) / 90);
+  // tail: travelling wave + lag against the roll (counterweight follow-through)
+  c.tailSegs.forEach((segG, i) => {
+    segG.rotation.x = -(0.16 + p.tail * 0.3) - i * 0.12 - dyn.earLag * 0.35;
+    segG.rotation.y = dyn.tailLag * (0.45 + i * 0.38) + Math.sin(F * 0.18 - i * 0.95) * (0.1 + 0.16 * p.tail);
+  });
+  // bell swings as a pendulum from the body's velocity
+  c.bell.position.set(dyn.bellSwing * 0.055, -0.17 + dyn.bellBob * 0.03 + Math.sin(F * 0.7) * 0.006, -0.58);
+  c.bell.rotation.z = dyn.bellSwing * 0.8;
 
   // ---- dynamic props ----
   const d = W.dyn;
   const boardAt = (b: THREE.Group, span: [number, number], baseY: number) => {
-    const k = popScale(F, span);
+    const k = popScale(F, span), age = F - span[0];
     b.visible = k > 0.01; b.scale.setScalar(Math.max(0.01, k));
-    b.position.y = baseY + 0.08 * k; b.rotation.z = -0.025 * k;
+    // settle wobble after the pop, decaying like a sprung sign
+    const wobble = age > 0 ? Math.sin(age * 0.42) * 0.045 * Math.exp(-age / 16) : 0;
+    b.position.y = baseY + 0.08 * k + wobble * 0.35; b.rotation.z = -0.025 * k + wobble;
   };
   boardAt(d.boards.jatuh, BOARDS.jatuh, 2.9);
   boardAt(d.boards.nyawa, BOARDS.nyawa, 2.66);
@@ -620,8 +655,9 @@ const Inner: React.FC = () => {
   d.shaftMat.opacity = 0.15 + 0.025 * Math.sin(F * 0.045);
   d.pendant.rotation.z = 0.012 * Math.sin(F * 0.05); d.pendant.rotation.x = 0.009 * Math.sin(F * 0.041);
   (d.lampGlow.material as THREE.MeshStandardMaterial).emissiveIntensity = 2.5 + 0.18 * Math.sin(F * 0.6);
-  d.yarn.rotation.z = F < 99 ? 0 : Math.min(1.4, (F - 99) * 0.01); // nudged by landing, rolls a little
-  d.yarn.position.x = -1.55 - (F < 99 ? 0 : Math.min(0.16, (F - 99) * 0.0012));
+  const yarnK = F < 86 ? 0 : 1 - Math.exp(-(F - 86) / 26); // nudged at landing, rolls out decaying
+  d.yarn.rotation.z = yarnK * 1.5;
+  d.yarn.position.x = -1.55 - yarnK * 0.17;
   // cat contact pool follows paws, fades/shrinks with height (real silhouette does the rest)
   const heightK = THREE.MathUtils.clamp(1 - (p.pos[1] - 0.58) / 2.4, 0.25, 1);
   d.catPool.position.set(p.pos[0], 0.03, p.pos[2] + 0.05);

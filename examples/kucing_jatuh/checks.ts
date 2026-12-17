@@ -3,7 +3,7 @@
 // ear inset, camera moves incl. phrase-5 POV roll, face symmetry, PBR assets.
 //   npx esbuild examples/kucing_jatuh/checks.ts --bundle --platform=node --outfile=out/kucing-checks.cjs && node out/kucing-checks.cjs
 import { existsSync } from "fs";
-import { FRAMES, FPS, FACE, SUN_DIR, PHRASES, BOARDS, catPose, pawY, popScale,
+import { FRAMES, FPS, FACE, SUN_DIR, PHRASES, BOARDS, catPose, catDynamics, pawY, popScale,
   heartState, earInset, eyeArrows, cinemaCam, SHOT_LIST } from "./layout";
 
 const lines: string[] = []; let pass = true;
@@ -69,5 +69,46 @@ const need = ["wood_floor", "beige_wall_001", "oak_veneer_01", "dirty_carpet", "
 const missing = need.filter((p) => !existsSync(p));
 rule("CC0 PBR textures present", missing.length === 0,
   missing.length ? `missing ${missing.join(", ")}` : `${need.length}/18 maps 2k`);
+// ---- fluidity (Falken verdict 17 Dec: masih kaku) ----
+// no stop-start: cat never freezes mid-fall; velocity flows through keys
+{
+  let stillAir = 0, maxJerk = 0, prevP = catPose(0), prevV: number[] | null = null;
+  for (let f = 1; f < FRAMES; f++) {
+    const p = catPose(f);
+    const v = [p.pos[0] - prevP.pos[0], p.pos[1] - prevP.pos[1], p.pos[2] - prevP.pos[2]];
+    if (f > 16 && f < 80 && Math.hypot(...v) < 0.002) stillAir++;
+    // jerk outside the flash-cut transition (f174-182) and leap flash (367)
+    if (prevV && (f < 174 || f > 182) && Math.abs(f - 367) > 5)
+      maxJerk = Math.max(maxJerk, Math.hypot(v[0] - prevV[0], v[1] - prevV[1], v[2] - prevV[2]));
+    prevV = v; prevP = p;
+  }
+  rule("fluid fall no freeze", stillAir === 0, `${stillAir} frozen frames mid-fall f16-80`);
+  rule("fluid jerk bounded", maxJerk < 0.02, `max jerk ${maxJerk.toFixed(4)} m/f^2 outside flash cuts`);
+}
+// anticipation + landing spring overshoot
+rule("anticipation wind-back", catPose(8).rollF < catPose(0).rollF - 6,
+  `rollF f0=${catPose(0).rollF.toFixed(0)} -> f8=${catPose(8).rollF.toFixed(0)} (winds back before roll-off)`);
+rule("landing spring", catPose(85).squash < catPose(80).squash && catPose(90).squash > 1.03
+  && Math.min(...[82, 84, 86, 88].map((f) => catPose(f).rollF)) < -1,
+  `squash f80=${catPose(80).squash.toFixed(2)} f85=${catPose(85).squash.toFixed(2)} f90=${catPose(90).squash.toFixed(2)}, roll overshoots negative`);
+// secondary dynamics actually engage during the fall
+{
+  const d48 = catDynamics(48), d60 = catDynamics(60), d8 = catDynamics(8);
+  rule("secondary follow-through", Math.abs(d48.tailLag) > 0.12 && d60.stretch > 0.05
+    && Math.abs(d48.earLag) > 0.12 && Math.abs(d48.whisker) > 0.15 && d48.paddle > 0.4,
+    `f48 tailLag=${d48.tailLag.toFixed(2)} earLag=${d48.earLag.toFixed(2)} whisker=${d48.whisker.toFixed(2)} paddle=${d48.paddle.toFixed(2)}, f60 stretch=${d60.stretch.toFixed(3)}`);
+  rule("no paddle while asleep", d8.paddle < 0.25, `f8 paddle=${d8.paddle.toFixed(2)} on wardrobe`);
+}
+// camera flows: never brakes to a stop, velocity continuous through keys
+{
+  let camMin = 9, camMax = 0, prev = cinemaCam(0);
+  for (let f = 1; f < FRAMES; f++) {
+    const c = cinemaCam(f);
+    const s = Math.hypot(c.pos[0] - prev.pos[0], c.pos[1] - prev.pos[1], c.pos[2] - prev.pos[2]);
+    camMin = Math.min(camMin, s); camMax = Math.max(camMax, s); prev = c;
+  }
+  rule("camera never stops", camMin > 0.002 && camMax < 0.35,
+    `cam speed min=${camMin.toFixed(4)} max=${camMax.toFixed(3)} m/frame`);
+}
 console.log([...lines, "", `RESULT: ${pass ? "PASS" : "FAIL"}`].join("\n"));
 process.exit(pass ? 0 : 1);

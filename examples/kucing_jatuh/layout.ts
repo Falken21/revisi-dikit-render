@@ -37,55 +37,148 @@ const BASE: CatPose = { pos: [0, LEG_LEN, 0], yaw: 0, pitch: 0, rollF: 0, rollR:
 const KEYS: Key[] = [
   // frasa 1: tidur di atas lemari -> terguling terbalik -> memuntir -> mendarat atlet
   { f: 0,   pos: [-1.42, 2.72, 0.98], yaw: 1.15, rollF: 128, rollR: 142, rollH: 120, tuckF: 0.85, spread: 0.05, eye: 0.06, earFlat: 0.25, mouthO: 0, smile: 0.25, tail: 0.25 },
+  // anticipation: sleep-stir winds BACK against the coming roll, ear twitches
+  { f: 8,   pos: [-1.46, 2.75, 1.04], yaw: 1.24, rollF: 116, rollR: 130, rollH: 108, tuckF: 0.95, spread: 0.02, eye: 0.16, earFlat: 0.5, brow: 0.25, smile: 0.1, tail: 0.4, squash: 0.95 },
   { f: 16,  pos: [-1.3, 2.7, 0.66], yaw: 0.72, rollF: 168, rollR: 178, rollH: 160, tuckF: 0.7, eye: 0.35, earFlat: 0.6, brow: 0.7, mouthO: 0.35, smile: 0 },
+  // slip stretch: body elongates as paws lose the wardrobe edge
+  { f: 22,  pos: [-1.16, 2.56, 0.46], yaw: 0.52, rollF: 176, rollR: 186, rollH: 136, tuckF: 0.5, spread: 0.34, eye: 0.95, earFlat: 0.9, brow: 0.9, mouthO: 0.8, smile: 0, squash: 1.09, tail: 0.95 },
   { f: 28,  pos: [-1.02, 2.42, 0.3], yaw: 0.38, rollF: 172, rollR: 182, rollH: 118, tuckF: 0.75, spread: 0.1, eye: 1.3, earFlat: 1, brow: 1, mouthO: 1, smile: 0, tail: 0.9 },
   { f: 48,  pos: [-0.58, 1.72, -0.08], yaw: 0.18, rollF: 96, rollR: 152, rollH: 34, tuckF: 1, spread: 0.75, eye: 1.25, pupil: [0, -0.7], earFlat: 0.9, brow: 0.9, mouthO: 0.85, smile: 0, tail: 1 },
   { f: 66,  pos: [-0.28, 1.02, -0.3], yaw: 0.06, rollF: 26, rollR: 58, rollH: 6, tuckF: 0.35, spread: 1, eye: 1.15, pupil: [0, -0.85], earFlat: 0.45, brow: 0.5, mouthO: 0.4, smile: 0.1 },
   { f: 80,  pos: [-0.12, 0.5, -0.38], yaw: 0, rollF: 2, rollR: 5, rollH: 0, tuckF: 0.3, spread: 0.9, squash: 0.8, eye: 1.1, pupil: [0, -0.4], earFlat: 0.3, brow: 0.3, mouthO: 0.25, smile: 0.3 },
+  // landing spring: deep absorb -> rebound proud -> small settle dip (overshoot)
+  { f: 85,  pos: [-0.12, 0.465, -0.38], rollF: -3.5, rollR: -5, rollH: -2, tuckF: 0.42, spread: 0.95, squash: 0.73, eye: 1.12, pupil: [0, -0.15], earFlat: 0.38, brow: 0.35, mouthO: 0.3, smile: 0.2, pitch: -0.09 },
   { f: 90,  pos: [-0.12, 0.62, -0.38], rollF: 0, rollR: 0, rollH: 0, tuckF: 0, spread: 0.55, squash: 1.06, eye: 0.92, pupil: [0, 0.15], earFlat: 0, brow: 0, mouthO: 0, smile: 1, pitch: 0.06, tail: 0.85 },
+  { f: 95,  pos: [-0.12, 0.582, -0.39], rollF: 1.6, rollR: 2.2, spread: 0.46, squash: 0.965, eye: 0.9, smile: 0.9, pitch: 0.01, headTilt: 0.05 },
   { f: 99,  pos: [-0.12, 0.6, -0.38], spread: 0.4, squash: 1, eye: 0.9, smile: 0.85, pitch: -0.05 },
-  // frasa 2: duduk tegak, 9 nyawa pop lalu dicoret, geleng "bukan"
+  // frasa 2: crouch anticipation, lalu duduk tegak, 9 nyawa pop dicoret, geleng
+  { f: 105, pos: [-0.08, 0.52, -0.41], sit: 0.5, pitch: 0.3, spread: 0.36, squash: 0.94, eye: 0.94, smile: 0.7, headTilt: -0.06 },
   { f: 112, pos: [-0.05, 0.45, -0.42], sit: 1, pitch: 0.48, spread: 0.3, eye: 0.95, smile: 0.55, headTilt: 0.1 },
   { f: 138, pos: [-0.05, 0.45, -0.42], sit: 1, pitch: 0.48, eye: 1.05, brow: 0.35, smile: 0.2, headTilt: -0.08 },
   { f: 152, pos: [-0.05, 0.45, -0.42], sit: 1, pitch: 0.5, yaw: 0.34, eye: 0.8, brow: 0.8, smile: 0, mouthO: 0.12, headTilt: 0.14 },
   { f: 164, pos: [-0.05, 0.45, -0.42], sit: 1, pitch: 0.5, yaw: -0.34, eye: 0.8, brow: 0.8, smile: 0.05, headTilt: -0.14 },
-  { f: 176, pos: [-0.05, 0.45, -0.42], sit: 1, pitch: 0.48, yaw: 0, eye: 0.95, brow: 0.15, smile: 0.7, headTilt: 0 },
+  // anticipation lean toward sofa before the whip/flash replay transition
+  { f: 170, pos: [-0.02, 0.43, -0.4], sit: 0.9, pitch: 0.6, yaw: 0.24, squash: 0.93, eye: 1.05, brow: 0.45, smile: 0.35, headTilt: 0.12, tail: 0.9 },
+  { f: 176, pos: [0.04, 0.5, -0.36], sit: 0.55, pitch: 0.38, yaw: 0.4, squash: 1.05, eye: 1.15, brow: 0.6, smile: 0.15, mouthO: 0.3, headTilt: 0.06 },
   // frasa 3: replay dari sofa, memuntir, mendarat (whip/flash transition at 177)
   { f: 178, pos: [1.22, 1.34, 0.72], yaw: 0.55, sit: 0, pitch: 0, rollF: 176, rollR: 184, rollH: 140, tuckF: 0.8, spread: 0.1, eye: 1.3, earFlat: 1, brow: 1, mouthO: 1, smile: 0, tail: 0.95 },
+  { f: 188, pos: [1.06, 1.38, 0.5], yaw: 0.42, rollF: 152, rollR: 178, rollH: 92, tuckF: 0.9, spread: 0.4, eye: 1.28, earFlat: 0.95, brow: 0.95, mouthO: 0.9, smile: 0, squash: 1.05 },
   { f: 198, pos: [0.88, 1.28, 0.28], yaw: 0.3, rollF: 128, rollR: 168, rollH: 58, tuckF: 1, spread: 0.6, eye: 1.25, pupil: [0, -0.7], earFlat: 0.9, brow: 0.9, mouthO: 0.8, smile: 0 },
   { f: 220, pos: [0.46, 0.98, -0.14], yaw: 0.12, rollF: 52, rollR: 108, rollH: 14, tuckF: 0.9, spread: 0.95, eye: 1.18, pupil: [0, -0.85], earFlat: 0.6, brow: 0.6, mouthO: 0.5, smile: 0.1, tail: 1 },
   { f: 240, pos: [0.18, 0.52, -0.38], yaw: 0.02, rollF: 4, rollR: 10, rollH: 1, tuckF: 0.25, spread: 1, squash: 0.82, eye: 1.1, pupil: [0, -0.35], earFlat: 0.3, brow: 0.3, mouthO: 0.2, smile: 0.35 },
+  { f: 245, pos: [0.17, 0.47, -0.39], rollF: -3, rollR: -4, rollH: -1.5, tuckF: 0.4, spread: 0.96, squash: 0.74, eye: 1.1, earFlat: 0.36, brow: 0.32, mouthO: 0.26, smile: 0.25, pitch: -0.08 },
   { f: 252, pos: [0.16, 0.62, -0.4], rollF: 0, rollR: 0, rollH: 0, tuckF: 0, spread: 0.55, squash: 1.05, eye: 0.92, pupil: [0, 0.1], earFlat: 0, brow: 0, mouthO: 0, smile: 1, pitch: 0.06, tail: 0.9 },
+  { f: 258, pos: [0.14, 0.585, -0.41], rollF: 1.4, rollR: 2, spread: 0.47, squash: 0.97, eye: 0.93, smile: 0.88, pitch: 0.01, headTilt: -0.05 },
   { f: 266, pos: [0.1, 0.6, -0.42], spread: 0.42, squash: 1, eye: 0.95, smile: 0.8, pitch: -0.04 },
   // frasa 4: duduk, telinga dalam menyala (sisipan), kepala miring mendengar arah jatuh
   { f: 282, pos: [-0.18, 0.45, -0.48], sit: 1, pitch: 0.48, yaw: -0.18, eye: 1.0, pupil: [0.55, 0.45], brow: 0.25, smile: 0.35, headTilt: 0.34, earFlat: 0.1 },
   { f: 315, pos: [-0.18, 0.45, -0.48], sit: 1, pitch: 0.5, yaw: -0.22, eye: 1.08, pupil: [0.65, 0.3], brow: 0.4, smile: 0.25, headTilt: 0.42, earFlat: 0.05, mouthO: 0.18 },
   { f: 345, pos: [-0.18, 0.45, -0.48], sit: 1, pitch: 0.48, yaw: -0.12, eye: 0.95, pupil: [0.3, -0.5], brow: 0.2, smile: 0.55, headTilt: 0.2 },
+  { f: 358, pos: [-0.14, 0.44, -0.48], sit: 0.9, pitch: 0.58, yaw: -0.06, squash: 0.92, eye: 1.1, pupil: [0, 0.55], brow: 0.4, smile: 0.25, headTilt: 0.14, tail: 0.9 },
   { f: 365, pos: [-0.1, 0.58, -0.48], sit: 0.6, pitch: 0.28, yaw: 0, eye: 1.05, pupil: [0, 0.4], smile: 0.4, headTilt: 0.08 },
+  // leap bridge into phrase 5: stretch up already twisting (flash masks the cut)
+  { f: 371, pos: [-0.03, 1.12, -0.52], sit: 0, pitch: -0.1, yaw: 0.08, rollF: 92, rollR: 126, rollH: 48, tuckF: 0.7, spread: 0.55, squash: 1.1, eye: 1.3, pupil: [0, 0.85], earFlat: 0.9, brow: 0.85, mouthO: 0.8, smile: 0, tail: 1 },
   // frasa 5: POV/roll mata — jatuh slow-motion lagi, kamera ikut berputar, mata menentukan atas-bawah
-  { f: 378, pos: [0, 1.62, -0.55], sit: 0, pitch: 0, yaw: 0.1, rollF: 158, rollR: 174, rollH: 96, tuckF: 0.85, spread: 0.35, eye: 1.35, pupil: [0, 0.8], earFlat: 0.95, brow: 0.9, mouthO: 0.9, smile: 0, tail: 1 },
+  { f: 378, pos: [0, 1.55, -0.55], sit: 0, pitch: 0, yaw: 0.1, rollF: 158, rollR: 174, rollH: 96, tuckF: 0.85, spread: 0.35, eye: 1.35, pupil: [0, 0.8], earFlat: 0.95, brow: 0.9, mouthO: 0.9, smile: 0, tail: 1 },
+  { f: 390, pos: [0, 1.5, -0.55], yaw: 0.06, rollF: 118, rollR: 150, rollH: 60, tuckF: 0.92, spread: 0.6, eye: 1.34, pupil: [0, 0.3], earFlat: 0.88, brow: 0.82, mouthO: 0.78, smile: 0.02 },
   { f: 408, pos: [0, 1.38, -0.55], yaw: 0.04, rollF: 84, rollR: 128, rollH: 30, tuckF: 0.95, spread: 0.8, eye: 1.32, pupil: [0, -0.2], earFlat: 0.75, brow: 0.7, mouthO: 0.6, smile: 0.05 },
   { f: 432, pos: [0, 1.02, -0.5], yaw: 0, rollF: 24, rollR: 52, rollH: 5, tuckF: 0.4, spread: 1, eye: 1.2, pupil: [0, -0.85], earFlat: 0.4, brow: 0.4, mouthO: 0.3, smile: 0.25 },
-  { f: 448, pos: [0, 0.66, -0.45], rollF: 2, rollR: 6, rollH: 0, tuckF: 0.1, spread: 0.85, squash: 0.94, eye: 1.05, pupil: [0, -0.3], earFlat: 0.15, brow: 0.15, mouthO: 0.1, smile: 0.7 },
+  { f: 448, pos: [0, 0.63, -0.45], rollF: 2, rollR: 6, rollH: 0, tuckF: 0.1, spread: 0.85, squash: 0.9, eye: 1.05, pupil: [0, -0.3], earFlat: 0.15, brow: 0.15, mouthO: 0.1, smile: 0.7 },
+  { f: 451, pos: [0, 0.585, -0.45], rollF: -2.4, rollR: -3.4, rollH: -1, tuckF: 0.34, spread: 0.92, squash: 0.88, eye: 1.06, earFlat: 0.26, brow: 0.22, mouthO: 0.18, smile: 0.5, pitch: -0.07 },
   { f: 455, pos: [0, 0.62, -0.45], rollF: 0, rollR: 0, rollH: 0, tuckF: 0, spread: 0.6, squash: 1.04, eye: 0.95, pupil: [0, 0.1], earFlat: 0, brow: 0, mouthO: 0, smile: 1, pitch: 0.05, tail: 0.9 },
 ];
+// Resolved key poses (unspecified fields carried forward), interpolated with
+// Catmull-Rom Hermite splines: velocity is CONTINUOUS through every key, so
+// motion flows key-to-key with natural overshoot instead of the old
+// smootherstep-per-segment stop-start at every keyframe (the stiffness).
+const RESOLVED: CatPose[] = (() => {
+  const acc: CatPose = { ...BASE, pos: [...BASE.pos], pupil: [...BASE.pupil] };
+  return KEYS.map((k) => { Object.assign(acc, k); return { ...acc, pos: [...acc.pos], pupil: [...acc.pupil] }; });
+})();
+const hermite = (p0: number, p1: number, m0: number, m1: number, u: number) => {
+  const u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1;
+};
+/** spline through scalar samples vals[] at key frames, tension<1 softens overshoot.
+ *  The f176->178 segment is a flash CUT (replay teleport): spline breaks there —
+ *  one-sided tangents, pose switches under the flash, no streak or pre-whip. */
+const CUT_FROM = 176;
+const spline = (vals: number[], i: number, u: number, tension: number) => {
+  if (KEYS[i].f === CUT_FROM) return u < 0.5 ? vals[i] : vals[i + 1];
+  const n = KEYS.length, dt = Math.max(1, KEYS[i + 1].f - KEYS[i].f);
+  const tan = (k: number) => k <= 0
+      ? (vals[1] - vals[0]) / Math.max(1, KEYS[1].f - KEYS[0].f)
+    : KEYS[k].f === CUT_FROM || k >= n - 1
+      ? (vals[k] - vals[k - 1]) / Math.max(1, KEYS[k].f - KEYS[k - 1].f)
+    : KEYS[k - 1].f === CUT_FROM
+      ? (vals[k + 1] - vals[k]) / Math.max(1, KEYS[k + 1].f - KEYS[k].f)
+    : (vals[k + 1] - vals[k - 1]) / Math.max(1, KEYS[k + 1].f - KEYS[k - 1].f);
+  return hermite(vals[i], vals[i + 1], tan(i) * dt * tension, tan(i + 1) * dt * tension, u);
+};
+const clampRange = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 export const catPose = (F: number): CatPose => {
   const f = Math.min(FRAMES - 1, Math.max(0, F));
   let i = 0; while (i < KEYS.length - 2 && f >= KEYS[i + 1].f) i++;
-  const a = KEYS[i], b = KEYS[i + 1], t = ease((f - a.f) / Math.max(1, b.f - a.f));
+  const u = (f - KEYS[i].f) / Math.max(1, KEYS[i + 1].f - KEYS[i].f);
   const out: CatPose = { ...BASE, pos: [...BASE.pos], pupil: [...BASE.pupil] };
-  const A: CatPose = { ...BASE, ...a }, B: CatPose = { ...BASE, ...b };
-  // carry unspecified fields from previous key so poses hold instead of snapping to BASE
-  for (let k = 0; k <= i; k++) Object.assign(A, KEYS[k]);
-  for (let k = 0; k <= i + 1; k++) Object.assign(B, KEYS[k]);
-  (Object.keys(BASE) as (keyof CatPose)[]).forEach((k) => {
-    if (k === "pos") out.pos = [lerp(A.pos[0], B.pos[0], t), lerp(A.pos[1], B.pos[1], t), lerp(A.pos[2], B.pos[2], t)];
-    else if (k === "pupil") out.pupil = [lerp(A.pupil[0], B.pupil[0], t), lerp(A.pupil[1], B.pupil[1], t)];
-    else (out[k] as number) = lerp(A[k] as number, B[k] as number, t);
+  const scalar = (get: (p: CatPose) => number, tension: number) => spline(RESOLVED.map(get), i, u, tension);
+  out.pos = [0, 1, 2].map((a) => scalar((p) => p.pos[a], 0.92)) as [number, number, number];
+  out.pupil = [clampRange(scalar((p) => p.pupil[0], 0.7), -1, 1),
+               clampRange(scalar((p) => p.pupil[1], 0.7), -1, 1)];
+  const TENSION: Partial<Record<keyof CatPose, number>> = {
+    yaw: 0.85, pitch: 0.85, rollF: 0.92, rollR: 0.92, rollH: 0.92,
+    tuckF: 0.8, spread: 0.8, sit: 0.75, squash: 0.9, eye: 0.65,
+    earFlat: 0.8, brow: 0.7, mouthO: 0.7, smile: 0.7, headTilt: 0.85, tail: 0.8,
+  };
+  (Object.keys(TENSION) as (keyof CatPose)[]).forEach((k) => {
+    (out[k] as number) = scalar((p) => p[k] as number, TENSION[k]!);
   });
-  out.breathe = Math.sin(f * 0.16) * 0.5 + 0.5;
-  out.tail += Math.sin(f * 0.21) * 0.08;
+  out.eye = clampRange(out.eye, 0.03, 1.45); out.earFlat = clampRange(out.earFlat, 0, 1.15);
+  out.mouthO = clampRange(out.mouthO, 0, 1.1); out.smile = clampRange(out.smile, 0, 1.1);
+  out.tuckF = clampRange(out.tuckF, 0, 1.15); out.spread = clampRange(out.spread, 0, 1.15);
+  out.sit = clampRange(out.sit, 0, 1); out.squash = clampRange(out.squash, 0.7, 1.16);
+  out.brow = clampRange(out.brow, 0, 1.1);
+  out.breathe = Math.sin(f * 0.11) * 0.5 + 0.5; // slower, calmer breath
+  out.tail += Math.sin(f * 0.17) * 0.06;
   return out;
+};
+/** Secondary dynamics derived from actual pose velocity (follow-through):
+ *  tail/ears/whiskers/bell trail the motion, body stretches in the fall,
+ *  legs paddle while airborne, weight shifts while grounded. */
+export type CatDynamics = {
+  vx: number; vy: number; vz: number; rollVel: number; airborne: number;
+  stretch: number; tailLag: number; earLag: number; whisker: number;
+  bellSwing: number; bellBob: number; headLag: number; headBob: number;
+  paddle: number; paddlePhase: number; weightShift: number; breatheAmp: number;
+  saccade: [number, number];
+};
+export const catDynamics = (F: number): CatDynamics => {
+  const f = Math.min(FRAMES - 1, Math.max(0, F));
+  const p = catPose(f), prev = catPose(f - 3), next = catPose(f + 3);
+  const vx = (next.pos[0] - prev.pos[0]) / 6, vy = (next.pos[1] - prev.pos[1]) / 6,
+    vz = (next.pos[2] - prev.pos[2]) / 6;
+  const rollVel = (next.rollF - prev.rollF) / 6; // deg/frame
+  // airborne = actually falling/twisting (not merely high up asleep on wardrobe)
+  const airborne = clamp01(Math.abs(vy) * 22 + Math.abs(rollVel) / 7 - 0.25);
+  const grounded = clamp01(1 - airborne * 1.6) * clamp01(1 - Math.abs(p.rollF) / 60);
+  return {
+    vx, vy, vz, rollVel, airborne,
+    // elongate while falling fast (and a little on the leap up), volume kept in tsx
+    stretch: clampRange(-vy * 3.2, -0.05, 0.16) + clampRange(vy * 1.8, 0, 0.08),
+    tailLag: clampRange(-rollVel * 0.055, -0.55, 0.55),
+    earLag: clampRange(vy * 6.5, -0.55, 0.55),
+    whisker: clampRange(-vy * 7.5 + rollVel * 0.014, -0.65, 0.65),
+    bellSwing: clampRange(vx * 3.4 - rollVel * 0.02, -0.75, 0.75),
+    bellBob: clampRange(-vy * 2.2, -0.3, 0.45),
+    headLag: clampRange(-rollVel * 0.011, -0.3, 0.3),
+    headBob: clampRange((next.squash - prev.squash) * 0.55, -0.22, 0.22),
+    paddle: airborne * (0.3 + 0.7 * clamp01(Math.abs(rollVel) / 5.5)),
+    paddlePhase: f * 0.52,
+    weightShift: grounded * Math.sin(f * 0.045) * 0.014,
+    breatheAmp: 0.45 + p.sit * 0.55 + grounded * 0.25,
+    saccade: [Math.sin(f * 0.37) * Math.sin(f * 0.113) * 0.14,
+              Math.sin(f * 0.29 + 1.7) * Math.sin(f * 0.091) * 0.1],
+  };
 };
 /** paw sole height above carpet (0 = planted) for the upright standing pose */
 export const pawY = (F: number) => { const p = catPose(F); return p.pos[1] - LEG_LEN * p.squash; };
@@ -96,11 +189,15 @@ export const BOARDS = {
   nyawa: [106, 170] as [number, number],   // BUKAN 9 NYAWA
   refleks: [190, 258] as [number, number], // REFLEKS MEMBALIK BADAN
 };
+/** easeOutBack: pops past 1 then settles (organic overshoot, no hard stop) */
+export const easeOutBack = (x: number) => {
+  const t = clamp01(x), c = 1.9;
+  return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
+};
 export const popScale = (F: number, span: [number, number]) => {
   if (F < span[0] || F > span[1]) return 0;
-  const inK = ease((F - span[0]) / 9), outK = ease((span[1] - F) / 8);
-  const k = Math.min(inK, outK);
-  return k * (1 + 0.16 * Math.sin(Math.min(1, (F - span[0]) / 9) * Math.PI)); // overshoot pop
+  const inK = easeOutBack((F - span[0]) / 11), outK = ease((span[1] - F) / 8);
+  return Math.min(inK, outK);
 };
 /** 9 lives hearts: pop staggered, crossed one by one, then drop away */
 export const heartState = (F: number, i: number) => ({
@@ -135,10 +232,26 @@ export const SHOT_LIST: CamKey[] = [
 export const cinemaCam = (F: number): Shot => {
   const f = Math.min(FRAMES - 1, Math.max(0, F));
   let i = 0; while (i < SHOT_LIST.length - 2 && f >= SHOT_LIST[i + 1].f) i++;
-  const a = SHOT_LIST[i], b = SHOT_LIST[i + 1], t = ease((f - a.f) / Math.max(1, b.f - a.f));
-  const pos: [number, number, number] = [lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t)];
-  const target: [number, number, number] = [lerp(a.target[0], b.target[0], t), lerp(a.target[1], b.target[1], t), lerp(a.target[2], b.target[2], t)];
-  pos[0] += 0.016 * Math.sin(f * 0.11); pos[1] += 0.012 * Math.sin(f * 0.083 + 1.7); // living handheld drift
-  target[0] += 0.01 * Math.sin(f * 0.07 + 0.6); target[1] += 0.009 * Math.sin(f * 0.09);
-  return { pos, target, fov: lerp(a.fov, b.fov, t), roll: lerp(a.roll, b.roll, t) + (Math.abs(lerp(a.roll, b.roll, t)) < 10 ? 0.25 * Math.sin(f * 0.05) : 0) };
+  const u = (f - SHOT_LIST[i].f) / Math.max(1, SHOT_LIST[i + 1].f - SHOT_LIST[i].f);
+  // Hermite spline through shot keys: camera velocity flows through phrase
+  // boundaries, never braking to zero at a key (no stop-start stiffness).
+  const camSpline = (vals: number[], tension: number) => {
+    const n = SHOT_LIST.length, dt = Math.max(1, SHOT_LIST[i + 1].f - SHOT_LIST[i].f);
+    const tan = (k: number) => k <= 0 ? (vals[1] - vals[0]) / Math.max(1, SHOT_LIST[1].f - SHOT_LIST[0].f)
+      : k >= n - 1 ? (vals[n - 1] - vals[n - 2]) / Math.max(1, SHOT_LIST[n - 1].f - SHOT_LIST[n - 2].f)
+      : (vals[k + 1] - vals[k - 1]) / Math.max(1, SHOT_LIST[k + 1].f - SHOT_LIST[k - 1].f);
+    return hermite(vals[i], vals[i + 1], tan(i) * dt * tension, tan(i + 1) * dt * tension, u);
+  };
+  const pos = [0, 1, 2].map((a) => camSpline(SHOT_LIST.map((s) => s.pos[a]), 0.88)) as [number, number, number];
+  const target = [0, 1, 2].map((a) => camSpline(SHOT_LIST.map((s) => s.target[a]), 0.88)) as [number, number, number];
+  // lead the cat slightly: target leans into its velocity, like an operator
+  const dyn = catDynamics(f);
+  target[0] += dyn.vx * 1.1; target[1] += dyn.vy * 0.55;
+  // living handheld: layered incommensurate drifts, never perfectly still
+  pos[0] += 0.02 * Math.sin(f * 0.11) + 0.008 * Math.sin(f * 0.043 + 1.3);
+  pos[1] += 0.015 * Math.sin(f * 0.083 + 1.7) + 0.006 * Math.sin(f * 0.031);
+  target[0] += 0.012 * Math.sin(f * 0.07 + 0.6); target[1] += 0.01 * Math.sin(f * 0.09 + 0.4);
+  const roll = clampRange(camSpline(SHOT_LIST.map((s) => s.roll), 0.82), -6, 164);
+  return { pos, target, fov: clampRange(camSpline(SHOT_LIST.map((s) => s.fov), 0.8), 42, 60),
+    roll: roll + (Math.abs(roll) < 10 ? 0.3 * Math.sin(f * 0.05) + 0.12 * Math.sin(f * 0.023) : 0) };
 };
