@@ -13,7 +13,13 @@ Dunia toko realistis tekstur foto/PBR CC0, cahaya sinematik hangat–dingin,
 bayangan lembut tidak menelan detail, properti padat. Gerak spline
 Catmull–Rom/Hermite menyambung dengan antisipasi, overshoot, squash/settle,
 dinamika sekunder (lag tangan, coat, bob kepala, settle kotak); kamera
-sinematik per frasa tidak berhenti mendadak. Tanpa subtitle; papan pop satu
+variatif 2 shot/frasa dari kosakata 24 teknik (orbit, crash zoom, whip pan
+di celah papan, truck, pedestal down, dolly-in, rack focus, handheld,
+dolly zoom, tracking, crane up) — satu teknik utama per shot, papan utuh
+terbaca (margin NDC terukur), kamera tidak menutupi informasi narasi.
+Logo Gen di dunia = plakat bundar logo asli `public/logo-gen.png`
+(byte-identik `assets/foto-gen-bundar.png`), bukan tulisan canvas;
+watermark EDIT tetap overlay kanonik satu encode dari MASTER. Tanpa subtitle; papan pop satu
 per satu hanya saat disebut lalu hilang, utuh terbaca (margin NDC terukur).
 Gudang di Bagian 1 hanya celah cahaya samar — gudang penuh tidak dibocorkan
 sebelum frasa 8–11.

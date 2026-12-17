@@ -92,3 +92,5 @@ Hermite/antisipasi/pegas/dinamika sekunder) TIDAK disentuh.
   (groom/hair simulation) dan akan membunuh mimik kartu + keluwesan kit ini.
 - Bukti: `~/workspace/prod-kucing-jatuh/bagian1/realistis-f{48,90,220,315}.png`
   + `realistis-contact-sheet.png`; checks PASS, typecheck PASS.
+
+Logo Gen di dunia: plakat bundar logo asli `public/logo-gen.png` (bukan tulisan canvas); watermark EDIT tetap overlay kanonik.

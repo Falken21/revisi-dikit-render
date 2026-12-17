@@ -16,7 +16,8 @@ import { roundedBox, texBase, texturesReady, pbrSet, type PBRSet } from "../../k
 import { mountLights, skyUrls, haloTex } from "../pirate_ship/lights";
 import { contactShadow } from "../../kit/light";
 import { BOARD_POS, BOARD_W, BOARDS, BOX_HOME, D_SCALE, HEIGHT, SHELF, SUN_DIR, WIDTH,
-  cinemaCam, doorOpenB1, popScale } from "./layout";
+  cinemaCam, clampRange, doorOpenB1, popScale } from "./layout";
+import { genPlaque, loadGenLogo } from "../gen_logo";
 import { CAST, STORY, boxPosB1, karyawanPeekPose, karyawanVisibleB1, penjualPose,
   rakaPose, storyHeldPos, storyPose, type CastMember } from "./acting";
 import type { Pose3 } from "../../kit/character/skeleton";
@@ -257,10 +258,10 @@ type Dyn = {
   doorPivot: THREE.Group; stacks: THREE.Group; shop: THREE.Group; home: THREE.Group;
   brain: THREE.Group; calendar: THREE.Group; phone: THREE.Group; money: THREE.Group;
   signMat: THREE.MeshStandardMaterial; dust: THREE.Points; shaftMat: THREE.MeshBasicMaterial;
-  pendants: THREE.Group[]; signGroup: THREE.Group;
+  pendants: THREE.Group[]; signGroup: THREE.Group; pennantMats: THREE.MeshStandardMaterial[];
 };
 
-function buildWorld(): { group: THREE.Group; dyn: Dyn } {
+function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   const g = new THREE.Group();
   const floorSet = pbrSet("wood_floor", "2k"), wallSet = pbrSet("beige_wall_001", "2k"),
     deskSet = pbrSet("oak_veneer_01", "2k"), carpetSet = pbrSet("dirty_carpet", "2k");
@@ -301,8 +302,8 @@ function buildWorld(): { group: THREE.Group; dyn: Dyn } {
   // wainscot + trim + Gen plaque (in-world logo, modest size) + posters
   box(g, 11, 0.85, 0.06, darkWood, 0, 0.425, 2.94);
   box(g, 11, 0.08, 0.09, std("#c9a35c", 0.32, 0.85), 0, 0.88, 2.92);
-  box(g, 0.66, 0.9, 0.05, std("#26355e", 0.6), -0.95, 3.05, 2.92);
-  plane(g, 0.56, 0.8, new THREE.MeshStandardMaterial({ map: posterTex("Gen", "KELONTONG", "#0e7a6e"), roughness: 0.58 }), -0.95, 3.05, 2.89, Math.PI);
+  // REAL round Gen logo plaque (Falken: logo, bukan tulisan) — modest size
+  const plaque = genPlaque(logoTex, 0.62); plaque.position.set(-0.95, 3.05, 2.9); g.add(plaque);
   box(g, 0.6, 0.82, 0.05, std("#5d4630", 0.65), 0.05, 3.1, 2.92);
   plane(g, 0.5, 0.72, new THREE.MeshStandardMaterial({ map: posterTex("PROMO", "TIAP HARI", "#c2337b"), roughness: 0.58 }), 0.05, 3.1, 2.89, Math.PI);
 
@@ -345,9 +346,11 @@ function buildWorld(): { group: THREE.Group; dyn: Dyn } {
   }
   plant(shop, -3.15, 1.95, 1.05); plant(shop, 3.35, 1.75, 0.9); plant(shop, -3.3, -1.7, 1.25);
   // hanging promo pennants across the top (lived-in UMKM)
+  const pennantMats: THREE.MeshStandardMaterial[] = [];
   for (let i = 0; i < 11; i++) {
     const px = -2.6 + i * 0.52, py = 3.95 - Math.sin((i / 10) * Math.PI) * 0.28;
-    const flag = mesh(shop, new THREE.ConeGeometry(0.15, 0.34, 3), std(PROD_COLS[i % 10], 0.85), px, py, 1.15, Math.PI, 0, 0);
+    const fm = std(PROD_COLS[i % 10], 0.85); fm.transparent = true; pennantMats.push(fm);
+    const flag = mesh(shop, new THREE.ConeGeometry(0.15, 0.34, 3), fm, px, py, 1.15, Math.PI, 0, 0);
     flag.scale.z = 0.18;
   }
 
@@ -391,8 +394,7 @@ function buildWorld(): { group: THREE.Group; dyn: Dyn } {
   cyl(home, 0.025, 0.025, 1.55, std("#2c3038", 0.45, 0.5), 1.85, 0.78, 1.5);
   cyl(home, 0.16, 0.24, 0.34, new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffca66", emissiveIntensity: 0.85, roughness: 0.7 }), 1.85, 1.68, 1.5);
   plant(home, 2.5, 0.6, 1.1);
-  box(home, 1.1, 1.5, 0.05, std("#26355e", 0.6), 1.55, 2.75, 2.9);
-  plane(home, 0.98, 1.38, new THREE.MeshStandardMaterial({ map: posterTex("Gen", "DI RUMAH", "#37415c"), roughness: 0.58 }), 1.55, 2.75, 2.87, Math.PI);
+  const homePlaque = genPlaque(logoTex, 0.72); homePlaque.position.set(1.55, 2.75, 2.88); home.add(homePlaque);
 
   // brain thought (frasa 14), calendar (12/15/19), phone (19), money (7)
   const brain = new THREE.Group(); brain.visible = false; g.add(brain);
@@ -479,7 +481,7 @@ function buildWorld(): { group: THREE.Group; dyn: Dyn } {
     if (wp.z > 2.55) mm.castShadow = false;
   });
   return { group: g, dyn: { boards, storyBoard, storyBoardMats, boxes, doorPivot, stacks,
-    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup } };
+    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats } };
 }
 
 function addCharacter(chars: THREE.Group, cast: CastMember, pose: Pose3, env: Env): THREE.Group {
@@ -538,10 +540,11 @@ const Inner: React.FC<{ mode: "b1" | "story" }> = ({ mode }) => {
     const cool = new THREE.DirectionalLight("#bcd4f2", 0.22); // cool fill vs warm sun
     cool.position.set(-4, 3.2, -6); scene.add(cool, cool.target);
     scene.add(new THREE.HemisphereLight("#fff1d8", "#6e5236", 0.27)); // shadows soft, detail kept
-    const world = buildWorld(); scene.add(world.group);
+    const logo = loadGenLogo(staticFile("logo-gen.png"));
+    const world = buildWorld(logo.tex); scene.add(world.group);
     const chars = new THREE.Group(); chars.scale.setScalar(D_SCALE); scene.add(chars);
     return { L, chars, dyn: world.dyn,
-      load: async () => { await L.load(skyUrls(staticFile)); await texturesReady(); } };
+      load: async () => { await L.load(skyUrls(staticFile)); await texturesReady(); await logo.ready; } };
   }, [scene, gl]);
   const [handle] = useState(() => delayRender("skies and PBR textures"));
   useEffect(() => { (async () => { try { await W.load(); } catch (e) { console.error(e); }
@@ -626,6 +629,10 @@ const Inner: React.FC<{ mode: "b1" | "story" }> = ({ mode }) => {
     charList = [{ cast: CAST.raka, pose: rakaPose(F) }, { cast: CAST.penjual, pose: penjualPose(F) }];
     if (karyawanVisibleB1(F)) charList.push({ cast: CAST.karyawan, pose: karyawanPeekPose(F) });
   }
+  // rack-focus cue: as focus pulls near (shelf -> Raka), foreground
+  // pennants soften (opacity) — no true DOF in this renderer, honest cue
+  const rackK = clampRange((6.0 - (s.focus ?? 6)) / 1.0, 0, 1);
+  d.pennantMats.forEach((m) => { m.opacity = 1 - 0.45 * rackK; });
   d.dust.position.y = 0.05 * Math.sin(F * 0.021); d.dust.position.x = 0.06 * Math.sin(F * 0.013 + 2);
   d.shaftMat.opacity = 0.14 + 0.025 * Math.sin(F * 0.045);
   d.pendants.forEach((p, i) => { p.rotation.z = 0.012 * Math.sin(F * 0.05 + i * 2.1); });

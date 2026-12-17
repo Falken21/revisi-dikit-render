@@ -6,7 +6,7 @@ import { Composition, Sequence } from "remotion";
 // OFFSET shifts frames: run1 OFFSET=0 -> frames 0-299,
 // run2 OFFSET=300 -> frames 300-440 (first 141 chunk frames).
 import { StokTerbatasB1 } from "../stok_terbatas/StokTerbatas";
-const OFFSET = 300;
+const OFFSET = 0; // preview logo+kamera variatif: run1 OFFSET=0 (0-299), lalu OFFSET=300 (300-440)
 const Entry: React.FC = () => (
   <Sequence from={-OFFSET}><StokTerbatasB1 /></Sequence>
 );

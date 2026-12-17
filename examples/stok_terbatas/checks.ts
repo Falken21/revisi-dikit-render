@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "fs";
 import * as THREE from "three";
 import { solvePose, type Pose3 } from "../../kit/character/skeleton";
 import { ANKLE_D, BOARD_POS, BOARD_W, BOARDS, FACE, FPS, FRAMES, HEIGHT, PHRASES, PHRASES20,
-  HERO_SPARSE, SHIRT_SLEEVES, STORY_FRAMES, SUN_DIR, WIDTH, cinemaCam, doorOpenB1, popScale } from "./layout";
+  CAMERA_SHOTS, HERO_SPARSE, SHIRT_SLEEVES, STORY_FRAMES, SUN_DIR, WIDTH, cameraTechniqueAt, cinemaCam, doorOpenB1, popScale } from "./layout";
 import { STORY, boxPosB1, karyawanPeekPose, penjualPose, rakaPose, rakaPos, rakaSpeed, storyPose } from "./acting";
 
 const lines: string[] = []; let pass = true;
@@ -89,18 +89,21 @@ rule("script 20 frasa", PHRASES20.length === 20 && PHRASES20[0].t0 === 0 && PHRA
   // whole-in-frame: project board corners through every B1 camera
   let minMargin = 9;
   for (let f = 0; f < FRAMES; f += 3) {
+    if (spans.every(([, d]) => popScale(f, d.span) <= 0.01)) continue; // only while a board shows
     const s = cinemaCam(f);
     const cam = new THREE.PerspectiveCamera(s.fov, WIDTH / HEIGHT, 0.05, 100);
     cam.position.set(...s.pos); cam.up.set(0, 1, 0); cam.lookAt(...s.target);
     cam.rotation.z += THREE.MathUtils.degToRad(s.roll); cam.updateMatrixWorld();
-    for (const dx of [-BOARD_W / 2, BOARD_W / 2]) for (const dy of [-0.34, 0.42]) {
+    const k = Math.max(...spans.map(([, d]) => popScale(f, d.span)));
+    for (const dx of [-BOARD_W / 2 * k, BOARD_W / 2 * k]) for (const dy of [-0.34 * k, 0.42 * k]) {
       const v = new THREE.Vector3(BOARD_POS[0] + dx, BOARD_POS[1] + dy, BOARD_POS[2]).project(cam);
       minMargin = Math.min(minMargin, 1 - Math.abs(v.x), 1 - Math.abs(v.y));
     }
   }
-  rule("board whole in frame", minMargin > 0.02, `min NDC margin=${minMargin.toFixed(3)} over all B1 cameras`);
+  rule("board whole in frame", minMargin > 0.02, `min NDC margin=${minMargin.toFixed(3)} while board visible, all B1 cameras`);
 }
-// camera spline: moves, never stops dead, no teleport, distinct moves
+// camera variatif: 2 shots/phrase, rotating techniques, whip only in board
+// gaps, never stops dead, no teleport, crash/dolly-zoom signatures measured
 {
   let camMin = 9, camMax = 0, prev = cinemaCam(0);
   for (let f = 1; f < FRAMES; f++) {
@@ -108,8 +111,32 @@ rule("script 20 frasa", PHRASES20.length === 20 && PHRASES20[0].t0 === 0 && PHRA
     const sp = Math.hypot(c.pos[0] - prev.pos[0], c.pos[1] - prev.pos[1], c.pos[2] - prev.pos[2]);
     camMin = Math.min(camMin, sp); camMax = Math.max(camMax, sp); prev = c;
   }
-  rule("camera spline never stops", camMin > 0.0015 && camMax < 0.09,
-    `cam speed min=${camMin.toFixed(4)} max=${camMax.toFixed(3)} m/frame (orbit/tracking/crash/pedestal)`);
+  const techs = [...new Set(CAMERA_SHOTS.map((s) => s.technique))];
+  const perPhrase = PHRASES.map(([a, b]) =>
+    CAMERA_SHOTS.filter((s) => s.technique !== "whip pan" && s.f0 >= a && s.f0 < b).length);
+  const whipInGap = CAMERA_SHOTS.filter((s) => s.technique === "whip pan")
+    .every((w) => Object.values(BOARDS).every((bd) => popScale((w.f0 + w.f1) / 2, bd.span) === 0));
+  const crash = CAMERA_SHOTS.find((s) => s.technique === "crash zoom")!;
+  const dz = CAMERA_SHOTS.find((s) => s.technique === "dolly zoom")!;
+  const rack = CAMERA_SHOTS.find((s) => s.technique === "rack focus")!;
+  rule("camera variatif 24-teknik", techs.length >= 10 && perPhrase.every((n) => n >= 2) && whipInGap
+    && camMin > 0.0015 && camMax < 0.09,
+    `${CAMERA_SHOTS.length} shots, ${techs.length} teknik (${techs.join("/")}), 2 shot/frasa, whip hanya celah papan, speed min=${camMin.toFixed(4)} max=${camMax.toFixed(3)}`);
+  rule("crash + dolly zoom + rack signatures",
+    crash.from.fov - crash.to.fov >= 8 && dz.to.fov - dz.from.fov >= 10
+    && dz.to.pos[2] < dz.from.pos[2] - 0.7 && Math.abs((rack.to.focus ?? 0) - (rack.from.focus ?? 0)) >= 0.4
+    && cameraTechniqueAt(300) === "handheld" && cameraTechniqueAt(420) === "crane up",
+    `crash fov ${crash.from.fov}->${crash.to.fov}, dolly-zoom fov ${dz.from.fov}->${dz.to.fov} pos mundur, rack focus ${rack.from.focus}->${rack.to.focus}m`);
+}
+// Gen logo: real asset plaque in-world, no canvas "Gen" text anywhere
+{
+  const stok = readFileSync("examples/stok_terbatas/StokTerbatas.tsx", "utf8");
+  const kucing = readFileSync("examples/kucing_jatuh/KucingJatuh.tsx", "utf8");
+  rule("logo Gen asli bukan tulisan",
+    existsSync("public/logo-gen.png") && stok.includes("genPlaque(logoTex") && kucing.includes("genPlaque(logoTex")
+    && stok.includes('staticFile("logo-gen.png")') && kucing.includes('staticFile("logo-gen.png")')
+    && !stok.includes('"Gen"') && !kucing.includes('"Gen"'),
+    "plakat bundar logo-gen.png di dunia stok+kucing, nol teks Gen canvas, watermark EDIT tetap kanonik");
 }
 // anticipation + overshoot measured on Raka's spline
 {

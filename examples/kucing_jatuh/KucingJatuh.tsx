@@ -22,6 +22,7 @@ import { mountLights, skyUrls, haloTex } from "../pirate_ship/lights";
 import { contactShadow } from "../../kit/light";
 import { WIDTH, HEIGHT, FACE, SUN_DIR, catPose, catDynamics, cinemaCam, popScale, BOARDS,
   heartState, earInset, eyeArrows, flashOpacity } from "./layout";
+import { genPlaque, loadGenLogo } from "../gen_logo";
 
 const INK = "#321d26";
 const std = (color: string, rough = 0.85, metal = 0) =>
@@ -329,17 +330,6 @@ const rugTex = () => canvasTex(1024, 768, (x) => {
     x.lineWidth = 1.2; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (R() - 0.5) * 4, py + 3 + R() * 5); x.stroke();
   }
 });
-const posterTex = () => canvasTex(440, 600, (x) => {
-  const gr = x.createLinearGradient(0, 0, 0, 600);
-  gr.addColorStop(0, "#123a4d"); gr.addColorStop(1, "#0e9a8b");
-  x.fillStyle = gr; x.fillRect(0, 0, 440, 600);
-  x.strokeStyle = "#d9b36a"; x.lineWidth = 8; x.strokeRect(24, 24, 392, 552);
-  x.fillStyle = "#ffffff"; x.textAlign = "center";
-  x.font = "900 150px Arial"; x.fillText("Gen", 220, 240);
-  x.font = "700 42px Arial"; x.fillText("KISAH & SAINS", 220, 345);
-  x.font = "400 34px Arial"; x.fillStyle = "#ffe9b0";
-  x.fillText("kenapa kucing", 220, 435); x.fillText("selalu berdiri?", 220, 485);
-});
 const earTex = () => canvasTex(640, 640, (x) => {
   const gr = x.createRadialGradient(320, 300, 40, 320, 320, 330);
   gr.addColorStop(0, "#14586e"); gr.addColorStop(1, "#0a2e44");
@@ -560,7 +550,7 @@ type Dyn = { boards: Record<string, THREE.Group>; hearts: { g: THREE.Group; cros
   ear: THREE.Group; earGlow: THREE.Mesh; earArrow: THREE.Group; arrows: THREE.Group;
   dust: THREE.Points; shaftMat: THREE.MeshBasicMaterial; pendant: THREE.Group; lampGlow: THREE.Mesh;
   catPool: THREE.Mesh; yarn: THREE.Group };
-const buildRoom = (): { group: THREE.Group; dyn: Dyn } => {
+const buildRoom = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } => {
   const g = new THREE.Group();
   const floorSet = pbrSet("wood_floor", "2k"), wallSet = pbrSet("beige_wall_001", "2k"),
     oakSet = pbrSet("oak_veneer_01", "2k"), carpetSet = pbrSet("dirty_carpet", "2k"),
@@ -760,12 +750,8 @@ const buildRoom = (): { group: THREE.Group; dyn: Dyn } => {
   ball(g, 0.07, std("#9aa3b0", 0.9), 0.95, 0.06, -1.45, 1, 0.82, 1.5); // toy mouse
   tube(g, new THREE.Vector3(0.95, 0.05, -1.34), new THREE.Vector3(1.08, 0.03, -1.18), 0.008, 0.005, std("#e87a8a", 0.8));
 
-  // wall dressing: Gen poster, photo frames, clock
-  box(g, 0.74, 1.0, 0.05, oakDark, 2.72, 2.85, 2.9);
-  plane(g, 0.64, 0.9, new THREE.MeshStandardMaterial({ map: posterTex(), roughness: 0.62 }), 2.72, 2.85, 2.87, Math.PI);
-  const posterGlass = plane(g, 0.64, 0.9, new THREE.MeshPhysicalMaterial({ color: "#e6eef4", transparent: true,
-    opacity: 0.08, roughness: 0.05, clearcoat: 1, envMapIntensity: 1.5, depthWrite: false }), 2.72, 2.85, 2.862, Math.PI);
-  posterGlass.renderOrder = 4;
+  // wall dressing: REAL round Gen logo plaque (bukan tulisan), photo frames
+  const plaque = genPlaque(logoTex, 0.78); plaque.position.set(2.72, 2.85, 2.88); g.add(plaque);
   for (const [fx, fy, col] of [[-3.58, 2.9, "#e8893a"], [-3.58, 1.95, "#2c6e66"]] as const) {
     const fr = new THREE.Group(); fr.position.set(fx, fy, 0.9); fr.rotation.y = Math.PI / 2; g.add(fr);
     box(fr, 0.62, 0.8, 0.045, oakDark, 0, 0, 0);
@@ -774,8 +760,8 @@ const buildRoom = (): { group: THREE.Group; dyn: Dyn } => {
       x.fillStyle = col; x.beginPath(); x.ellipse(160, 215, 92, 78, 0, 0, 7); x.fill(); // cat silhouette photo
       for (const s of [-1, 1]) { x.beginPath(); x.moveTo(160 + s * 62, 158); x.lineTo(160 + s * 88, 78); x.lineTo(160 + s * 18, 128); x.closePath(); x.fill(); }
       x.fillStyle = "#fff"; x.beginPath(); x.arc(128, 205, 13, 0, 7); x.arc(192, 205, 13, 0, 7); x.fill();
-      x.fillStyle = "#26355e"; x.textAlign = "center"; x.font = "900 34px Arial"; x.fillText("Gen", 160, 368);
     }) }), 0, 0, -0.028, Math.PI);
+    const mini = genPlaque(logoTex, 0.2); mini.position.set(0, -0.26, -0.04); fr.add(mini);
   }
   plant(g, 3.25, 2.35, 1.05); plant(g, -3.2, 2.45, 0.85); plant(g, 2.55, -1.9, 1.25);
   // pendant lamp centre
@@ -873,10 +859,11 @@ const Inner: React.FC = () => {
     const bounce = new THREE.DirectionalLight("#e8b98a", 0.34);
     bounce.position.set(0.6, -1.6, -3.4); scene.add(bounce, bounce.target);
     scene.add(new THREE.HemisphereLight("#fff1d8", "#7a5c3e", 0.24));
-    const room = buildRoom(); scene.add(room.group);
+    const logo = loadGenLogo(staticFile("logo-gen.png"));
+    const room = buildRoom(logo.tex); scene.add(room.group);
     const cat = buildCat(); scene.add(cat.group);
     return { L, dyn: room.dyn, cat,
-      load: async () => { await L.load(skyUrls(staticFile)); await texturesReady(); } };
+      load: async () => { await L.load(skyUrls(staticFile)); await texturesReady(); await logo.ready; } };
   }, [scene, gl]);
   const [handle] = useState(() => delayRender("skies and PBR textures"));
   useEffect(() => { (async () => { try { await W.load(); } catch (e) { console.error(e); }

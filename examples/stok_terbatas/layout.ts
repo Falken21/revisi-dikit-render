@@ -94,29 +94,75 @@ export const popScale = (F: number, span: [number, number]) => {
 export const BOARD_POS: [number, number, number] = [0.05, 2.62, 0.55];
 export const BOARD_W = 1.95;
 
-export type Shot = { pos: [number, number, number]; target: [number, number, number]; fov: number; roll: number };
-type CamKey = { f: number; move: string } & Shot;
-/** One main camera move per phrase (Falken's 24 techniques), spline-joined. */
-export const SHOT_LIST: CamKey[] = [
-  { f: 0,   pos: [1.3, 2.25, -6.6], target: [-0.05, 1.45, 0.7], fov: 57, roll: 1.6,  move: "orbit + dolly-in (establish toko, papan SISA 2)" },
-  { f: 90,  pos: [0.35, 1.85, -5.8], target: [-0.15, 1.4, 0.5],  fov: 52, roll: 0.4,  move: "tracking + crash zoom (Raka berhenti)" },
-  { f: 171, pos: [-1.25, 1.7, -5.3], target: [0.3, 1.35, 0.9], fov: 50, roll: -0.8, move: "truck + orbit (rak cuma 2 kotak)" },
-  { f: 261, pos: [-0.55, 1.45, -4.7], target: [-0.25, 1.3, 0.35], fov: 47, roll: 1.1, move: "crash zoom + pedestal down (panik)" },
-  { f: 351, pos: [0.95, 1.8, -5.2],  target: [0.25, 1.35, 0.8], fov: 51, roll: -0.6, move: "tracking + orbit (ambil dua-duanya)" },
-  { f: 440, pos: [0.25, 2.15, -6.0], target: [0.1, 1.35, 0.55], fov: 54, roll: 0.2,  move: "pedestal up + dolly-out (hook gudang samar)" },
+export type Shot = { pos: [number, number, number]; target: [number, number, number]; fov: number; roll: number;
+  /** focus-pull distance (m) for rack focus; handheld drift multiplier */ focus?: number; handheld?: number };
+type CamSeg = { f0: number; f1: number; technique: string; kind: "flow" | "crash" | "whip";
+  from: Shot; to: Shot };
+const S = (px: number, py: number, pz: number, tx: number, ty: number, tz: number,
+  fov: number, roll = 0, focus = 6, handheld = 1): Shot =>
+  ({ pos: [px, py, pz], target: [tx, ty, tz], fov, roll, focus, handheld });
+/** Camera variatif (Falken 17 Dec: "gerakan kamera lebih variatif") — two
+ *  shots per phrase from the 24-technique vocabulary, ONE main technique
+ *  per shot, rotating: orbit, crash zoom, whip pan, truck, pedestal,
+ *  dolly-in, rack focus, handheld, dolly zoom, tracking, crane up.
+ *  Whip pans sit only in board gaps (f84-92, 165-173, 254-262, 344-352)
+ *  so a pop board is never smeared or cropped; every shot keeps the board
+ *  whole in frame and never covers the narrated information (checked). */
+export const CAMERA_SHOTS: CamSeg[] = [
+  { f0: 0,   f1: 42,  technique: "orbit",      kind: "flow",
+    from: S(1.55, 2.35, -6.7, -0.1, 1.5, 0.7, 57, 1.8), to: S(0.55, 2.05, -6.15, -0.05, 1.48, 0.65, 54, 0.6) },
+  { f0: 42,  f1: 84,  technique: "crash zoom", kind: "crash",
+    from: S(0.55, 2.05, -6.15, -0.05, 1.48, 0.65, 54, 0.6), to: S(-0.15, 1.8, -5.35, 0.12, 1.52, 0.75, 45, 0.2) },
+  { f0: 84,  f1: 92,  technique: "whip pan",   kind: "whip",
+    from: S(-0.15, 1.8, -5.35, 0.12, 1.52, 0.75, 45, 0.2), to: S(0.05, 1.82, -5.5, -0.34, 1.42, 0.35, 50, -0.4) },
+  { f0: 92,  f1: 132, technique: "truck",      kind: "flow",
+    from: S(0.05, 1.82, -5.5, -0.34, 1.42, 0.35, 50, -0.4), to: S(-0.75, 1.82, -5.5, -0.36, 1.4, 0.3, 50, -0.2) },
+  { f0: 132, f1: 165, technique: "pedestal down", kind: "flow",
+    from: S(-0.75, 1.82, -5.5, -0.36, 1.4, 0.3, 50, -0.2), to: S(-0.62, 1.28, -5.15, -0.34, 1.18, 0.32, 48, 0.3) },
+  { f0: 165, f1: 173, technique: "whip pan",   kind: "whip",
+    from: S(-0.62, 1.28, -5.15, -0.34, 1.18, 0.32, 48, 0.3), to: S(-0.8, 1.45, -5.25, 0.45, 1.42, 0.95, 52, -0.6) },
+  { f0: 173, f1: 218, technique: "dolly-in",   kind: "flow",
+    from: S(-0.8, 1.45, -5.25, 0.45, 1.42, 0.95, 52, -0.6), to: S(-0.85, 1.55, -5.0, 0.45, 1.42, 0.95, 50, -0.3, 5.9) },
+  { f0: 218, f1: 254, technique: "rack focus", kind: "flow",
+    from: S(-0.85, 1.55, -5.0, 0.45, 1.42, 0.95, 50, -0.3, 5.9), to: S(-0.42, 1.64, -5.18, -0.05, 1.44, 0.55, 51, 0.2, 5.35) },
+  { f0: 254, f1: 262, technique: "whip pan",   kind: "whip",
+    from: S(-0.42, 1.64, -5.18, -0.05, 1.44, 0.55, 51, 0.2, 5.35), to: S(-0.45, 1.6, -5.05, -0.25, 1.45, 0.3, 50, 0.5, 5.3, 2.2) },
+  { f0: 262, f1: 306, technique: "handheld",   kind: "flow",
+    from: S(-0.45, 1.6, -5.05, -0.25, 1.45, 0.3, 50, 0.5, 5.3, 2.2), to: S(-0.2, 1.5, -5.05, -0.22, 1.46, 0.32, 48, -0.4, 5.3, 2.6) },
+  { f0: 306, f1: 344, technique: "dolly zoom", kind: "flow",
+    from: S(-0.2, 1.5, -5.05, -0.22, 1.46, 0.32, 48, -0.4, 5.3, 1.6), to: S(-0.05, 1.66, -5.82, -0.05, 1.5, 0.45, 58, 0.1, 6.1, 1) },
+  { f0: 344, f1: 352, technique: "whip pan",   kind: "whip",
+    from: S(-0.05, 1.66, -5.82, -0.05, 1.5, 0.45, 58, 0.1, 6.1), to: S(0.12, 1.7, -5.62, 0.35, 1.4, 0.85, 52, -0.3) },
+  { f0: 352, f1: 398, technique: "tracking",   kind: "flow",
+    from: S(0.12, 1.7, -5.62, 0.35, 1.4, 0.85, 52, -0.3), to: S(1.05, 1.85, -5.05, 0.42, 1.38, 0.9, 50, -0.5) },
+  { f0: 398, f1: 440, technique: "crane up",   kind: "flow",
+    from: S(1.05, 1.85, -5.05, 0.42, 1.38, 0.9, 50, -0.5), to: S(0.3, 2.85, -6.35, 0.15, 1.35, 0.7, 55, 0) },
 ];
+/** Technique playing at frame F (for checks / shot list reporting). */
+export const cameraTechniqueAt = (F: number) =>
+  CAMERA_SHOTS.find((s) => F >= s.f0 && F < s.f1)?.technique ?? "crane up";
 export const cinemaCam = (F: number): Shot => {
   const f = clampRange(F, 0, FRAMES - 1);
-  const kf = SHOT_LIST.map((s) => s.f);
-  const pos = [0, 1, 2].map((a) => splineAt(kf, SHOT_LIST.map((s) => s.pos[a]), f, 0.88)) as [number, number, number];
-  const target = [0, 1, 2].map((a) => splineAt(kf, SHOT_LIST.map((s) => s.target[a]), f, 0.88)) as [number, number, number];
+  const seg = CAMERA_SHOTS.find((s) => f >= s.f0 && f < s.f1) ?? CAMERA_SHOTS[CAMERA_SHOTS.length - 1];
+  const u = clamp01((f - seg.f0) / Math.max(1, seg.f1 - seg.f0));
+  // flow: gentle speed ramp, velocity never zero at shot joins (no stiffness);
+  // crash: fast attack settling in; whip: fast middle, soft ends.
+  const t = seg.kind === "crash" ? (1 - Math.pow(1 - u, 3)) * 0.92 + u * 0.08
+    : seg.kind === "whip" ? ease(u)
+    : u + 0.16 * Math.sin(u * Math.PI * 2) / (Math.PI * 2);
+  const mix3 = (a: [number, number, number], b: [number, number, number]) =>
+    [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)] as [number, number, number];
+  const pos = mix3(seg.from.pos, seg.to.pos), target = mix3(seg.from.target, seg.to.target);
+  const hh = lerp(seg.from.handheld ?? 1, seg.to.handheld ?? 1, t);
   // living handheld: layered drifts, camera never brakes to a dead stop
-  pos[0] += 0.02 * Math.sin(f * 0.11) + 0.008 * Math.sin(f * 0.043 + 1.3);
-  pos[1] += 0.015 * Math.sin(f * 0.083 + 1.7) + 0.006 * Math.sin(f * 0.031);
-  target[0] += 0.012 * Math.sin(f * 0.07 + 0.6); target[1] += 0.01 * Math.sin(f * 0.09 + 0.4);
+  pos[0] += hh * (0.02 * Math.sin(f * 0.11) + 0.008 * Math.sin(f * 0.043 + 1.3));
+  pos[1] += hh * (0.015 * Math.sin(f * 0.083 + 1.7) + 0.006 * Math.sin(f * 0.031));
+  target[0] += hh * 0.012 * Math.sin(f * 0.07 + 0.6); target[1] += hh * 0.01 * Math.sin(f * 0.09 + 0.4);
+  const whipKick = seg.kind === "whip" ? 2.4 * Math.sin(u * Math.PI) : 0;
   return { pos, target,
-    fov: clampRange(splineAt(kf, SHOT_LIST.map((s) => s.fov), f, 0.8), 42, 60),
-    roll: splineAt(kf, SHOT_LIST.map((s) => s.roll), f, 0.82) + 0.3 * Math.sin(f * 0.05) };
+    fov: clampRange(lerp(seg.from.fov, seg.to.fov, t), 42, 60),
+    roll: lerp(seg.from.roll, seg.to.roll, t) + whipKick + 0.3 * Math.sin(f * 0.05),
+    focus: lerp(seg.from.focus ?? 6, seg.to.focus ?? 6, t), handheld: hh };
 };
 
 /** Hero promo shelf: dominantly empty, only the 2 boxes (QA parent). */
