@@ -407,8 +407,10 @@ export const rakaSquash4 = (F: number) => clampRange(1
 export const rakaHairLag4 = (F: number) => clampRange(
   0.08 * Math.sin(F * 0.3) * seg(F, 60, 90) * (1 - seg(F, 140, 180))
   + 0.05 * Math.sin(F * 0.2 + 1) * seg(F, 240, 290), -0.2, 0.2);
-const FACE_TEARY: Face = { eyes: "moon", lid: 0.4, mouth: "smile", mouthScale: 0.78,
-  brows: { ang: 0.2, height: 0.07 }, eyesY: 0.035 };
+// menahan tangis sambil tersenyum kecil: kelopak agak berat, alis dalam
+// terangkat (sedih), senyum mungil — bukan wajah tertawa
+const FACE_TEARY: Face = { eyes: "moon", lid: 0.34, mouth: "smile", mouthScale: 0.7,
+  brows: { ang: 0.3, height: 0.09 }, eyesY: 0.035 };
 function rakaFace4(F: number): Face {
   let face = faceChange(FACES.flat, { eyes: "O", mouth: "o", mouthOpen: 0.5, brows: { ang: 0.25, height: 0.08 }, eyesY: 0.02 }, seg(F, 50, 64));
   face = faceChange(face, FACES.flat, seg(F, 86, 112));            // fokus membaca

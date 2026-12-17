@@ -621,23 +621,38 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     new THREE.MeshBasicMaterial({ map: speechTex(SPEECH.lines[0], SPEECH.lines[1]), transparent: true, toneMapped: false }), 0, 0, 0, Math.PI);
 
 
-  // mata berkaca: kilau air mata di bawah kedua mata + satu tetes meluncur pipi
+  // mata berkaca realistis (revisi Falken: nangis kurang realistis):
+  // BUKAN tetes biru kartun — garis air (meniscus) tipis menggenang di
+  // kelopak bawah, kelopak basah kemerahan samar, titik kilau kecil di
+  // mata, manik mungil di sudut dalam, dan satu jejak air sangat tipis
+  // yang turun pelan di pipi lalu memudar.
   const tears = new THREE.Group(); tears.visible = false; g.add(tears);
   const tearMats: THREE.MeshBasicMaterial[] = [];
+  const tearPart = (color: string, base: number, r: number,
+    sx: number, sy: number, x: number, y: number, z = 0, order = 20) => {
+    const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, depthTest: false });
+    m.userData.base = base; tearMats.push(m);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m);
+    mesh.scale.set(sx, sy, 0.22); mesh.position.set(x, y, z); mesh.renderOrder = order; tears.add(mesh);
+    return mesh;
+  };
   for (const dx of [-0.075, 0.075]) {
-    const m = new THREE.MeshBasicMaterial({ color: "#5ea9dd", transparent: true, opacity: 0, depthWrite: false, depthTest: false });
-    tearMats.push(m);
-    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.019, 12, 10), m);
-    drop.scale.set(0.85, 1.25, 0.4); drop.position.set(dx, -0.032, 0); drop.renderOrder = 20; tears.add(drop);
-    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8),
-      new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
-    tearMats.push(shine.material as THREE.MeshBasicMaterial);
-    shine.position.set(dx + 0.014, -0.004, -0.014); shine.renderOrder = 21; tears.add(shine);
+    const inner = dx < 0 ? 1 : -1; // arah hidung
+    // genangan tipis di garis kelopak bawah (paling terbaca sebagai berkaca)
+    tearPart("#eaf6fc", 0.68, 0.014, 2.05, 0.34, dx, -0.018, -0.002);
+    // tepi gelap tipis di bawah genangan supaya garis air terbaca di kulit pucat
+    tearPart("#7fa8bc", 0.34, 0.013, 1.9, 0.20, dx, -0.027, -0.001);
+    // kelopak bawah basah: sheen kulit kemerahan sangat samar di bawahnya
+    tearPart("#eec3ae", 0.28, 0.013, 1.75, 0.24, dx, -0.029, 0.001);
+    // titik kilau mungil di permukaan mata
+    tearPart("#ffffff", 0.9, 0.005, 1, 1, dx + 0.017, -0.005, -0.012, 21);
+    // manik air mungil di sudut dalam mata, belum jatuh
+    tearPart("#e8f4fb", 0.72, 0.007, 0.95, 0.72, dx + inner * 0.030, -0.021, -0.004, 21);
   }
-  const slideMat = new THREE.MeshBasicMaterial({ color: "#5ea9dd", transparent: true, opacity: 0, depthWrite: false, depthTest: false });
-  tearMats.push(slideMat);
-  const slide = new THREE.Mesh(new THREE.SphereGeometry(0.017, 12, 10), slideMat);
-  slide.scale.set(0.7, 1.9, 0.4); slide.position.set(0.082, -0.03, 0.004); slide.name = "slide"; slide.renderOrder = 20; tears.add(slide);
+  // satu jejak tipis turun pelan (bukan tetes): lebar ~1/3 versi lama,
+  // hampir bening, memudar sebelum mencapai mulut
+  const slide = tearPart("#e4f1f9", 0.38, 0.009, 0.34, 2.5, 0.066, -0.038, 0.002);
+  slide.name = "slide";
   // cahaya layar HP menyala di sofa (glow + light, layar sendiri tengkurap)
   const phoneGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: "#bfe0ff",
     blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
@@ -795,15 +810,24 @@ const Inner: React.FC<{ mode: "b4" | "story" }> = () => {
     (d.phoneGlow.material as THREE.SpriteMaterial).opacity = 0.55 * ph.glow;
     d.phoneLight.position.set(ph.pos[0], ph.pos[1] + 0.22, ph.pos[2] - 0.1);
     d.phoneLight.intensity = 1.5 * ph.glow + 0.55 * ph.screen;
-    // mata berkaca: muncul saat membaca lama, menguat di close-up akhir;
-    // satu tetes meluncur pipi kanan pelan (f272-345)
+    // mata berkaca realistis: genangan kelopak menguat perlahan di
+    // close-up akhir; jejak tipis turun sangat pelan lalu memudar
     const segL = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (F - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const tearK = segL(268, 302); // hanya saat kamera kembali ke depan: air mata menempel wajah, tidak melayang di POV
+    const tearK = segL(262, 308); // hanya saat kamera kembali ke depan: menempel wajah, tidak melayang di POV
     d.tears.visible = tearK > 0.01;
     d.tears.position.set(0.008 * Math.sin(F * 0.06), 1.12 + 0.006 * Math.sin(F * 0.09), 0.62);
-    d.tearMats.forEach((m, i) => { m.opacity = tearK * (i === 4 ? 0.5 * segL(272, 300) : i % 2 ? 0.9 : 0.55); });
+    // getar halus permukaan air (menahan tangis), bukan goyangan kartun
+    d.tears.scale.set(1, 1 + 0.035 * Math.sin(F * 0.55) * tearK, 1);
+    const last = d.tearMats.length - 1;
+    d.tearMats.forEach((m, i) => {
+      const base = (m.userData.base as number) ?? 0.4;
+      // jejak pipi: muncul lambat, memudar di akhir (tidak sampai mulut)
+      m.opacity = i === last
+        ? tearK * base * segL(292, 322) * (1 - 0.65 * segL(338, 359))
+        : tearK * base;
+    });
     const slide = d.tears.getObjectByName("slide");
-    if (slide) slide.position.y = -0.03 - 0.055 * segL(272, 345);
+    if (slide) slide.position.y = -0.038 - 0.034 * segL(292, 352);
     charList = [{ cast: CAST.raka, pose: rakaPose4(F), squash: rakaSquash4(F), hairLag: rakaHairLag4(F) }];
   }
   // rack-focus cue: as focus pulls near (shelf -> Raka), foreground
