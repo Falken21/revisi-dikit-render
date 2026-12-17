@@ -295,7 +295,7 @@ type Dyn = {
   speech: THREE.Group; phoneScreenMat: THREE.MeshBasicMaterial;
   pennants: THREE.Mesh[]; bag: THREE.Group; cafe: THREE.Group; stringLights: THREE.Group;
   cafeChairs: THREE.Group[]; doorFrame: THREE.Object3D; gudangSign: THREE.Object3D;
-  poster: THREE.Group; homeSign: THREE.Object3D;
+  poster: THREE.Group; homeSign: THREE.Object3D; gudangInterior: THREE.Group;
 };
 
 function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
@@ -320,6 +320,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     box(g, w, h, 0.18, pbr(wallSet, Math.max(0.7, w * 0.42), Math.max(0.7, h * 0.42), "#f6ecd9", 0.94, 0.4), x, y, 3.05);
   seg(11, 1.35, 0, 0.675); seg(11, 2.5, 0, 5.35);
   seg(2.5, 2.75, -4.25, 2.725); seg(4.35, 2.75, -0.05, 2.725); seg(1.55, 2.75, 4.72, 2.725);
+  seg(0.87, 2.75, 3.52, 2.725); seg(1.5, 1.38, 2.5, 3.41); // tutup celah langit di sekitar pintu
   // window left: view, mullions, blinds, sill
   plane(g, 1.75, 2.6, new THREE.MeshBasicMaterial({ map: windowTex(), color: "#e8e2d4" }), -2.15, 2.72, 3.12, Math.PI);
   box(g, 1.95, 2.8, 0.1, std("#5d4630", 0.7), -2.15, 2.72, 3.0).castShadow = false;
@@ -397,8 +398,9 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   box(gudang, 1.3, 2.75, 0.1, std("#171310", 1), 2.5, 1.375, 3.55).castShadow = false;
   box(gudang, 0.1, 2.75, 0.7, std("#241c16", 1), 1.88, 1.375, 3.2).castShadow = false;
   box(gudang, 0.1, 2.75, 0.7, std("#241c16", 1), 3.12, 1.375, 3.2).castShadow = false;
-  cardboardStack(gudang, 2.72, 3.28, 5, 0.92, 0.1); // faint inside, samar in B1
-  cardboardStack(gudang, 2.18, 3.38, 3, 0.85, -0.15);
+  const gudangInterior = new THREE.Group(); gudang.add(gudangInterior);
+  cardboardStack(gudangInterior, 2.72, 3.28, 5, 0.92, 0.1); // faint inside kafe; hilang di rumah
+  cardboardStack(gudangInterior, 2.18, 3.38, 3, 0.85, -0.15);
   const doorFrame = box(gudang, 1.42, 2.9, 0.14, std("#5d4630", 0.75), 2.5, 1.45, 2.96); // slab kafe; disembunyikan saat pintu rumah terbuka
   doorFrame.castShadow = false;
   const doorPivot = new THREE.Group(); doorPivot.position.set(1.92, 0, 2.9); gudang.add(doorPivot);
@@ -599,7 +601,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     if (wp.z > 2.55) mm.castShadow = false;
   });
   return { group: g, dyn: { boards, storyBoard, storyBoardMats, boxes, doorPivot, stacks,
-    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats, pennants, bag, speech, phoneScreenMat, cafe, stringLights, cafeChairs, doorFrame, gudangSign, poster, homeSign } };
+    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats, pennants, bag, speech, phoneScreenMat, cafe, stringLights, cafeChairs, doorFrame, gudangSign, poster, homeSign, gudangInterior } };
 }
 
 function addCharacter(chars: THREE.Group, cast: CastMember, pose: Pose3, env: Env,
@@ -718,6 +720,7 @@ const Inner: React.FC<{ mode: "b3" | "story" }> = () => {
     d.pendants.forEach((pd) => { pd.visible = F < 292; });
     d.poster.visible = F < 292; d.gudangSign.visible = F < 292;
     d.doorFrame.visible = F < 292; // pintu rumah terbuka: slab penghalang hilang
+    d.gudangInterior.visible = F < 292; // kotak GUDANG tidak ikut ke rumah
     // transisi drone aerial: cahaya meredup saat naik orbit, set berganti di
     // titik tergelap (292), lalu drone dive mengikuti Raka masuk rumah
     const dipT = Math.min(1, Math.max(0, (F - 272) / 40));
