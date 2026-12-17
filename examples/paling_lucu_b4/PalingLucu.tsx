@@ -167,14 +167,14 @@ const messageTex = () => canvasTex(512, 960, (x) => {
   x.fillStyle = "#182229"; x.beginPath(); x.roundRect(196, 152, 120, 46, 23); x.fill();
   x.fillStyle = "#8696a0"; x.textAlign = "center"; x.font = "700 28px Arial"; x.fillText("HARI INI", 256, 176);
   // gelembung pesan masuk: teks besar utuh terbaca saat zoom POV
-  x.fillStyle = "#202c33"; x.beginPath(); x.roundRect(28, 248, 436, 318, 30); x.fill();
+  x.fillStyle = "#202c33"; x.beginPath(); x.roundRect(28, 218, 436, 318, 30); x.fill();
   x.beginPath(); x.moveTo(28, 290); x.lineTo(4, 262); x.lineTo(28, 330); x.closePath(); x.fill();
   x.fillStyle = "#e9edef"; x.textAlign = "left"; x.font = "700 63px Arial";
-  x.fillText("Rak, kamu", 58, 332);
-  x.fillText("apa kabar?", 58, 412);
-  x.font = "700 63px Arial"; x.fillText("Serius nanya.", 58, 512);
+  x.fillText("Rak, kamu", 58, 302);
+  x.fillText("apa kabar?", 58, 382);
+  x.font = "700 63px Arial"; x.fillText("Serius nanya.", 58, 482);
   x.fillStyle = "#8696a0"; x.textAlign = "right"; x.font = "600 30px Arial";
-  x.fillText("23.47", 434, 540);
+  x.fillText("23.47", 434, 512);
   x.fillStyle = "#1f2c34"; x.beginPath(); x.roundRect(28, 852, 380, 72, 36); x.fill();
   x.fillStyle = "#8696a0"; x.textAlign = "left"; x.font = "600 34px Arial";
   x.fillText("Ketik pesan", 58, 890);
@@ -471,6 +471,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   cyl(home, 0.15, 0.22, 0.32, new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffca66", emissiveIntensity: 0.85, roughness: 0.7 }), -1.62, 1.48, 1.42);
   const lampGlow = new THREE.PointLight("#ffc98a", 0.7, 5.5, 1.8); lampGlow.position.set(-1.62, 1.42, 1.3); home.add(lampGlow);
   plant(home, -2.55, -0.55, 1.05);
+  box(home, 15, 7.5, 0.18, std("#141a26", 1), 0, 3.2, -6.4).castShadow = false; // dinding jauh gelap (anti langit di POV)
   // label pintu rumah di atas pintu masuk
   const homeSign = plane(home, 0.92, 0.3, new THREE.MeshStandardMaterial({ map: canvasTex(640, 210, (x) => {
     x.fillStyle = "#26355e"; x.beginPath(); x.roundRect(6, 6, 628, 198, 28); x.fill();
@@ -778,7 +779,7 @@ const Inner: React.FC<{ mode: "b4" | "story" }> = () => {
     d.bag.visible = false;
     for (const b of Object.values(d.boards)) b.visible = false; // tanpa papan/CTA menutupi wajah akhir
     gl.toneMappingExposure = 0.66;
-    (d.dust.material as THREE.PointsMaterial).opacity = 0.14;
+    (d.dust.material as THREE.PointsMaterial).opacity = 0.07;
     W.L.light.sun.intensity = 0.28; W.L.light.sky.intensity = 0.14;
     scene.background = new THREE.Color("#0d1420");
     if (scene.fog) scene.fog.color.set("#0d1420");
