@@ -48,6 +48,7 @@ const dl = (turn: number, right: number, up: number, front: number): V3 => local
 export interface PoseSpec {
   x: number; z: number; turn: number; hipsY?: number; // metres x/z, rad, D hipsY
   handR: V3; handL: V3; // local [right, up, front] D from hips
+  hipsDX?: number; hipsDZ?: number; // D: weight shift of hips OVER planted feet
   headTurn?: number; tilt?: number; dy?: number; face: Face;
   walkPhase?: number; walkAmp?: number; coat?: number; breathePhase?: number;
 }
@@ -56,7 +57,7 @@ export interface PoseSpec {
 export function makePose(s: PoseSpec): Pose3 {
   const xD = s.x / D_SCALE, zD = s.z / D_SCALE;
   const breathe = Math.sin((s.breathePhase ?? 0) * 0.11) * 0.009;
-  const hips: V3 = [xD, (s.hipsY ?? 1.1) + breathe, zD];
+  const hips: V3 = [xD + (s.hipsDX ?? 0), (s.hipsY ?? 1.1) + breathe, zD + (s.hipsDZ ?? 0)];
   const amp = s.walkAmp ?? 0, ph = s.walkPhase ?? 0;
   const front: V3 = [Math.sin(s.turn), 0, Math.cos(s.turn)];
   const foot = (side: 1 | -1, phase: number) => {
@@ -109,6 +110,50 @@ export const rakaSpeed = (F: number) => {
   const a = rakaPos(Math.max(0, F - 2)), b = rakaPos(Math.min(FRAMES - 1, F + 2));
   return Math.hypot(b[0] - a[0], b[1] - a[1]) / 4 / D_SCALE; // D/frame
 };
+
+/** Damped spring after an accent (overshoot -> settle, kucing pattern). */
+const spring = (F: number, at: number, amp: number, freq = 0.5, decay = 15) =>
+  F < at ? 0 : amp * Math.exp(-(F - at) / decay) * Math.sin((F - at) * freq);
+/** Anticipation dip/bulge just BEFORE an accent (gaussian wind-back). */
+const antic = (F: number, at: number, amp: number, width = 8) =>
+  amp * Math.exp(-Math.pow(F - at, 2) / (2 * width * width));
+export interface RakaDynamics {
+  vx: number; vz: number; speed: number; squash: number;
+  handLag: number; headLag: number; headBob: number; hairLag: number;
+  bagSwing: number; bagBob: number; weightShift: number;
+}
+/** Secondary dynamics from Raka's REAL spline velocity (follow-through):
+ *  hands/hair/bag trail the travel, body squashes on landings and
+ *  stretches on the panic jump + grab lift, weight shifts while standing. */
+export const rakaDynamics = (F: number): RakaDynamics => {
+  const f = clampRange(F, 0, FRAMES - 1);
+  const a = rakaPos(Math.max(0, f - 3)), b = rakaPos(Math.min(FRAMES - 1, f + 3));
+  const vx = (b[0] - a[0]) / 6, vz = (b[1] - a[1]) / 6;
+  const speed = Math.hypot(vx, vz);
+  const hipsVel = (sp(K.hipsY, Math.min(FRAMES - 1, f + 3), 0.9) - sp(K.hipsY, Math.max(0, f - 3), 0.9)) / 6;
+  const squash = clampRange(1
+    + hipsVel * 1.15                                   // stretch rising, squash falling
+    - antic(f, 284, 0.055, 7) - antic(f, 378, 0.05, 8) // crouch anticipation
+    + spring(f, 98, -0.045, 0.55, 13)                  // stop landing
+    + spring(f, 326, -0.075, 0.5, 16)                  // panic-jump landing
+    + spring(f, 416, -0.05, 0.5, 15)                   // grab settle
+    + 0.012 * Math.sin(f * 0.11), 0.86, 1.12);         // breathing
+  return { vx, vz, speed, squash,
+    handLag: clampRange(-vx * 2.6 - vz * 1.2, -0.16, 0.16),
+    headLag: clampRange(-vx * 1.8, -0.14, 0.14),
+    headBob: clampRange(hipsVel * 0.5, -0.06, 0.06) + spring(f, 326, 0.035, 0.5, 14),
+    hairLag: clampRange(-vx * 5.2 - hipsVel * 0.8, -0.34, 0.34),
+    bagSwing: clampRange(-vx * 4.2, -0.5, 0.5) + 0.16 * Math.sin(f * 0.16) * clampRange(speed * 26, 0.15, 1)
+      + spring(f, 98, 0.3, 0.42, 20) + spring(f, 326, 0.22, 0.42, 18),
+    bagBob: clampRange(-hipsVel * 0.9, -0.12, 0.12) + 0.02 * Math.sin(f * 0.21),
+    weightShift: clampRange(1 - speed * 22, 0, 1) * Math.sin(f * 0.045) * 0.035 };
+};
+/** Squash for the supporting cast (breathing + counting bob / peek spring). */
+export const penjualSquash = (F: number) =>
+  clampRange(1 + 0.014 * Math.sin(F * 0.11 + 1) + 0.02 * Math.sin(F * 0.55), 0.95, 1.05);
+export const karyawanSquash = (F: number) =>
+  clampRange(1 + spring(F, 436, -0.05, 0.5, 13) + 0.012 * Math.sin(F * 0.11 + 2), 0.9, 1.08);
+
 function rakaFace(F: number): Face {
   const blink = blinkAt(F, [40, 150, 240, 380]);
   let face = faceChange(FACES.neutral, FACES.surprise, seg(F, 70, 92));
@@ -122,34 +167,54 @@ export function rakaPose(F: number): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
   const [x, z] = rakaPos(f);
   const speed = rakaSpeed(f);
+  const dyn = rakaDynamics(f);
   const amp = clampRange((speed - 0.004) * 6.5, 0, 0.24); // deadzone: standing = soles planted
-  // secondary: hands lag the travel, coat trails, head bobs on accents
-  const lag = clampRange(-speed * 1.6, -0.12, 0.12);
+  const standing = clampRange(1 - speed * 22, 0, 1);
+  // anticipation: crouch dips before panic jump / grab; overshoot springs
+  // after stop / landing / grab — body never just arrives and freezes
+  const hipsDip = -antic(f, 284, 0.07, 7) - antic(f, 378, 0.06, 8) - antic(f, 84, 0.035, 6)
+    + spring(f, 98, 0.035, 0.55, 13) + spring(f, 326, 0.05, 0.5, 16) + spring(f, 416, 0.04, 0.5, 15);
+  // living hands: asymmetric micro-motion + follow-through lag + accent springs
+  const microR: V3 = [0.028 * Math.sin(f * 0.13 + 1), 0.035 * Math.sin(f * 0.17), 0.025 * Math.sin(f * 0.09 + 2)];
+  const microL: V3 = [0.028 * Math.sin(f * 0.11 + 3), 0.035 * Math.sin(f * 0.15 + 1.4), 0.025 * Math.sin(f * 0.1)];
+  const handSpring = spring(f, 98, 0.09, 0.5, 14) + spring(f, 326, 0.11, 0.48, 16) + spring(f, 416, 0.07, 0.5, 14);
   return makePose({
-    x, z, turn: sp(K.turn, f, 0.85), hipsY: sp(K.hipsY, f, 0.9),
-    handR: [sp(K.hrx, f, 0.8), sp(K.hry, f, 0.8), sp(K.hrz, f, 0.8) + lag],
-    handL: [sp(K.hlx, f, 0.8), sp(K.hly, f, 0.8), sp(K.hlz, f, 0.8) + lag],
-    headTurn: sp(K.head, f, 0.85), tilt: sp(K.tilt, f, 0.85),
-    dy: 0.02 * Math.sin(f * 0.14) + 0.05 * seg(f, 284, 304) * (1 - seg(f, 304, 326)),
+    x, z, turn: sp(K.turn, f, 0.85), hipsY: sp(K.hipsY, f, 0.9) + hipsDip,
+    hipsDX: dyn.weightShift + spring(f, 98, 0.03, 0.5, 14),
+    hipsDZ: standing * 0.02 * Math.sin(f * 0.037 + 1) + antic(f, 378, 0.03, 8),
+    handR: [sp(K.hrx, f, 0.8) + microR[0], sp(K.hry, f, 0.8) + microR[1] + handSpring,
+      sp(K.hrz, f, 0.8) + dyn.handLag + microR[2]],
+    handL: [sp(K.hlx, f, 0.8) + microL[0], sp(K.hly, f, 0.8) + microL[1] + handSpring * 0.85,
+      sp(K.hlz, f, 0.8) + dyn.handLag * 1.15 + microL[2]],
+    headTurn: sp(K.head, f, 0.85) + dyn.headLag + 0.03 * Math.sin(f * 0.07),
+    tilt: sp(K.tilt, f, 0.85) + dyn.weightShift * 1.4 + spring(f, 326, 0.06, 0.5, 14),
+    dy: 0.02 * Math.sin(f * 0.14) + dyn.headBob
+      + 0.05 * seg(f, 284, 304) * (1 - seg(f, 304, 326)),
     face: rakaFace(f), walkPhase: PHASE[Math.floor(f)], walkAmp: amp,
-    coat: clampRange(-speed * 6, -0.7, 0.7) + 0.08 * Math.sin(f * 0.09),
+    coat: clampRange(-speed * 6, -0.7, 0.7) + 0.08 * Math.sin(f * 0.09) + dyn.bagSwing * 0.25,
     breathePhase: f,
   });
 }
 /** Penjual behind the kasir, counting money, smug smile (Bagian 1 + story). */
 export function penjualPose(F: number, x = -1.92, z = 1.5): Pose3 {
-  const count = Math.sin(F * 0.55);
-  return makePose({ x, z, turn: Math.PI + 0.3, hipsY: 1.1,
-    handR: [0.34, 0.32 + 0.07 * count, 0.55], handL: [-0.3, 0.3 - 0.07 * count, 0.55],
-    headTurn: Math.PI + 0.15, tilt: 0.06 * Math.sin(F * 0.07),
+  const count = Math.sin(F * 0.55), count2 = Math.sin(F * 0.55 + 1.9);
+  return makePose({ x, z, turn: Math.PI + 0.3 + 0.05 * Math.sin(F * 0.05), hipsY: 1.1 + 0.012 * Math.sin(F * 0.55),
+    hipsDX: 0.03 * Math.sin(F * 0.045 + 2), hipsDZ: 0.015 * Math.sin(F * 0.037),
+    handR: [0.34 + 0.05 * count2, 0.32 + 0.1 * count, 0.55 + 0.04 * count],
+    handL: [-0.3 - 0.05 * count, 0.3 - 0.1 * count2, 0.55 - 0.04 * count2],
+    headTurn: Math.PI + 0.15 + 0.09 * Math.sin(F * 0.06 + 1), tilt: 0.08 * Math.sin(F * 0.07) + 0.03 * count,
+    dy: 0.015 * Math.sin(F * 0.55 + 0.8),
     face: { ...FACES.smug, blink: blinkAt(F, [60, 210, 360]) }, breathePhase: F + 30 });
 }
 /** Karyawan peeking from the gudang crack late in Bagian 1 (hook, samar). */
 export function karyawanPeekPose(F: number): Pose3 {
   const t = seg(F, 402, 436);
-  return makePose({ x: mix(2.08, 1.84, t), z: 2.42, turn: Math.PI - 0.35, hipsY: 1.08,
-    handR: [0.42, 0.15, 0.4], handL: [-0.42, -0.1, 0.3],
-    headTurn: Math.PI - 0.2, face: { ...FACES.neutral, blink: blinkAt(F, [420]) }, breathePhase: F + 60 });
+  const over = spring(F, 436, 0.05, 0.5, 13); // peek overshoot-settle
+  return makePose({ x: mix(2.08, 1.84, t) - over, z: 2.42, turn: Math.PI - 0.35 + 0.06 * Math.sin(F * 0.08),
+    hipsY: 1.08 + 0.015 * Math.sin(F * 0.13), hipsDX: 0.02 * Math.sin(F * 0.05),
+    handR: [0.42, 0.15 + 0.05 * Math.sin(F * 0.17), 0.4], handL: [-0.42, -0.1 + 0.05 * Math.sin(F * 0.15 + 2), 0.3],
+    headTurn: Math.PI - 0.2 + 0.08 * Math.sin(F * 0.09), tilt: 0.1 * Math.sin(F * 0.07),
+    face: { ...FACES.neutral, blink: blinkAt(F, [420]) }, breathePhase: F + 60 });
 }
 export const karyawanVisibleB1 = (F: number) => F >= 402;
 
@@ -157,7 +222,10 @@ export const karyawanVisibleB1 = (F: number) => F >= 402;
  *  an overshoot bob and settle (secondary dynamics). */
 export function boxPosB1(F: number, i: number): [number, number, number] {
   const home = BOX_HOME[i];
-  if (F < GRAB_F) return [...home];
+  if (F < GRAB_F) { // anticipation tremble as hands close in (f378+)
+    const tr = antic(F, 392, 0.012, 10) * Math.sin(F * 0.9 + i * 2);
+    return [home[0] + tr, home[1] + Math.abs(tr) * 0.6, home[2]];
+  }
   const p = rakaPose(F);
   const hx = p.hips[0] * D_SCALE, hz = p.hips[2] * D_SCALE;
   const front: [number, number] = [Math.sin(p.turn), Math.cos(p.turn)];

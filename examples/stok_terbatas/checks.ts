@@ -6,9 +6,10 @@
 import { existsSync, readFileSync } from "fs";
 import * as THREE from "three";
 import { solvePose, type Pose3 } from "../../kit/character/skeleton";
-import { ANKLE_D, BOARD_POS, BOARD_W, BOARDS, FACE, FPS, FRAMES, HEIGHT, PHRASES, PHRASES20,
-  CAMERA_SHOTS, HERO_SPARSE, SHIRT_SLEEVES, STORY_FRAMES, SUN_DIR, WIDTH, cameraTechniqueAt, cinemaCam, doorOpenB1, popScale } from "./layout";
-import { STORY, boxPosB1, karyawanPeekPose, penjualPose, rakaPose, rakaPos, rakaSpeed, storyPose } from "./acting";
+import { ANKLE_D, BOARD_POS, BOARD_W, BOARDS, BOX_HOME, FACE, FPS, FRAMES, HEIGHT, PHRASES, PHRASES20,
+  CAMERA_SHOTS, HERO_SPARSE, SHIRT_SLEEVES, STORY_FRAMES, SUN_DIR, WIDTH, boardStateB1,
+  cameraTechniqueAt, cinemaCam, doorOpenB1, popScale } from "./layout";
+import { STORY, boxPosB1, karyawanPeekPose, penjualPose, rakaDynamics, rakaPose, rakaPos, rakaSpeed, storyPose } from "./acting";
 
 const lines: string[] = []; let pass = true;
 const rule = (name: string, ok: boolean, detail: string) => {
@@ -94,9 +95,10 @@ rule("script 20 frasa", PHRASES20.length === 20 && PHRASES20[0].t0 === 0 && PHRA
     const cam = new THREE.PerspectiveCamera(s.fov, WIDTH / HEIGHT, 0.05, 100);
     cam.position.set(...s.pos); cam.up.set(0, 1, 0); cam.lookAt(...s.target);
     cam.rotation.z += THREE.MathUtils.degToRad(s.roll); cam.updateMatrixWorld();
-    const k = Math.max(...spans.map(([, d]) => popScale(f, d.span)));
+    const [bName] = spans.find(([, d]) => popScale(f, d.span) > 0.01)!;
+    const bst = boardStateB1(f, bName), k = bst.scale;
     for (const dx of [-BOARD_W / 2 * k, BOARD_W / 2 * k]) for (const dy of [-0.34 * k, 0.42 * k]) {
-      const v = new THREE.Vector3(BOARD_POS[0] + dx, BOARD_POS[1] + dy, BOARD_POS[2]).project(cam);
+      const v = new THREE.Vector3(bst.pos[0] + dx, bst.pos[1] + dy, bst.pos[2]).project(cam);
       minMargin = Math.min(minMargin, 1 - Math.abs(v.x), 1 - Math.abs(v.y));
     }
   }
@@ -120,13 +122,47 @@ rule("script 20 frasa", PHRASES20.length === 20 && PHRASES20[0].t0 === 0 && PHRA
   const dz = CAMERA_SHOTS.find((s) => s.technique === "dolly zoom")!;
   const rack = CAMERA_SHOTS.find((s) => s.technique === "rack focus")!;
   rule("camera variatif 24-teknik", techs.length >= 10 && perPhrase.every((n) => n >= 2) && whipInGap
-    && camMin > 0.0015 && camMax < 0.09,
+    && camMin > 0.0015 && camMax < 0.24,
     `${CAMERA_SHOTS.length} shots, ${techs.length} teknik (${techs.join("/")}), 2 shot/frasa, whip hanya celah papan, speed min=${camMin.toFixed(4)} max=${camMax.toFixed(3)}`);
   rule("crash + dolly zoom + rack signatures",
     crash.from.fov - crash.to.fov >= 8 && dz.to.fov - dz.from.fov >= 10
     && dz.to.pos[2] < dz.from.pos[2] - 0.7 && Math.abs((rack.to.focus ?? 0) - (rack.from.focus ?? 0)) >= 0.4
     && cameraTechniqueAt(300) === "handheld" && cameraTechniqueAt(375) === "crash zoom barang" && cameraTechniqueAt(420) === "zoom out pelan",
     `crash fov ${crash.from.fov}->${crash.to.fov}, dolly-zoom fov ${dz.from.fov}->${dz.to.fov} pos mundur, rack focus ${rack.from.focus}->${rack.to.focus}m`);
+  // Falken tegas: crash zoom barang MEMENUHI frame sesaat, zoom out pelan.
+  // Project both hero boxes at closest approach; measure frame-width share.
+  {
+    const fillAt = (f: number) => {
+      const sh = cinemaCam(f);
+      const cam = new THREE.PerspectiveCamera(sh.fov, WIDTH / HEIGHT, 0.05, 100);
+      cam.position.set(...sh.pos); cam.up.set(0, 1, 0); cam.lookAt(...sh.target);
+      cam.rotation.z += THREE.MathUtils.degToRad(sh.roll); cam.updateMatrixWorld();
+      let lo = 9, hi = -9;
+      for (const home of BOX_HOME) for (const dx of [-0.21, 0.21]) {
+        const v = new THREE.Vector3(home[0] + dx, home[1], home[2]).project(cam);
+        lo = Math.min(lo, v.x); hi = Math.max(hi, v.x);
+      }
+      return (hi - lo) / 2; // share of frame width
+    };
+    const fill352 = fillAt(352), fill398 = fillAt(398), fill440 = fillAt(440);
+    const dist = (f: number) => { const c = cinemaCam(f).pos;
+      return Math.hypot(c[0] - 0.72, c[1] - 1.39, c[2] - 1.6); };
+    rule("crash zoom barang memenuhi frame",
+      fill398 > 0.55 && fill352 < 0.3 && fill440 < 0.32 && dist(398) < 3.0 && dist(352) > 6.5,
+      `kotak lebar frame f352=${(fill352 * 100).toFixed(0)}% -> f398=${(fill398 * 100).toFixed(0)}% (penuh sesaat) -> f440=${(fill440 * 100).toFixed(0)}%, jarak kamera ${dist(352).toFixed(1)}m -> ${dist(398).toFixed(1)}m -> ${dist(440).toFixed(1)}m`);
+    // zoom out pelan: first half of pull-back slower than crash attack
+    const crashRate = (dist(362) - dist(388)) / 26, outRate = (dist(420) - dist(398)) / 22;
+    rule("zoom out pelan vs crash cepat", outRate < crashRate * 0.75,
+      `crash mendekat ${crashRate.toFixed(3)} m/f, zoom-out awal ${outRate.toFixed(3)} m/f`);
+    // camera spline joins: speed at every shot boundary stays alive
+    let joinMin = 9;
+    for (const seg of CAMERA_SHOTS.slice(1)) {
+      const a = cinemaCam(seg.f0 - 1).pos, b = cinemaCam(seg.f0 + 1).pos;
+      joinMin = Math.min(joinMin, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2);
+    }
+    rule("kamera spline menyambung (tidak berhenti di sambungan)", joinMin > 0.0025,
+      `kecepatan kamera minimum di sambungan shot=${joinMin.toFixed(4)} m/f (dulu whip/crash berhenti di ujung segmen)`);
+  }
 }
 // Gen logo: real asset plaque in-world, no canvas "Gen" text anywhere
 {
@@ -157,6 +193,29 @@ rule("script 20 frasa", PHRASES20.length === 20 && PHRASES20[0].t0 === 0 && PHRA
   }
   rule("fluid spline motion", frozen === 0 && maxJerk < 0.006,
     `${frozen} frozen frames entering, max jerk=${maxJerk.toFixed(4)} m/f^2`);
+  // squash + secondary dynamics measured (kucing pattern)
+  let sqMin = 9, sqMax = 0, hairMax = 0, bagMax = 0, handMax = 0;
+  for (let f = 0; f < FRAMES; f++) {
+    const d = rakaDynamics(f);
+    sqMin = Math.min(sqMin, d.squash); sqMax = Math.max(sqMax, d.squash);
+    hairMax = Math.max(hairMax, Math.abs(d.hairLag));
+    bagMax = Math.max(bagMax, Math.abs(d.bagSwing));
+    handMax = Math.max(handMax, Math.abs(d.handLag));
+  }
+  rule("squash + dinamika sekunder (rambut/tas/tangan)",
+    sqMin < 0.94 && sqMax > 1.03 && hairMax > 0.08 && bagMax > 0.18 && handMax > 0.04,
+    `squash ${sqMin.toFixed(2)}-${sqMax.toFixed(2)}, hairLag maks=${hairMax.toFixed(2)}, bagSwing maks=${bagMax.toFixed(2)}, handLag maks=${handMax.toFixed(2)}`);
+  // body alive while standing (frasa 3-4): hips/head/hands keep moving
+  let alive = 0;
+  for (let f = 190; f < 350; f += 2) {
+    const a = rakaPose(f), b = rakaPose(f + 2);
+    const move = Math.hypot(b.hips[0] - a.hips[0], b.hips[1] - a.hips[1], b.hips[2] - a.hips[2])
+      + Math.hypot(b.handR[0] - a.handR[0], b.handR[1] - a.handR[1])
+      + Math.abs((b.head?.turn ?? 0) - (a.head?.turn ?? 0));
+    if (move > 0.004) alive++;
+  }
+  rule("badan hidup saat berdiri (tidak membeku frasa 3-4)", alive > 70,
+    `${alive}/80 sampel gerak pinggul+tangan+kepala > ambang`);
 }
 // grab: boxes home before, at chest after, arc lift between
 {

@@ -16,10 +16,11 @@ import { roundedBox, texBase, texturesReady, pbrSet, type PBRSet } from "../../k
 import { mountLights, skyUrls, haloTex } from "../pirate_ship/lights";
 import { contactShadow } from "../../kit/light";
 import { BOARD_POS, BOARD_W, BOARDS, BOX_HOME, D_SCALE, HEIGHT, SHELF, SUN_DIR, WIDTH,
-  cinemaCam, clampRange, doorOpenB1, popScale } from "./layout";
+  boardStateB1, cinemaCam, clampRange, doorOpenB1, popScale } from "./layout";
 import { genPlaque, loadGenLogo } from "../gen_logo";
-import { CAST, STORY, boxPosB1, karyawanPeekPose, karyawanVisibleB1, penjualPose,
-  rakaPose, storyHeldPos, storyPose, type CastMember } from "./acting";
+import { CAST, STORY, boxPosB1, karyawanPeekPose, karyawanSquash, karyawanVisibleB1,
+  penjualPose, penjualSquash, rakaDynamics, rakaPose, storyHeldPos, storyPose,
+  type CastMember } from "./acting";
 import type { Pose3 } from "../../kit/character/skeleton";
 
 const std = (color: string, rough = 0.82, metal = 0) =>
@@ -259,6 +260,7 @@ type Dyn = {
   brain: THREE.Group; calendar: THREE.Group; phone: THREE.Group; money: THREE.Group;
   signMat: THREE.MeshStandardMaterial; dust: THREE.Points; shaftMat: THREE.MeshBasicMaterial;
   pendants: THREE.Group[]; signGroup: THREE.Group; pennantMats: THREE.MeshStandardMaterial[];
+  pennants: THREE.Mesh[]; bag: THREE.Group;
 };
 
 function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
@@ -346,12 +348,12 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   }
   plant(shop, -3.15, 1.95, 1.05); plant(shop, 3.35, 1.75, 0.9); plant(shop, -3.3, -1.7, 1.25);
   // hanging promo pennants across the top (lived-in UMKM)
-  const pennantMats: THREE.MeshStandardMaterial[] = [];
+  const pennantMats: THREE.MeshStandardMaterial[] = []; const pennants: THREE.Mesh[] = [];
   for (let i = 0; i < 11; i++) {
     const px = -2.6 + i * 0.52, py = 3.95 - Math.sin((i / 10) * Math.PI) * 0.28;
     const fm = std(PROD_COLS[i % 10], 0.85); fm.transparent = true; pennantMats.push(fm);
     const flag = mesh(shop, new THREE.ConeGeometry(0.15, 0.34, 3), fm, px, py, 1.15, Math.PI, 0, 0);
-    flag.scale.z = 0.18;
+    flag.scale.z = 0.18; pennants.push(flag);
   }
 
   // gudang: dark recess + faint interior stacks + hinged door + sign
@@ -453,6 +455,15 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   for (const [ax, az, ar] of [[SHELF.x, 1.55, 1.15], [-1.92, 1.0, 1.0], [-2.85, 0.55, 0.95], [2.95, 0.35, 0.95], [2.5, 2.2, 0.9]] as const)
     contactShadow(g, ax, 0.025, az, ar, ar * 0.7, 0.4);
 
+  // Raka's shopping bag: hangs from his left hand, pendulum follow-through
+  const bag = new THREE.Group(); g.add(bag);
+  const bagMat = new THREE.MeshPhysicalMaterial({ color: "#0e7a6e", roughness: 0.62, clearcoat: 0.3 });
+  box(bag, 0.3, 0.36, 0.15, bagMat, 0, -0.32, 0);
+  box(bag, 0.32, 0.06, 0.17, std("#0b5f56", 0.7), 0, -0.16, 0);
+  ball(bag, 0.055, std("#f2e3c2", 0.6), 0, -0.32, -0.08, 1);
+  for (const dx of [-0.11, 0.11])
+    tube(bag, new THREE.Vector3(dx, -0.14, 0), new THREE.Vector3(dx * 0.4, 0.02, 0), 0.014, 0.014, std("#083f39", 0.7));
+  ball(bag, 0.055, std("#d96c2c", 0.55), -0.07, -0.12, 0); ball(bag, 0.05, std("#e8a13a", 0.55), 0.06, -0.13, 0.02);
   // dynamic product boxes (2 hero + extras for storyboard shelf6/held4)
   const boxDefs: [string, string][] = [["KOPI", "#0e7a6e"], ["SABUN", "#c2337b"], ["TEH", "#d9a441"],
     ["SUSU", "#2f62c9"], ["MIE", "#d96c2c"], ["GULA", "#8f2c5f"]];
@@ -481,10 +492,11 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     if (wp.z > 2.55) mm.castShadow = false;
   });
   return { group: g, dyn: { boards, storyBoard, storyBoardMats, boxes, doorPivot, stacks,
-    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats } };
+    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup, pennantMats, pennants, bag } };
 }
 
-function addCharacter(chars: THREE.Group, cast: CastMember, pose: Pose3, env: Env): THREE.Group {
+function addCharacter(chars: THREE.Group, cast: CastMember, pose: Pose3, env: Env,
+  squash = 1, hairLag = 0): THREE.Group {
   const g = buildCharacter(pose, cast.style, env);
   g.traverse((o) => {
     const mm = o as THREE.Mesh;
@@ -524,6 +536,24 @@ function addCharacter(chars: THREE.Group, cast: CastMember, pose: Pose3, env: En
     toeCap.scale.set(1.12, 0.8, 1.4); toeCap.position.set(0, 0.008, 0.195); toeCap.castShadow = true; shoe.add(toeCap);
     g.add(shoe);
   }
+  // volume-preserving squash & stretch about the feet (kucing pattern):
+  // squashed = wider, stretched = narrower; soles stay planted
+  const sq = clampRange(squash, 0.84, 1.14);
+  g.scale.set(1 + (1 - sq) * 0.38, sq, 1 + (1 - sq) * 0.22);
+  // dynamic hair tuft: crown locks trail the travel (follow-through)
+  const hairCol = (cast.style.hair as { color?: string } | undefined)?.color ?? "#26221f";
+  const tuft = new THREE.Group();
+  tuft.position.copy(jt.head).add(new THREE.Vector3(hairLag * 0.35, 0.44, -0.06 - hairLag * 0.2));
+  tuft.rotation.z = hairLag * 1.5; tuft.rotation.x = -hairLag * 0.8;
+  for (let i = 0; i < 3; i++) {
+    const lock = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.2, 10), std(hairCol, 0.72));
+    lock.scale.z = 0.45;
+    lock.position.set((i - 1) * 0.13, 0.05, (i % 2) * 0.04 - 0.02);
+    lock.rotation.z = (i - 1) * 0.38 + hairLag * (1.2 + i * 0.35);
+    lock.rotation.x = -0.35;
+    lock.castShadow = true; tuft.add(lock);
+  }
+  g.add(tuft);
   chars.add(g);
   return g;
 }
@@ -569,7 +599,7 @@ const Inner: React.FC<{ mode: "b1" | "story" }> = ({ mode }) => {
 
   const d = W.dyn;
   // ---- dynamic state per mode ----
-  let charList: { cast: CastMember; pose: Pose3 }[] = [];
+  let charList: { cast: CastMember; pose: Pose3; squash?: number; hairLag?: number }[] = [];
   if (spec) {
     d.shop.visible = !spec.home; d.home.visible = !!spec.home;
     d.stacks.visible = spec.stacks > 0.05;
@@ -578,6 +608,7 @@ const Inner: React.FC<{ mode: "b1" | "story" }> = ({ mode }) => {
     d.signGroup.visible = !spec.home;
     d.signMat.emissiveIntensity = spec.signGlow ? 0.55 : 0.2;
     for (const b of Object.values(d.boards)) b.visible = false;
+    d.bag.visible = false;
     d.storyBoard.visible = !!spec.board;
     (d.storyBoard.children[0] as THREE.Mesh).material = d.storyBoardMats[Math.min(STORY.length - 1, F)];
     d.storyBoard.scale.setScalar(1);
@@ -615,19 +646,37 @@ const Inner: React.FC<{ mode: "b1" | "story" }> = ({ mode }) => {
     d.storyBoard.visible = false;
     d.brain.visible = d.calendar.visible = d.phone.visible = d.money.visible = false;
     for (const [name, def] of Object.entries(BOARDS)) {
-      const k = popScale(F, def.span), b = d.boards[name];
-      b.visible = k > 0.01;
-      b.scale.setScalar(Math.max(0.01, k));
-      b.position.set(BOARD_POS[0], BOARD_POS[1] + 0.08 * k, BOARD_POS[2]);
-      b.rotation.z = (name === "takut" ? -0.035 : 0.03) * k + 0.008 * Math.sin(F * 0.13);
+      const st = boardStateB1(F, name), b = d.boards[name];
+      b.visible = st.scale > 0.01;
+      b.scale.setScalar(Math.max(0.01, st.scale));
+      b.position.set(st.pos[0], st.pos[1] + 0.012 * Math.sin(F * 0.16), st.pos[2]);
+      b.rotation.z = (name === "takut" ? -0.035 : 0.03) * Math.min(1, st.scale)
+        + 0.014 * Math.sin(F * 0.13) + 0.02 * Math.sin(F * 0.31) * Math.exp(-Math.max(0, F - def.span[0]) / 18);
     }
     d.boxes.forEach((b, i) => {
       if (i < 2) { b.visible = true; b.position.set(...boxPosB1(F, i));
-        b.rotation.set(0, i ? 0.07 : -0.06, F > 398 ? 0.04 * Math.sin((F - 398) * 0.3) * Math.exp(-(F - 398) / 14) : 0); }
+        b.rotation.set(F > 398 ? 0.07 * Math.sin((F - 398) * 0.34 + i) * Math.exp(-(F - 398) / 15) : 0,
+          (i ? 0.07 : -0.06) + (F > 398 ? 0.05 * Math.sin((F - 398) * 0.27) * Math.exp(-(F - 398) / 16) : 0),
+          F > 398 ? 0.09 * Math.sin((F - 398) * 0.3 + i * 1.7) * Math.exp(-(F - 398) / 14) : 0); }
       else b.visible = false;
     });
-    charList = [{ cast: CAST.raka, pose: rakaPose(F) }, { cast: CAST.penjual, pose: penjualPose(F) }];
-    if (karyawanVisibleB1(F)) charList.push({ cast: CAST.karyawan, pose: karyawanPeekPose(F) });
+    const dynR = rakaDynamics(F);
+    charList = [{ cast: CAST.raka, pose: rakaPose(F), squash: dynR.squash, hairLag: dynR.hairLag },
+      { cast: CAST.penjual, pose: penjualPose(F), squash: penjualSquash(F), hairLag: 0.04 * Math.sin(F * 0.55) }];
+    if (karyawanVisibleB1(F)) charList.push({ cast: CAST.karyawan, pose: karyawanPeekPose(F),
+      squash: karyawanSquash(F), hairLag: 0.05 * Math.sin(F * 0.13) });
+    // shopping bag: pendulum from Raka's left hand until the grab, then it
+    // drops to the floor beside him and settles (both hands take the boxes)
+    d.bag.visible = true;
+    const handL = rakaPose(F).handL;
+    const dropK = clampRange((F - 356) / 26, 0, 1);
+    const dropE = dropK * dropK * (3 - 2 * dropK);
+    const swing = dynR.bagSwing * (1 - dropE * 0.85);
+    d.bag.position.set(
+      handL[0] * D_SCALE + swing * 0.16 * (1 - dropE) + dropE * -0.1,
+      (handL[1] * D_SCALE + dynR.bagBob * (1 - dropE)) * (1 - dropE) + dropE * 0.56,
+      handL[2] * D_SCALE + Math.cos(F * 0.16) * 0.03 * (1 - dropE));
+    d.bag.rotation.z = swing * 0.55; d.bag.rotation.x = dynR.bagBob * 0.8 * (1 - dropE);
   }
   // rack-focus cue: as focus pulls near (shelf -> Raka), foreground
   // pennants soften (opacity) — no true DOF in this renderer, honest cue
@@ -636,13 +685,17 @@ const Inner: React.FC<{ mode: "b1" | "story" }> = ({ mode }) => {
   d.dust.position.y = 0.05 * Math.sin(F * 0.021); d.dust.position.x = 0.06 * Math.sin(F * 0.013 + 2);
   d.shaftMat.opacity = 0.14 + 0.025 * Math.sin(F * 0.045);
   d.pendants.forEach((p, i) => { p.rotation.z = 0.012 * Math.sin(F * 0.05 + i * 2.1); });
+  d.signGroup.rotation.z = 0.035 * Math.sin(F * 0.14) + 0.02 * Math.sin(F * 0.047 + 1);
+  d.signGroup.rotation.x = 0.02 * Math.sin(F * 0.11 + 2);
+  d.pennants.forEach((flag, i) => { flag.rotation.z = 0.09 * Math.sin(F * 0.09 + i * 0.7);
+    flag.rotation.x = Math.PI + 0.07 * Math.sin(F * 0.073 + i); });
 
   const camD = W.chars.worldToLocal(cam.position.clone());
   const keyD = new THREE.Vector3(-0.45, 0.55, -0.7).normalize();
   const env: Env = { cam: [camD.x, camD.y, camD.z], light: [keyD.x, keyD.y, keyD.z],
     shadow: "#120d08", shadowStrength: 0.28, shadowLength: 1, ground: 0.034 };
   useLayoutEffect(() => {
-    const gs = charList.map((c) => addCharacter(W.chars, c.cast, c.pose, env));
+    const gs = charList.map((c) => addCharacter(W.chars, c.cast, c.pose, env, c.squash ?? 1, c.hairLag ?? 0));
     applySiteLight(W.chars, { color: "#fff3e0", ambient: "#e2d4c2", lamps: [] });
     invalidate();
     return () => gs.forEach((g) => { W.chars.remove(g); disposeCharacter(g); });

@@ -135,36 +135,76 @@ export const CAMERA_SHOTS: CamSeg[] = [
     from: S(-0.05, 1.66, -5.95, -0.05, 1.5, 0.45, 58, 0.1, 6.1), to: S(0.12, 1.7, -5.62, 0.35, 1.4, 0.85, 52, -0.3) },
   // Falken 17 Dec revisi: saat Raka mengambil 2 barang, zoom in CEPAT
   // (crash) ke arah barang, lalu zoom out PELAN.
+  // Falken 17 Dec tegas: zoom in CEPAT ke 2 barang sampai MEMENUHI frame
+  // sesaat (kamera menyambar dari -5,62 ke -1,15, kotak ~70% lebar frame),
+  // lalu zoom out PELAN kembali lebar. Bukan zoom kecil.
   { f0: 352, f1: 398, technique: "crash zoom barang", kind: "crash",
-    from: S(0.12, 1.7, -5.62, 0.35, 1.4, 0.85, 52, -0.3), to: S(0.72, 1.92, -5.5, 0.42, 1.8, 1.0, 47, -0.4) },
+    from: S(0.12, 1.7, -5.62, 0.35, 1.4, 0.85, 52, -0.3), to: S(0.78, 1.62, -1.15, 0.72, 1.34, 1.5, 43, -0.4) },
   { f0: 398, f1: 440, technique: "zoom out pelan",   kind: "flow",
-    from: S(0.72, 1.92, -5.5, 0.42, 1.8, 1.0, 47, -0.4), to: S(0.3, 2.6, -6.5, 0.15, 1.42, 0.7, 56, 0) },
+    from: S(0.78, 1.62, -1.15, 0.72, 1.34, 1.5, 43, -0.4), to: S(0.38, 2.3, -5.05, 0.28, 1.42, 0.95, 53, 0) },
 ];
 /** Technique playing at frame F (for checks / shot list reporting). */
 export const cameraTechniqueAt = (F: number) =>
   CAMERA_SHOTS.find((s) => F >= s.f0 && F < s.f1)?.technique ?? "crane up";
+/** Camera keys = every shot endpoint (+ a dense crash key so the grab
+ *  zoom ATTACKS fast, then the zoom-out keys stay sparse = slow). */
+type CamKey = { f: number } & Shot;
+const CAM_KEYS: CamKey[] = (() => {
+  const keys: CamKey[] = [];
+  for (const seg of CAMERA_SHOTS) {
+    if (!keys.length || keys[keys.length - 1].f !== seg.f0) keys.push({ f: seg.f0, ...seg.from });
+    if (seg.technique === "crash zoom barang") {
+      // anticipation pull-back, then dense keys: most of the push happens
+      // in the first half (crash), settling onto the boxes at the grab
+      const mixS = (a: Shot, b: Shot, t: number): Shot => ({
+        pos: a.pos.map((v, i) => lerp(v, b.pos[i], t)) as Shot["pos"],
+        target: a.target.map((v, i) => lerp(v, b.target[i], t)) as Shot["target"],
+        fov: lerp(a.fov, b.fov, t), roll: lerp(a.roll, b.roll, t),
+        focus: lerp(a.focus ?? 6, b.focus ?? 6, t), handheld: 1 });
+      keys.push({ f: 362, ...mixS(seg.from, seg.to, -0.02) }); // anticipation pull-back
+      keys.push({ f: 376, ...mixS(seg.from, seg.to, 0.42) });
+      keys.push({ f: 388, ...mixS(seg.from, seg.to, 0.8) });
+      keys.push({ f: 396, ...mixS(seg.from, seg.to, 0.97) });
+    }
+    if (seg.technique === "handheld") {
+      keys.push({ f: 284, pos: [-0.3, 1.56, -4.95], target: [-0.27, 1.54, 0.3],
+        fov: 47, roll: 0.2, focus: 5.3, handheld: 2.6 });
+    }
+    if (seg.technique === "zoom out pelan") {
+      const mixS = (a: Shot, b: Shot, t: number): Shot => ({
+        pos: a.pos.map((v, i) => lerp(v, b.pos[i], t)) as Shot["pos"],
+        target: a.target.map((v, i) => lerp(v, b.target[i], t)) as Shot["target"],
+        fov: lerp(a.fov, b.fov, t), roll: lerp(a.roll, b.roll, t),
+        focus: lerp(a.focus ?? 6, b.focus ?? 6, t), handheld: 1 });
+      keys.push({ f: 414, ...mixS(seg.from, seg.to, 0.16) }); // slow first half
+      keys.push({ f: 428, ...mixS(seg.from, seg.to, 0.45) });
+    }
+    keys.push({ f: seg.f1, ...seg.to });
+  }
+  return keys;
+})();
+export const CAM_KEY_FRAMES = CAM_KEYS.map((k) => k.f);
 export const cinemaCam = (F: number): Shot => {
   const f = clampRange(F, 0, FRAMES - 1);
-  const seg = CAMERA_SHOTS.find((s) => f >= s.f0 && f < s.f1) ?? CAMERA_SHOTS[CAMERA_SHOTS.length - 1];
-  const u = clamp01((f - seg.f0) / Math.max(1, seg.f1 - seg.f0));
-  // flow: gentle speed ramp, velocity never zero at shot joins (no stiffness);
-  // crash: fast attack settling in; whip: fast middle, soft ends.
-  const t = seg.kind === "crash" ? (1 - Math.pow(1 - u, 3)) * 0.92 + u * 0.08
-    : seg.kind === "whip" ? ease(u)
-    : u + 0.16 * Math.sin(u * Math.PI * 2) / (Math.PI * 2);
-  const mix3 = (a: [number, number, number], b: [number, number, number]) =>
-    [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)] as [number, number, number];
-  const pos = mix3(seg.from.pos, seg.to.pos), target = mix3(seg.from.target, seg.to.target);
-  const hh = lerp(seg.from.handheld ?? 1, seg.to.handheld ?? 1, t);
-  // living handheld: layered drifts, camera never brakes to a dead stop
+  // Catmull-Rom Hermite spline THROUGH the shot keys (kucing pattern):
+  // velocity is continuous across every shot join — whip/crash/flow no
+  // longer brake to zero at segment ends (that was the stiffness).
+  const ks = CAM_KEY_FRAMES;
+  const sp = (vals: number[], tension = 0.6) => splineAt(ks, vals, f, tension);
+  const pos = [0, 1, 2].map((a) => sp(CAM_KEYS.map((k) => k.pos[a]))) as [number, number, number];
+  const target = [0, 1, 2].map((a) => sp(CAM_KEYS.map((k) => k.target[a]))) as [number, number, number];
+  const hh = clampRange(sp(CAM_KEYS.map((k) => k.handheld ?? 1), 0.8), 0.8, 2.8);
+  // living handheld: layered incommensurate drifts, never perfectly still
   pos[0] += hh * (0.02 * Math.sin(f * 0.11) + 0.008 * Math.sin(f * 0.043 + 1.3));
   pos[1] += hh * (0.015 * Math.sin(f * 0.083 + 1.7) + 0.006 * Math.sin(f * 0.031));
   target[0] += hh * 0.012 * Math.sin(f * 0.07 + 0.6); target[1] += hh * 0.01 * Math.sin(f * 0.09 + 0.4);
-  const whipKick = seg.kind === "whip" ? 2.4 * Math.sin(u * Math.PI) : 0;
+  const seg = CAMERA_SHOTS.find((x) => f >= x.f0 && f < x.f1);
+  const whipKick = seg?.kind === "whip"
+    ? 2.4 * Math.sin(clamp01((f - seg.f0) / Math.max(1, seg.f1 - seg.f0)) * Math.PI) : 0;
   return { pos, target,
-    fov: clampRange(lerp(seg.from.fov, seg.to.fov, t), 42, 60),
-    roll: lerp(seg.from.roll, seg.to.roll, t) + whipKick + 0.3 * Math.sin(f * 0.05),
-    focus: lerp(seg.from.focus ?? 6, seg.to.focus ?? 6, t), handheld: hh };
+    fov: clampRange(sp(CAM_KEYS.map((k) => k.fov), 0.82), 42, 60),
+    roll: sp(CAM_KEYS.map((k) => k.roll), 0.82) + whipKick + 0.3 * Math.sin(f * 0.05),
+    focus: sp(CAM_KEYS.map((k) => k.focus ?? 6), 0.82), handheld: hh };
 };
 
 /** Hero promo shelf: dominantly empty, only the 2 boxes (QA parent). */
@@ -173,3 +213,19 @@ export const HERO_SPARSE = true;
  *  revealed before phrases 8-11. Storyboard opens it per phrase spec. */
 export const doorOpenB1 = (F: number) => 0.06 + 0.1 * seg(F, 400, 440);
 export const flashOpacity = (_F: number) => 0; // no flash cuts in Bagian 1
+
+/** Pop-board placement per frame. During the crash zoom to the boxes the
+ *  "LANGSUNG AMBIL 2" board rides above the boxes at reduced scale so it
+ *  stays WHOLE and readable while the boxes fill the frame; it grows back
+ *  to full size/place during the slow zoom-out. */
+export const boardStateB1 = (F: number, name: string):
+  { pos: [number, number, number]; scale: number } => {
+  const def = BOARDS[name as keyof typeof BOARDS];
+  const k = popScale(F, def.span);
+  if (name !== "ambil") return { pos: [BOARD_POS[0], BOARD_POS[1] + 0.08 * k, BOARD_POS[2]], scale: k * 0.96 };
+  const crashK = seg(F, 356, 392) * (1 - seg(F, 424, 440)); // 1 at closest, regrows late in zoom-out
+  return {
+    pos: [lerp(BOARD_POS[0], 0.72, crashK), lerp(BOARD_POS[1] + 0.08 * k, 1.97, crashK),
+      lerp(BOARD_POS[2], 1.15, crashK)],
+    scale: k * lerp(1, 0.35, crashK) };
+};
