@@ -52,7 +52,7 @@ export function makePose(s: PoseSpec): Pose3 {
   const hips: V3 = [xD + (s.hipsDX ?? 0), (s.hipsY ?? 1.1) + breathe, zD + (s.hipsDZ ?? 0)];
   const foot = (side: 1 | -1) => {
     const base = s.seated
-      ? local([xD, 0.13, zD], s.turn, 0.3 * side, 0, 0.68)
+      ? local([xD, 0.1, zD], s.turn, 0.3 * side, 0, 0.66)
       : local([xD, ANKLE_D, zD], s.turn, 0.26 * side, 0, 0);
     return { p: base as V3, heading: s.turn - 0.12 * side, toe: 0 };
   };
@@ -158,7 +158,7 @@ export { mix };
 // ===== Bagian 2: SEMUA DUDUK menempel kursi, tertawa sambil duduk =====
 const KF2 = [0, 60, 105, 160, 215, 265, 330, 400, 455, 520, 599];
 const K2 = {
-  hipsY: [1.07, 1.11, 1.05, 1.04, 1.06, 1.05, 1.04, 1.04, 1.12, 1.08, 1.06],
+  hipsY: [0.75, 0.79, 0.74, 0.73, 0.75, 0.74, 0.73, 0.73, 0.8, 0.76, 0.74],
   turn:  [3.05, 3.2, 3.08, 3.12, 3.0, 3.15, 2.95, 3.05, 3.2, 3.08, 3.1],
   head:  [3.1, 3.3, 3.1, 3.12, 3.0, 3.18, 2.9, 3.02, 3.28, 3.12, 3.12],
   hrx:   [0.6, 0.85, 0.42, 0.4, 0.55, 0.7, 0.48, 0.46, 0.88, 0.62, 0.58],
@@ -193,7 +193,7 @@ export function rakaPose2(F: number): Pose3 {
   const mR = micro(1), mL = micro(3);
   return makePose({
     x: 0.03 * Math.sin(f * 0.07), z: 0.55, turn: sp2(K2.turn, f, 0.85), seated: true,
-    hipsY: sp2(K2.hipsY, f, 0.9) + 0.016 * Math.sin(f * 0.42) * laugh,
+    hipsY: sp2(K2.hipsY, f, 0.9) + 0.01 * Math.sin(f * 0.42) * laugh,
     hipsDX: 0.025 * Math.sin(f * 0.09) * laugh, hipsDZ: 0.014 * Math.sin(f * 0.07 + 1),
     handR: [sp2(K2.hrx, f, 0.8) + mR[0], sp2(K2.hry, f, 0.8) + mR[1], sp2(K2.hrz, f, 0.8) + mR[2]],
     handL: [sp2(K2.hlx, f, 0.8) + mL[0], sp2(K2.hly, f, 0.8) + mL[1], sp2(K2.hlz, f, 0.8) + mL[2]],
@@ -213,7 +213,7 @@ export function friendPose2(F: number, c: FriendCfg): Pose3 {
   return makePose({
     x: c.x + 0.025 * Math.sin(f * 0.08 + c.phase), z: c.z, seated: true,
     turn: c.turn + 0.09 * Math.sin(f * 0.09 + c.phase) + (c.x < 0 ? 0.22 : -0.22) * joke,
-    hipsY: 1.06 + 0.03 * c.amp * energy * Math.abs(laugh),
+    hipsY: 0.74 + 0.02 * c.amp * energy * Math.abs(laugh),
     hipsDX: 0.03 * Math.sin(f * c.freq * 0.5 + c.phase) * energy,
     hipsDZ: 0.016 * Math.sin(f * 0.07 + c.phase),
     handR: [0.55 + 0.28 * laugh2 * energy + 0.35 * point, 0.28 + 0.4 * Math.max(0, laugh) * energy + 0.3 * point, 0.55 + 0.3 * point],

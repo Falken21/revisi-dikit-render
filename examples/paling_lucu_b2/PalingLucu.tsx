@@ -461,21 +461,21 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   ball(bag, 0.055, std("#d96c2c", 0.55), -0.07, -0.12, 0); ball(bag, 0.05, std("#e8a13a", 0.55), 0.06, -0.13, 0.02);
   // cafe tongkrongan: round tables, stools, cups in front of the circle
   for (const [tx, tz, tr] of [[0, -0.25, 0.62], [-1.75, -0.75, 0.48], [1.8, -0.7, 0.48]] as const) {
-    cyl(g, tr, tr, 0.06, wood, tx, 0.78, tz);
-    cyl(g, 0.05, 0.07, 0.75, darkWood, tx, 0.38, tz);
+    cyl(g, tr, tr, 0.06, wood, tx, 0.6, tz);
+    cyl(g, 0.05, 0.07, 0.58, darkWood, tx, 0.3, tz);
     cyl(g, 0.3, 0.34, 0.05, darkWood, tx, 0.03, tz);
     for (let i = 0; i < 4; i++) {
       const a = i * 1.7 + tx;
-      cyl(g, 0.055, 0.045, 0.1, std(PROD_COLS[(i + 2) % 10], 0.4), tx + Math.cos(a) * tr * 0.55, 0.86, tz + Math.sin(a) * tr * 0.55);
-      cyl(g, 0.09, 0.09, 0.02, std("#f7f1e2", 0.7), tx + Math.cos(a) * tr * 0.55, 0.815, tz + Math.sin(a) * tr * 0.55);
+      cyl(g, 0.055, 0.045, 0.1, std(PROD_COLS[(i + 2) % 10], 0.4), tx + Math.cos(a) * tr * 0.55, 0.68, tz + Math.sin(a) * tr * 0.55);
+      cyl(g, 0.09, 0.09, 0.02, std("#f7f1e2", 0.7), tx + Math.cos(a) * tr * 0.55, 0.635, tz + Math.sin(a) * tr * 0.55);
     }
-    ball(g, 0.09, std("#d96c2c", 0.55), tx + 0.12, 0.88, tz - 0.08);
-    ball(g, 0.08, std("#e8a13a", 0.55), tx - 0.14, 0.87, tz + 0.1);
+    ball(g, 0.09, std("#d96c2c", 0.55), tx + 0.12, 0.7, tz - 0.08);
+    ball(g, 0.08, std("#e8a13a", 0.55), tx - 0.14, 0.69, tz + 0.1);
   }
   for (const [sx, sz] of [[-0.75, -0.35], [0.78, -0.3], [-1.35, 0.75], [1.4, 0.8], [-0.35, 1.05], [0.42, 1.08]] as const) {
-    cyl(g, 0.24, 0.24, 0.07, darkWood, sx, 0.52, sz);
+    cyl(g, 0.24, 0.24, 0.07, darkWood, sx, 0.34, sz);
     for (let i = 0; i < 3; i++) { const a = i * 2.1;
-      cyl(g, 0.025, 0.025, 0.52, std("#2c3038", 0.45, 0.5), sx + Math.cos(a) * 0.16, 0.26, sz + Math.sin(a) * 0.16); }
+      cyl(g, 0.025, 0.025, 0.34, std("#2c3038", 0.45, 0.5), sx + Math.cos(a) * 0.16, 0.17, sz + Math.sin(a) * 0.16); }
   }
   // string lights across the cafe
   for (let i = 0; i < 13; i++) {
@@ -486,13 +486,13 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   // KURSI ber-sandaran: semua duduk menempel ergonomis (seat 0.52, kaki lantai)
   const chairAt = (cx: number, cz: number, col: string) => {
     const ch = new THREE.Group(); ch.position.set(cx, 0, cz); g.add(ch);
-    box(ch, 0.58, 0.07, 0.54, std(col, 0.72), 0, 0.52, 0);                 // seat
-    box(ch, 0.56, 0.62, 0.07, std(col, 0.72), 0, 0.95, 0.27);              // backrest behind body
-    box(ch, 0.5, 0.1, 0.05, darkWood, 0, 1.28, 0.27);
+    box(ch, 0.58, 0.07, 0.5, std(col, 0.72), 0, 0.34, 0);                  // seat top 0.375 = hips hem
+    box(ch, 0.56, 0.62, 0.07, std(col, 0.72), 0, 0.72, 0.27);              // backrest behind body
+    box(ch, 0.5, 0.1, 0.05, darkWood, 0, 1.06, 0.27);
     for (const dx of [-0.24, 0.24]) for (const dz of [-0.22, 0.22])
-      cyl(ch, 0.028, 0.028, 0.52, darkWood, dx, 0.26, dz);
-    for (const dx of [-0.24, 0.24]) cyl(ch, 0.026, 0.026, 0.78, darkWood, dx, 0.9, 0.27);
-    box(ch, 0.52, 0.04, 0.04, darkWood, 0, 0.18, -0.22);                   // foot bar
+      cyl(ch, 0.028, 0.028, 0.34, darkWood, dx, 0.17, dz);
+    for (const dx of [-0.24, 0.24]) cyl(ch, 0.026, 0.026, 0.72, darkWood, dx, 0.68, 0.27);
+    box(ch, 0.52, 0.04, 0.04, darkWood, 0, 0.12, -0.22);                   // foot bar
     return ch;
   };
   chairAt(0, 0.58, "#0e7a6e");
@@ -646,7 +646,7 @@ const Inner: React.FC<{ mode: "b2" | "story" }> = () => {
     const segL = (a: number, b: number) => { const t = Math.min(1, Math.max(0, (F - a) / (b - a))); return t * t * (3 - 2 * t); };
     const lift = segL(78, 118), flip = segL(212, 240), down = segL(248, 292);
     const px = 0.42 + (0.24 - 0.42) * lift + (0.44 - 0.16) * down;
-    const py = 0.88 + (0.98 - 0.88) * lift + 0.1 * Math.sin(lift * Math.PI) + (0.88 - 0.98) * down;
+    const py = 0.7 + (0.82 - 0.7) * lift + 0.1 * Math.sin(lift * Math.PI) + (0.7 - 0.82) * down;
     const pz = -0.08 + (0.14 + 0.08) * lift + (-0.1 - 0.14) * down;
     d.phone.visible = F < 330;
     d.phone.position.set(px, py, pz);
