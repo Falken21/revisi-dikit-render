@@ -62,9 +62,9 @@ export const CAMERA_SHOTS: CamSeg[] = [
   { f0: 0, f1: 62, technique: "dolly depan sofa kamar gelap HP menyala", kind: "flow", from: S(0.45, 1.32, -3.75, 0, 0.85, 0.8, 50, 0.4, 4.6), to: S(-0.6, 1.18, -3.15, 0.1, 0.82, 0.75, 48, -0.5, 4.2) },
   { f0: 62, f1: 122, technique: "orbit depan ke samping Raka mengambil HP", kind: "flow", from: S(-0.6, 1.18, -3.15, 0.1, 0.82, 0.75, 48, -0.5, 4.2), to: S(2.65, 1.22, -1.55, 0.12, 0.8, 0.62, 46, 0.8, 3.2) },
   { f0: 122, f1: 168, technique: "truck samping profil membaca pesan", kind: "flow", from: S(2.65, 1.22, -1.55, 0.12, 0.8, 0.62, 46, 0.8, 3.2), to: S(2.8, 1.08, 0.62, 0.12, 0.76, 0.58, 44, 0.4, 2.9) },
-  { f0: 168, f1: 212, technique: "orbit samping ke POV bahu zoom pesan HP", kind: "crash", from: S(2.8, 1.08, 0.62, 0.12, 0.76, 0.58, 44, 0.4, 2.9), to: S(0.78, 1.02, 1.62, 0.1, 0.72, 0.56, 38, -0.4, 1.4) },
-  { f0: 212, f1: 238, technique: "dolly push pelan POV pesan terbaca utuh", kind: "flow", from: S(0.78, 1.02, 1.62, 0.1, 0.72, 0.56, 38, -0.4, 1.4), to: S(0.66, 0.99, 1.48, 0.1, 0.72, 0.56, 37, -0.2, 1.25) },
-  { f0: 238, f1: 268, technique: "orbit POV kembali ke samping karakter", kind: "flow", from: S(0.66, 0.99, 1.48, 0.1, 0.72, 0.56, 37, -0.2, 1.25), to: S(2.78, 1.14, 0.3, 0, 0.92, 0.8, 43, 0.6, 3.0) },
+  { f0: 168, f1: 212, technique: "orbit samping ke POV bahu zoom pesan HP", kind: "crash", from: S(2.8, 1.08, 0.62, 0.12, 0.76, 0.58, 44, 0.4, 2.9), to: S(1.02, 1.48, 1.72, 0.1, 0.78, 0.56, 37, -0.4, 1.5) },
+  { f0: 212, f1: 238, technique: "dolly push pelan POV pesan terbaca utuh", kind: "flow", from: S(1.02, 1.48, 1.72, 0.1, 0.78, 0.56, 37, -0.4, 1.5), to: S(0.92, 1.42, 1.6, 0.1, 0.78, 0.56, 36, -0.2, 1.4) },
+  { f0: 238, f1: 268, technique: "orbit POV kembali ke samping karakter", kind: "flow", from: S(0.92, 1.42, 1.6, 0.1, 0.78, 0.56, 36, -0.2, 1.4), to: S(2.78, 1.14, 0.3, 0, 0.92, 0.8, 43, 0.6, 3.0) },
   { f0: 268, f1: 304, technique: "orbit sinematik samping ke depan menyoroti wajah", kind: "flow", from: S(2.78, 1.14, 0.3, 0, 0.92, 0.8, 43, 0.6, 3.0), to: S(0.62, 1.2, -2.55, 0, 1.02, 0.85, 44, 0.5, 3.4) },
   { f0: 304, f1: 360, technique: "dolly push close-up wajah tersenyum mata berkaca", kind: "flow", from: S(0.62, 1.2, -2.55, 0, 1.02, 0.85, 44, 0.5, 3.4), to: S(0.16, 1.17, -0.72, 0, 1.1, 0.9, 40, 0.1, 1.9) },
 ];

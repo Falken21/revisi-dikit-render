@@ -369,7 +369,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   box(g, 11, 0.85, 0.06, darkWood, 0, 0.425, 2.94);
   box(g, 11, 0.08, 0.09, std("#c9a35c", 0.32, 0.85), 0, 0.88, 2.92);
   // REAL round Gen logo plaque (Falken: logo, bukan tulisan) — modest size
-  const plaque = genPlaque(logoTex, 0.62); plaque.position.set(1.62, 3.22, 2.9); g.add(plaque);
+  const plaque = genPlaque(logoTex, 0.62); plaque.position.set(1.08, 3.0, 2.9); g.add(plaque);
   const poster = new THREE.Group(); g.add(poster);
   box(poster, 0.6, 0.82, 0.05, std("#5d4630", 0.65), 0.05, 3.1, 2.92);
   plane(poster, 0.5, 0.72, new THREE.MeshStandardMaterial({ map: posterTex("KOPI", "MALAM INI", "#c2337b"), roughness: 0.58 }), 0.05, 3.1, 2.89, Math.PI);
@@ -777,7 +777,8 @@ const Inner: React.FC<{ mode: "b4" | "story" }> = () => {
     d.boxes.forEach((b) => { b.visible = false; });
     d.bag.visible = false;
     for (const b of Object.values(d.boards)) b.visible = false; // tanpa papan/CTA menutupi wajah akhir
-    gl.toneMappingExposure = 0.72;
+    gl.toneMappingExposure = 0.66;
+    (d.dust.material as THREE.PointsMaterial).opacity = 0.14;
     W.L.light.sun.intensity = 0.28; W.L.light.sky.intensity = 0.14;
     scene.background = new THREE.Color("#0d1420");
     if (scene.fog) scene.fog.color.set("#0d1420");
