@@ -625,19 +625,19 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   const tears = new THREE.Group(); tears.visible = false; g.add(tears);
   const tearMats: THREE.MeshBasicMaterial[] = [];
   for (const dx of [-0.075, 0.075]) {
-    const m = new THREE.MeshBasicMaterial({ color: "#5ea9dd", transparent: true, opacity: 0, depthWrite: false });
+    const m = new THREE.MeshBasicMaterial({ color: "#5ea9dd", transparent: true, opacity: 0, depthWrite: false, depthTest: false });
     tearMats.push(m);
     const drop = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), m);
-    drop.scale.set(0.85, 1.35, 0.4); drop.position.set(dx, -0.032, 0); tears.add(drop);
+    drop.scale.set(0.85, 1.35, 0.4); drop.position.set(dx, -0.032, 0); drop.renderOrder = 20; tears.add(drop);
     const shine = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8),
-      new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
     tearMats.push(shine.material as THREE.MeshBasicMaterial);
-    shine.position.set(dx + 0.014, -0.004, -0.014); tears.add(shine);
+    shine.position.set(dx + 0.014, -0.004, -0.014); shine.renderOrder = 21; tears.add(shine);
   }
-  const slideMat = new THREE.MeshBasicMaterial({ color: "#5ea9dd", transparent: true, opacity: 0, depthWrite: false });
+  const slideMat = new THREE.MeshBasicMaterial({ color: "#5ea9dd", transparent: true, opacity: 0, depthWrite: false, depthTest: false });
   tearMats.push(slideMat);
   const slide = new THREE.Mesh(new THREE.SphereGeometry(0.017, 12, 10), slideMat);
-  slide.scale.set(0.7, 1.9, 0.4); slide.position.set(0.082, -0.03, 0.004); slide.name = "slide"; tears.add(slide);
+  slide.scale.set(0.7, 1.9, 0.4); slide.position.set(0.082, -0.03, 0.004); slide.name = "slide"; slide.renderOrder = 20; tears.add(slide);
   // cahaya layar HP menyala di sofa (glow + light, layar sendiri tengkurap)
   const phoneGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: "#bfe0ff",
     blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
