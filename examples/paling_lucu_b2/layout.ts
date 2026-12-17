@@ -57,9 +57,9 @@ export const CAMERA_SHOTS: CamSeg[] = [
   { f0: 0, f1: 55, technique: "orbit depan tongkrongan duduk", kind: "flow", from: S(0, 1.4, -6.1, 0, 1.05, 0.55, 54, 0), to: S(-2.1, 1.65, -5.5, 0, 1.05, 0.55, 52, 0.8) },
   { f0: 55, f1: 105, technique: "orbit melingkari pedestal ke HP", kind: "flow", from: S(-2.1, 1.65, -5.5, 0, 1.05, 0.55, 52, 0.8), to: S(-1.7, 1.05, -4.2, 0.1, 0.82, 0.15, 50, -1.0, 4.6) },
   { f0: 105, f1: 145, technique: "crash zoom HP wajah Raka", kind: "crash", from: S(-1.7, 1.05, -4.2, 0.1, 0.82, 0.15, 50, -1.0, 4.6), to: S(-0.7, 1.1, -3.1, 0.1, 0.85, 0.2, 43, 0.5, 3.6) },
-  { f0: 145, f1: 192, technique: "orbit over shoulder masuk POV Raka", kind: "flow", from: S(-0.7, 1.1, -3.1, 0.1, 0.85, 0.2, 43, 0.5, 3.6), to: S(0.38, 2.02, 2.05, 0.08, 0.66, 0.16, 44, -0.6, 2.4) },
-  { f0: 192, f1: 255, technique: "POV Raka melihat HP tagihan push in", kind: "flow", from: S(0.38, 2.02, 2.05, 0.08, 0.66, 0.16, 44, -0.6, 2.4), to: S(0.3, 1.88, 1.72, 0.06, 0.66, 0.18, 42, 0.4, 2.0) },
-  { f0: 255, f1: 308, technique: "orbit keluar POV whip ke depan", kind: "whip", from: S(0.3, 1.88, 1.72, 0.06, 0.66, 0.18, 42, 0.4, 2.0), to: S(-2.35, 1.18, -4.85, -0.25, 1.02, 0.55, 54, 1.2) },
+  { f0: 145, f1: 192, technique: "orbit over shoulder masuk POV Raka", kind: "flow", from: S(-0.7, 1.1, -3.1, 0.1, 0.85, 0.2, 43, 0.5, 3.6), to: S(0.55, 1.8, 1.24, 0.05, 0.68, 0.18, 44, -0.6, 2.0) },
+  { f0: 192, f1: 255, technique: "POV Raka melihat HP tagihan push in", kind: "flow", from: S(0.55, 1.8, 1.24, 0.05, 0.68, 0.18, 44, -0.6, 2.0), to: S(0.46, 1.68, 1.04, 0.04, 0.68, 0.2, 42, 0.4, 1.7) },
+  { f0: 255, f1: 308, technique: "orbit keluar POV whip ke depan", kind: "whip", from: S(0.46, 1.68, 1.04, 0.04, 0.68, 0.2, 42, 0.4, 1.7), to: S(-2.35, 1.18, -4.85, -0.25, 1.02, 0.55, 54, 1.2) },
   { f0: 308, f1: 362, technique: "truck rendah teman bercanda", kind: "flow", from: S(-2.35, 1.18, -4.85, -0.25, 1.02, 0.55, 54, 1.2), to: S(2.0, 1.02, -4.75, 0.25, 1.05, 0.55, 52, -1.2) },
   { f0: 362, f1: 420, technique: "dolly zoom Raka diam tumben", kind: "flow", from: S(2.0, 1.02, -4.75, 0.25, 1.05, 0.55, 52, -1.2), to: S(0.3, 1.28, -3.3, 0, 1.12, 0.55, 59, 0.2, 4.2) },
   { f0: 420, f1: 460, technique: "handheld crash telat tertawa", kind: "crash", from: S(0.3, 1.28, -3.3, 0, 1.12, 0.55, 59, 0.2, 4.2), to: S(-0.8, 1.48, -3.6, 0, 1.12, 0.55, 44, -1.8, 4.0) },
@@ -87,8 +87,8 @@ const CAM_KEYS: CamKey[] = (() => {
 
 const EXTRA_KEYS: CamKey[] = [
   { f: 160, ...S(2.25, 1.55, -1.7, 0.05, 0.85, 0.25, 47, 1.2, 3.2) },
-  { f: 177, ...S(1.95, 1.85, 0.75, 0.05, 0.75, 0.2, 45, 0.2, 2.6) },
-  { f: 270, ...S(-1.95, 1.8, 0.85, 0.0, 0.85, 0.35, 47, -1.0, 3.0) },
+  { f: 177, ...S(1.9, 1.8, 0.5, 0.05, 0.75, 0.2, 45, 0.2, 2.6) },
+  { f: 270, ...S(-2.4, 1.95, 0.3, 0.0, 0.9, 0.4, 47, -1.0, 3.4) },
   { f: 290, ...S(-2.75, 1.45, -2.1, -0.1, 1.0, 0.5, 52, 0.8, 4.5) },
 ];
 CAM_KEYS.push(...EXTRA_KEYS); CAM_KEYS.sort((a, b) => a.f - b.f);
