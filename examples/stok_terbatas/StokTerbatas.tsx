@@ -1,0 +1,692 @@
+// Stok Terbatas, Padahal Gudang Penuh · Bagian 1 + storyboard 20 frasa.
+// Card characters (upright, centred faces, NO shirt sleeves) in a realistic
+// UMKM shop: photo PBR CC0, warm window sun + cool fill, soft long shadows,
+// real shadow-map silhouettes, dense props. No subtitles; pop boards one at
+// a time only when named. Gudang in Bagian 1 is only a crack of light.
+//   npx remotion still examples/stok_terbatas/index.ts StokTerbatasB1 out/s.png --frame=90 --scale=0.5 --gl=swangle
+//   npx remotion still examples/stok_terbatas/index.ts StokTerbatasStory out/s.png --frame=10 --scale=0.5 --gl=swangle
+import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/build";
+import { applySiteLight } from "../../kit/character/paint";
+import { roundedBox, texBase, texturesReady, pbrSet, type PBRSet } from "../../kit/materials";
+import { mountLights, skyUrls, haloTex } from "../pirate_ship/lights";
+import { contactShadow } from "../../kit/light";
+import { BOARD_POS, BOARD_W, BOARDS, BOX_HOME, D_SCALE, HEIGHT, SHELF, SUN_DIR, WIDTH,
+  cinemaCam, doorOpenB1, popScale } from "./layout";
+import { CAST, STORY, boxPosB1, karyawanPeekPose, karyawanVisibleB1, penjualPose,
+  rakaPose, storyHeldPos, storyPose, type CastMember } from "./acting";
+import type { Pose3 } from "../../kit/character/skeleton";
+
+const std = (color: string, rough = 0.82, metal = 0) =>
+  new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+const pbr = (set: PBRSet, rx: number, ry: number, tint = "#ffffff", roughMul = 1, env = 0.55, clear = 0) => {
+  const clone = (t: THREE.Texture) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); c.anisotropy = 16; return c; };
+  return new THREE.MeshPhysicalMaterial({ map: clone(set.col), normalMap: clone(set.nor),
+    normalScale: new THREE.Vector2(0.78, 0.78), roughnessMap: clone(set.rough), color: tint,
+    roughness: roughMul, metalness: 0, envMapIntensity: env, clearcoat: clear, clearcoatRoughness: 0.32 });
+};
+const canvasTex = (w: number, h: number, draw: (x: CanvasRenderingContext2D) => void) => {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d")!);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+};
+const mesh = (g: THREE.Group, geo: THREE.BufferGeometry, mat: THREE.Material,
+  x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
+  m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+};
+const box = (g: THREE.Group, w: number, h: number, d: number, mat: THREE.Material,
+  x: number, y: number, z: number, ry = 0, rz = 0) =>
+  mesh(g, roundedBox(w, h, d, Math.min(0.04, Math.min(w, h, d) * 0.3)), mat, x, y, z, 0, ry, rz);
+const cyl = (g: THREE.Group, r0: number, r1: number, h: number, mat: THREE.Material,
+  x: number, y: number, z: number, rz = 0, rx = 0) =>
+  mesh(g, new THREE.CylinderGeometry(r0, r1, h, 18), mat, x, y, z, rx, 0, rz);
+const ball = (g: THREE.Group, r: number, mat: THREE.Material, x: number, y: number, z: number, sy = 1) => {
+  const m = mesh(g, new THREE.SphereGeometry(r, 18, 12), mat, x, y, z); m.scale.y = sy; return m;
+};
+const plane = (g: THREE.Group, w: number, h: number, mat: THREE.Material,
+  x: number, y: number, z: number, ry = 0, rx = 0) => {
+  const m = mesh(g, new THREE.PlaneGeometry(w, h), mat, x, y, z, rx, ry, 0);
+  m.castShadow = false; return m;
+};
+const tube = (g: THREE.Group, a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, mat: THREE.Material) => {
+  const d = b.clone().sub(a), len = Math.max(0.001, d.length());
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 12), mat);
+  m.position.copy(a).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+};
+
+// ---------- canvas textures ----------
+const boardTex = (l1: string, l2: string, bg: string) => canvasTex(1024, 340, (x) => {
+  x.fillStyle = bg; x.beginPath(); x.roundRect(14, 14, 996, 312, 46); x.fill();
+  x.lineWidth = 16; x.strokeStyle = "#241a16"; x.stroke();
+  x.fillStyle = "#ffffff"; x.textAlign = "center"; x.textBaseline = "middle";
+  const fit = (t: string, y: number, s: number) => {
+    let size = s; x.font = `900 ${size}px Arial, sans-serif`;
+    while (x.measureText(t).width > 920 && size > 40) { size -= 6; x.font = `900 ${size}px Arial, sans-serif`; }
+    x.fillText(t, 512, y);
+  };
+  fit(l1, 112, 124); fit(l2, 240, 104);
+});
+const signTex = () => canvasTex(1024, 360, (x) => {
+  x.fillStyle = "#d63a2e"; x.beginPath(); x.roundRect(10, 10, 1004, 340, 40); x.fill();
+  x.lineWidth = 14; x.strokeStyle = "#fff3d0"; x.stroke();
+  x.fillStyle = "#ffe23a"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = "900 168px Arial, sans-serif"; x.fillText("SISA 2 LAGI!", 512, 150);
+  x.fillStyle = "#ffffff"; x.font = "900 62px Arial, sans-serif";
+  x.fillText("BURUAN · STOK TERBATAS", 512, 282);
+});
+const productTex = (label: string, bg: string, fg: string) => canvasTex(384, 384, (x) => {
+  x.fillStyle = bg; x.fillRect(0, 0, 384, 384);
+  x.fillStyle = "rgba(255,255,255,.9)"; x.beginPath(); x.arc(192, 150, 92, 0, 7); x.fill();
+  x.fillStyle = fg; x.textAlign = "center"; x.font = `900 ${label.length > 4 ? 52 : 66}px Arial`; x.fillText(label, 192, 172);
+  x.fillStyle = "#ffffff"; x.font = "900 44px Arial"; x.fillText("PROMO", 192, 292);
+  x.fillStyle = "rgba(255,255,255,.75)"; x.fillRect(52, 322, 280, 16);
+});
+const cardboardTex = () => canvasTex(512, 512, (x) => {
+  x.fillStyle = "#b98d5c"; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 1600; i++) { x.fillStyle = `rgba(${120 + (i * 37) % 70},${84 + (i * 53) % 46},40,.25)`;
+    x.fillRect((i * 173) % 512, (i * 269) % 512, 9, 3); }
+  x.strokeStyle = "rgba(90,60,30,.55)"; x.lineWidth = 8; x.strokeRect(20, 20, 472, 472);
+  x.fillStyle = "rgba(70,45,20,.8)"; x.font = "900 54px Arial"; x.textAlign = "center";
+  x.fillText("GUDANG", 256, 240); x.font = "700 38px Arial"; x.fillText("↑↑ JANGAN DIBANTING", 256, 306);
+});
+const posterTex = (title: string, sub: string, bg: string) => canvasTex(440, 600, (x) => {
+  const gr = x.createLinearGradient(0, 0, 0, 600);
+  gr.addColorStop(0, bg); gr.addColorStop(1, "#123a4d");
+  x.fillStyle = gr; x.fillRect(0, 0, 440, 600);
+  x.strokeStyle = "#d9b36a"; x.lineWidth = 8; x.strokeRect(24, 24, 392, 552);
+  x.fillStyle = "#ffffff"; x.textAlign = "center";
+  x.font = "900 118px Arial"; x.fillText(title, 220, 230);
+  x.font = "700 42px Arial"; x.fillStyle = "#ffe9b0"; x.fillText(sub, 220, 350);
+  x.font = "400 34px Arial"; x.fillStyle = "#ffffff"; x.fillText("toko kelontong", 220, 460);
+});
+const priceTex = (txt: string) => canvasTex(256, 128, (x) => {
+  x.fillStyle = "#fff8dc"; x.fillRect(0, 0, 256, 128);
+  x.strokeStyle = "#d63a2e"; x.lineWidth = 8; x.strokeRect(6, 6, 244, 116);
+  x.fillStyle = "#d63a2e"; x.font = "900 52px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(txt, 128, 66);
+});
+const calendarTex = () => canvasTex(512, 640, (x) => {
+  x.fillStyle = "#fdf8ec"; x.fillRect(0, 0, 512, 640);
+  x.fillStyle = "#d63a2e"; x.fillRect(0, 0, 512, 104);
+  x.fillStyle = "#fff"; x.font = "900 56px Arial"; x.textAlign = "center"; x.fillText("KALENDER", 256, 70);
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) {
+    const n = r * 7 + c + 1;
+    x.fillStyle = n % 7 === 0 ? "#f6d8d2" : "#eef3f9";
+    x.beginPath(); x.roundRect(22 + c * 68, 128 + r * 92, 58, 78, 10); x.fill();
+    x.fillStyle = "#26355e"; x.font = "900 36px Arial"; x.fillText(String(n), 51 + c * 68, 176 + r * 92);
+  }
+  x.fillStyle = "#f2b92e"; x.beginPath(); x.arc(438, 560, 34, 0, 7); x.fill();
+  x.fillStyle = "#fdf8ec"; x.beginPath(); x.arc(456, 548, 30, 0, 7); x.fill();
+});
+const phoneTex = () => canvasTex(320, 560, (x) => {
+  x.fillStyle = "#eef3f9"; x.fillRect(0, 0, 320, 560);
+  x.fillStyle = "#0e7a6e"; x.fillRect(0, 0, 320, 76);
+  x.fillStyle = "#fff"; x.font = "900 38px Arial"; x.fillText("CEK HARGA", 22, 52);
+  const rows: [string, string, string][] = [["TOKO INI", "Rp48rb", "#d63a2e"], ["TOKO SEBELAH", "Rp39rb", "#0e7a6e"], ["PASAR", "Rp37rb", "#0e7a6e"]];
+  rows.forEach(([a, b, col], i) => {
+    x.fillStyle = "#fff"; x.beginPath(); x.roundRect(18, 104 + i * 132, 284, 112, 16); x.fill();
+    x.fillStyle = "#26355e"; x.font = "900 32px Arial"; x.fillText(a, 36, 152 + i * 132);
+    x.fillStyle = col; x.font = "900 52px Arial"; x.fillText(b, 36, 204 + i * 132);
+  });
+});
+const windowTex = () => canvasTex(768, 960, (x) => {
+  const sky = x.createLinearGradient(0, 0, 0, 960);
+  sky.addColorStop(0, "#9db8cc"); sky.addColorStop(0.55, "#d8e2e2"); sky.addColorStop(1, "#efdcba");
+  x.fillStyle = sky; x.fillRect(0, 0, 768, 960);
+  const sun = x.createRadialGradient(560, 190, 10, 560, 190, 240);
+  sun.addColorStop(0, "rgba(255,240,200,.95)"); sun.addColorStop(1, "rgba(255,240,200,0)");
+  x.fillStyle = sun; x.fillRect(0, 0, 768, 960);
+  x.fillStyle = "rgba(255,255,255,.9)";
+  for (const [cx, cy, s] of [[170, 150, 1.2], [480, 110, 0.85], [640, 290, 1]] as const)
+    for (const [dx, dy, r] of [[0, 0, 62], [58, 10, 46], [-60, 12, 44]] as const) {
+      x.beginPath(); x.ellipse(cx + dx * s, cy + dy * s, r * s, r * 0.42 * s, 0, 0, 7); x.fill(); }
+  x.fillStyle = "#7c8b96";
+  for (const [bx, by, bw] of [[-20, 540, 180], [150, 470, 150], [300, 580, 200], [500, 510, 160], [640, 570, 180]] as const)
+    x.fillRect(bx, by, bw, 960 - by);
+  x.fillStyle = "#54684e";
+  for (let i = 0; i < 10; i++) { x.beginPath(); x.ellipse(40 + i * 80, 930, 66, 40, 0, 0, 7); x.fill(); }
+});
+const rugTex = () => canvasTex(1024, 640, (x) => {
+  x.fillStyle = "#6e3b2e"; x.fillRect(0, 0, 1024, 640);
+  for (let i = 0; i < 3200; i++) { x.fillStyle = `rgba(${110 + (i * 37) % 60},${58 + (i * 53) % 36},40,.18)`;
+    x.fillRect((i * 173) % 1024, (i * 269) % 640, 8, 3); }
+  x.strokeStyle = "#d9b36a"; x.lineWidth = 12; x.strokeRect(30, 30, 964, 580);
+  x.strokeStyle = "rgba(217,179,106,.45)"; x.lineWidth = 5; x.strokeRect(66, 66, 892, 508);
+  x.fillStyle = "rgba(255,255,255,.08)";
+  for (let i = 0; i < 14; i++) for (let j = 0; j < 9; j++)
+    if ((i + j) % 2 === 0) { x.save(); x.translate(110 + i * 62, 95 + j * 56); x.rotate(Math.PI / 4); x.fillRect(-15, -15, 30, 30); x.restore(); }
+});
+const shaftTex = () => canvasTex(256, 512, (x) => {
+  const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(0.55, "rgba(255,255,255,.38)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 256, 512);
+  const side = x.createLinearGradient(0, 0, 256, 0);
+  side.addColorStop(0, "rgba(0,0,0,1)"); side.addColorStop(0.22, "rgba(0,0,0,0)");
+  side.addColorStop(0.78, "rgba(0,0,0,0)"); side.addColorStop(1, "rgba(0,0,0,1)");
+  x.globalCompositeOperation = "destination-out"; x.fillStyle = side; x.fillRect(0, 0, 256, 512);
+  x.fillStyle = "rgba(0,0,0,.3)";
+  for (let i = 0; i < 9; i++) x.fillRect(0, 26 + i * 52, 256, 14);
+});
+
+// ---------- world pieces ----------
+const PROD_COLS = ["#d63a2e", "#2f62c9", "#d9a441", "#0e7a6e", "#8f2c5f", "#d96c2c", "#37415c", "#5d7a3a", "#c2337b", "#e8e2d4"];
+function productRow(g: THREE.Group, y: number, z: number, x0: number, x1: number, seed: number, skip?: [number, number]) {
+  let x = x0, i = seed;
+  while (x < x1 - 0.12) {
+    const w = 0.13 + ((i * 7) % 4) * 0.035, h = 0.26 + ((i * 5) % 3) * 0.09;
+    if (!skip || x + w < skip[0] || x > skip[1]) {
+      if (i % 5 === 4) { cyl(g, 0.055, 0.055, h, std(PROD_COLS[i % 10], 0.42, 0.35), x + w / 2, y + h / 2, z);
+        cyl(g, 0.058, 0.058, 0.03, std("#c8ccd4", 0.3, 0.8), x + w / 2, y + h + 0.015, z); }
+      else if (i % 7 === 6) { cyl(g, 0.05, 0.065, h * 0.8, std(PROD_COLS[i % 10], 0.25), x + w / 2, y + h * 0.4, z);
+        cyl(g, 0.02, 0.035, h * 0.3, std(PROD_COLS[(i + 3) % 10], 0.3), x + w / 2, y + h * 0.92, z); }
+      else { box(g, w, h, 0.2, std(PROD_COLS[i % 10], 0.78), x + w / 2, y + h / 2, z, ((i % 3) - 1) * 0.03);
+        box(g, w * 0.82, h * 0.3, 0.012, std("#f7f1e2", 0.85), x + w / 2, y + h * 0.62, z - 0.105); }
+    }
+    x += w + 0.028; i++;
+  }
+}
+function shelfUnit(g: THREE.Group, x: number, z: number, ry: number, hero: boolean, wood: THREE.Material) {
+  const s = new THREE.Group(); s.position.set(x, 0, z); s.rotation.y = ry; g.add(s);
+  const W = hero ? SHELF.w : 1.5, H = hero ? 2.32 : 2.05;
+  for (const dx of [-W / 2, W / 2]) box(s, 0.07, H, 0.46, wood, dx, H / 2, 0);
+  box(s, W + 0.14, 0.09, 0.54, wood, 0, H + 0.045, 0);
+  box(s, W, H, 0.04, std("#8a6844", 0.88), 0, H / 2, 0.23); // back panel
+  const levels = hero ? [0.16, 0.66, SHELF.heroY, 1.72] : [0.16, 0.68, 1.2, 1.66];
+  levels.forEach((y, li) => {
+    box(s, W, 0.05, 0.48, wood, 0, y, 0);
+    box(s, W, 0.07, 0.03, std("#5d4630", 0.8), 0, y - 0.01, -0.25); // price rail
+    const isHero = hero && y === SHELF.heroY;
+    productRow(s, y + 0.025, -0.02, -W / 2 + 0.08, W / 2 - 0.08, li * 13 + (hero ? 3 : 29),
+      hero ? (isHero ? [-W / 2, W / 2] : [-0.72, 0.72]) : undefined);
+    // hero promo shelf dominantly EMPTY: hero level only the 2 dynamic boxes,
+    // other levels only sparse ends — the "cuma 2" claim reads instantly
+    for (let p = 0; p < 4; p++)
+      plane(s, 0.2, 0.1, new THREE.MeshStandardMaterial({ map: priceTex(["Rp12rb", "Rp8rb", "PROMO", "Rp15rb"][p]), roughness: 0.85 }),
+        -W / 2 + 0.3 + p * (W - 0.6) / 3, y - 0.01, -0.27, Math.PI);
+  });
+  if (hero) { // empty-slot ghost outlines where stock "should" be
+    for (const gx of [-0.78, -0.52, 0.52, 0.78]) {
+      const ghost = box(s, 0.34, 0.4, 0.3, new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.1, depthWrite: false }),
+        gx, SHELF.heroY + 0.225, -0.12);
+      ghost.castShadow = false;
+    }
+  }
+  return s;
+}
+function productBox(label: string, bg: string, fg: string): THREE.Group {
+  const g = new THREE.Group();
+  box(g, 0.42, 0.42, 0.34, std(bg, 0.72), 0, 0, 0);
+  plane(g, 0.4, 0.4, new THREE.MeshStandardMaterial({ map: productTex(label, bg, fg), roughness: 0.6 }), 0, 0, -0.176, Math.PI);
+  box(g, 0.43, 0.05, 0.35, std("#f2e3c2", 0.85), 0, 0.19, 0); // tape lid
+  box(g, 0.1, 0.42, 0.35, std("rgba(255,255,255,1)", 0.85), 0, 0, 0).material =
+    new THREE.MeshStandardMaterial({ color: "#ffffff", transparent: true, opacity: 0.22, roughness: 0.6 });
+  return g;
+}
+function cardboardStack(g: THREE.Group, x: number, z: number, n: number, s = 1, ry = 0) {
+  const tex = cardboardTex();
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.94 });
+  for (let i = 0; i < n; i++) {
+    const w = (0.62 - (i % 2) * 0.07) * s, h = 0.44 * s;
+    const b = box(g, w, h, 0.52 * s, mat, x + ((i % 3) - 1) * 0.03, h / 2 + i * (h + 0.012), z, ry + ((i % 2) ? 0.06 : -0.05));
+    box(g, w + 0.01, 0.035, 0.14 * s, std("#8f7550", 0.9), b.position.x, h + i * (h + 0.012), z, b.rotation.y);
+  }
+}
+function plant(g: THREE.Group, x: number, z: number, s = 1) {
+  cyl(g, 0.2 * s, 0.26 * s, 0.42 * s, new THREE.MeshPhysicalMaterial({ color: "#9c5a44", roughness: 0.55, clearcoat: 0.35 }), x, 0.21 * s, z);
+  cyl(g, 0.03 * s, 0.045 * s, 0.8 * s, std("#5d4a33", 0.9), x, 0.78 * s, z);
+  const mats = ["#2c5c38", "#386b42", "#244f30", "#42754a"].map((c) => std(c, 0.68));
+  for (let i = 0; i < 30; i++) {
+    const a = (i / 30) * Math.PI * 2 + (i % 5) * 0.3, r = (0.12 + (i % 5) * 0.07) * s;
+    const leaf = mesh(g, new THREE.SphereGeometry(0.15 * s, 10, 8), mats[i % 4],
+      x + Math.cos(a) * r, (1.15 + (i % 6) * 0.12) * s, z + Math.sin(a) * r);
+    leaf.scale.set(0.34, 1.6, 0.11); leaf.rotation.set(Math.sin(a) * 0.7, a, Math.cos(a) * 0.7);
+  }
+}
+
+type Dyn = {
+  boards: Record<string, THREE.Group>; storyBoard: THREE.Group;
+  storyBoardMats: THREE.MeshBasicMaterial[]; boxes: THREE.Group[];
+  doorPivot: THREE.Group; stacks: THREE.Group; shop: THREE.Group; home: THREE.Group;
+  brain: THREE.Group; calendar: THREE.Group; phone: THREE.Group; money: THREE.Group;
+  signMat: THREE.MeshStandardMaterial; dust: THREE.Points; shaftMat: THREE.MeshBasicMaterial;
+  pendants: THREE.Group[]; signGroup: THREE.Group;
+};
+
+function buildWorld(): { group: THREE.Group; dyn: Dyn } {
+  const g = new THREE.Group();
+  const floorSet = pbrSet("wood_floor", "2k"), wallSet = pbrSet("beige_wall_001", "2k"),
+    deskSet = pbrSet("oak_veneer_01", "2k"), carpetSet = pbrSet("dirty_carpet", "2k");
+  const wood = pbr(deskSet, 1.2, 0.8, "#c8a878", 0.7, 0.7, 0.2);
+  const darkWood = pbr(deskSet, 1.4, 0.9, "#9a744c", 0.78, 0.55);
+
+  // floor + aisle rug
+  const floor = plane(g, 17, 15, pbr(floorSet, 3.1, 2.8, "#d9bfa0", 0.46, 1.05, 0.55), 0, 0, 1.4, 0, -Math.PI / 2);
+  floor.receiveShadow = true;
+  const carpetNor = carpetSet.nor.clone(); carpetNor.needsUpdate = true; carpetNor.repeat.set(7, 4.5);
+  const rug = plane(g, 4.6, 3.0, new THREE.MeshPhysicalMaterial({ map: rugTex(), normalMap: carpetNor,
+    normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.99, envMapIntensity: 0.22 }), 0, 0.014, 0.35, 0, -Math.PI / 2);
+  rug.receiveShadow = true;
+
+  // back wall around the left window opening (sun really enters there);
+  // architecture does not cast (film cheat, kantor_realistis) so character
+  // silhouettes form toward camera. Gudang doorway right is a dark recess.
+  const seg = (w: number, h: number, x: number, y: number) =>
+    box(g, w, h, 0.18, pbr(wallSet, Math.max(0.7, w * 0.42), Math.max(0.7, h * 0.42), "#f6ecd9", 0.94, 0.4), x, y, 3.05);
+  seg(11, 1.35, 0, 0.675); seg(11, 2.5, 0, 5.35);
+  seg(2.5, 2.75, -4.25, 2.725); seg(4.35, 2.75, -0.05, 2.725); seg(1.55, 2.75, 4.72, 2.725);
+  // window left: view, mullions, blinds, sill
+  plane(g, 1.75, 2.6, new THREE.MeshBasicMaterial({ map: windowTex(), color: "#e8e2d4" }), -2.15, 2.72, 3.12, Math.PI);
+  box(g, 1.95, 2.8, 0.1, std("#5d4630", 0.7), -2.15, 2.72, 3.0).castShadow = false;
+  plane(g, 1.72, 2.58, new THREE.MeshBasicMaterial({ map: windowTex(), color: "#f2ead8" }), -2.15, 2.72, 2.94, Math.PI);
+  for (const dx of [-0.43, 0, 0.43]) box(g, 0.045, 2.58, 0.05, std("#3a332c", 0.42, 0.55), -2.15 + dx, 2.72, 2.92);
+  box(g, 1.72, 0.045, 0.05, std("#3a332c", 0.42, 0.55), -2.15, 2.72, 2.92);
+  box(g, 2.0, 0.07, 0.24, darkWood, -2.15, 1.38, 2.88);
+  for (let i = 0; i < 7; i++) {
+    const slat = box(g, 1.66, 0.055, 0.012, new THREE.MeshStandardMaterial({ color: "#efe4cc", roughness: 0.8,
+      emissive: "#ffdfae", emissiveIntensity: 0.18 }), -2.15, 3.9 - i * 0.115, 2.9);
+    slat.rotation.x = 0.55;
+  }
+  box(g, 0.18, 6.6, 9, pbr(wallSet, 3, 2, "#f0e3cb", 0.94, 0.4), -3.85, 3.3, 0.3).castShadow = false;
+  box(g, 0.18, 6.6, 9, pbr(wallSet, 3, 2, "#ecdec4", 0.94, 0.4), 4.0, 3.3, 0.3).castShadow = false;
+  box(g, 11, 0.14, 9, std("#f6efdd", 0.95), 0, 4.82, 0.3).castShadow = false;
+  for (const bz of [-1.4, 0.6, 2.6]) box(g, 11, 0.2, 0.24, darkWood, 0, 4.66, bz).castShadow = false;
+  // wainscot + trim + Gen plaque (in-world logo, modest size) + posters
+  box(g, 11, 0.85, 0.06, darkWood, 0, 0.425, 2.94);
+  box(g, 11, 0.08, 0.09, std("#c9a35c", 0.32, 0.85), 0, 0.88, 2.92);
+  box(g, 0.66, 0.9, 0.05, std("#26355e", 0.6), -0.95, 3.05, 2.92);
+  plane(g, 0.56, 0.8, new THREE.MeshStandardMaterial({ map: posterTex("Gen", "KELONTONG", "#0e7a6e"), roughness: 0.58 }), -0.95, 3.05, 2.89, Math.PI);
+  box(g, 0.6, 0.82, 0.05, std("#5d4630", 0.65), 0.05, 3.1, 2.92);
+  plane(g, 0.5, 0.72, new THREE.MeshStandardMaterial({ map: posterTex("PROMO", "TIAP HARI", "#c2337b"), roughness: 0.58 }), 0.05, 3.1, 2.89, Math.PI);
+
+  const shop = new THREE.Group(); g.add(shop);
+  // hero shelf + side shelves (dense world, hero level nearly empty)
+  shelfUnit(shop, SHELF.x, SHELF.z, 0, true, wood);
+  shelfUnit(shop, -2.95, 1.05, 0.62, false, darkWood);
+  shelfUnit(shop, 3.05, 0.95, -0.58, false, darkWood);
+  // small shelf-edge tag "SISA 2 LAGI!" (the tulisan kecil) — the ONE big
+  // whole board in frame is the pop board; no second cropped sign behind it
+  const signGroup = new THREE.Group();
+  signGroup.position.set(SHELF.x, SHELF.heroY - 0.22, SHELF.z - 0.42); shop.add(signGroup);
+  const signMat = new THREE.MeshStandardMaterial({ map: signTex(), emissive: "#ffffff",
+    emissiveMap: signTex(), emissiveIntensity: 0.25, roughness: 0.55 });
+  box(signGroup, 0.78, 0.3, 0.04, std("#7e1f16", 0.7), 0, 0, 0.025);
+  plane(signGroup, 0.74, 0.27, signMat, 0, 0, 0, Math.PI);
+  for (const dx of [-0.3, 0.3]) cyl(signGroup, 0.008, 0.008, 0.16, std("#454b58", 0.35, 0.8), dx, 0.22, 0);
+  // kasir left: counter, register, scale, jar, bags
+  const kasir = new THREE.Group(); kasir.position.set(-1.92, 0, 1.02); shop.add(kasir);
+  box(kasir, 1.5, 0.92, 0.62, wood, 0, 0.46, 0);
+  box(kasir, 1.58, 0.06, 0.7, darkWood, 0, 0.95, 0);
+  box(kasir, 1.3, 0.5, 0.03, pbr(deskSet, 1.2, 0.5, "#a67c52", 0.8, 0.5), 0, 0.45, -0.32);
+  box(kasir, 0.46, 0.34, 0.4, std("#2c3038", 0.45, 0.3), -0.38, 1.15, 0.05);
+  plane(kasir, 0.36, 0.2, new THREE.MeshStandardMaterial({ emissive: "#7dffb0", emissiveIntensity: 0.5, color: "#123a2a", roughness: 0.4 }),
+    -0.38, 1.24, -0.16, Math.PI);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++)
+    box(kasir, 0.055, 0.02, 0.055, std(PROD_COLS[(r * 5 + c) % 10], 0.55), -0.55 + c * 0.085, 1.0, -0.12 + r * 0.085);
+  cyl(kasir, 0.16, 0.19, 0.1, std("#9aa3b0", 0.3, 0.85), 0.42, 1.03, 0); // scale pan base
+  cyl(kasir, 0.2, 0.13, 0.07, std("#c8ccd4", 0.25, 0.9), 0.42, 1.16, 0);
+  ball(kasir, 0.075, std("#d96c2c", 0.55), 0.36, 1.24, 0.02); ball(kasir, 0.07, std("#e8a13a", 0.55), 0.5, 1.23, -0.05);
+  cyl(kasir, 0.11, 0.11, 0.3, new THREE.MeshPhysicalMaterial({ color: "#bcd9e8", roughness: 0.12, transparent: true, opacity: 0.55, clearcoat: 0.6 }), 0.68, 1.13, 0.12);
+  for (let i = 0; i < 6; i++) ball(kasir, 0.035, std(PROD_COLS[i % 10], 0.4), 0.68 + ((i % 3) - 1) * 0.05, 1.05 + Math.floor(i / 3) * 0.07, 0.12);
+  for (let i = 0; i < 4; i++) box(kasir, 0.3, 0.4, 0.02, std("#f2e3c2", 0.9), -0.95 + i * 0.015, 0.62, -0.2, 0.1 * i); // paper bags
+  // crates, sacks, bottles foreground edges (never over faces/boards)
+  cardboardStack(shop, -2.6, -0.85, 2, 0.95, 0.3);
+  cardboardStack(shop, 2.75, -1.0, 3, 0.9, -0.25);
+  for (const [sx, sz, col] of [[-2.15, -1.25, "#cbb894"], [2.25, -1.45, "#b7a37e"]] as const) {
+    const sack = ball(shop, 0.34, pbr(pbrSet("rough_linen", "2k"), 2.4, 2.4, col, 0.97, 0.3), sx, 0.3, sz, 0.95);
+    sack.scale.x = 0.9; cyl(shop, 0.13, 0.17, 0.16, std(col, 0.95), sx, 0.62, sz);
+  }
+  plant(shop, -3.15, 1.95, 1.05); plant(shop, 3.35, 1.75, 0.9); plant(shop, -3.3, -1.7, 1.25);
+  // hanging promo pennants across the top (lived-in UMKM)
+  for (let i = 0; i < 11; i++) {
+    const px = -2.6 + i * 0.52, py = 3.95 - Math.sin((i / 10) * Math.PI) * 0.28;
+    const flag = mesh(shop, new THREE.ConeGeometry(0.15, 0.34, 3), std(PROD_COLS[i % 10], 0.85), px, py, 1.15, Math.PI, 0, 0);
+    flag.scale.z = 0.18;
+  }
+
+  // gudang: dark recess + faint interior stacks + hinged door + sign
+  const gudang = new THREE.Group(); g.add(gudang);
+  box(gudang, 1.3, 2.75, 0.1, std("#171310", 1), 2.5, 1.375, 3.55).castShadow = false;
+  box(gudang, 0.1, 2.75, 0.7, std("#241c16", 1), 1.88, 1.375, 3.2).castShadow = false;
+  box(gudang, 0.1, 2.75, 0.7, std("#241c16", 1), 3.12, 1.375, 3.2).castShadow = false;
+  cardboardStack(gudang, 2.72, 3.28, 5, 0.92, 0.1); // faint inside, samar in B1
+  cardboardStack(gudang, 2.18, 3.38, 3, 0.85, -0.15);
+  box(gudang, 1.42, 2.9, 0.14, std("#5d4630", 0.75), 2.5, 1.45, 2.96).castShadow = false; // frame slab behind door edges
+  const doorPivot = new THREE.Group(); doorPivot.position.set(1.92, 0, 2.9); gudang.add(doorPivot);
+  box(doorPivot, 1.16, 2.72, 0.08, pbr(deskSet, 0.9, 2.0, "#8a6844", 0.82, 0.45), 0.58, 1.36, 0);
+  box(doorPivot, 0.86, 1.05, 0.03, std("#6e4f30", 0.85), 0.58, 1.95, -0.055);
+  box(doorPivot, 0.86, 0.85, 0.03, std("#6e4f30", 0.85), 0.58, 0.62, -0.055);
+  ball(doorPivot, 0.05, std("#d9b36a", 0.3, 0.85), 1.02, 1.32, -0.09);
+  plane(gudang, 0.92, 0.3, new THREE.MeshStandardMaterial({ map: canvasTex(640, 210, (x) => {
+    x.fillStyle = "#37415c"; x.beginPath(); x.roundRect(6, 6, 628, 198, 28); x.fill();
+    x.fillStyle = "#fff"; x.font = "900 96px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText("GUDANG", 320, 108); }), roughness: 0.6 }), 2.5, 3.08, 2.88, Math.PI);
+  // towering stacks (storyboard reveal; hidden/scaled in Bagian 1)
+  const stacks = new THREE.Group(); g.add(stacks);
+  cardboardStack(stacks, 2.55, 2.15, 7, 1.05, 0.12);
+  cardboardStack(stacks, 1.85, 2.5, 6, 0.95, -0.1);
+  cardboardStack(stacks, 3.25, 2.45, 8, 1.0, 0.05);
+  cardboardStack(stacks, 2.5, 1.45, 4, 0.9, 0.3);
+
+  // home set (storyboard frasa 6): sofa, table with unopened boxes, lamp
+  const home = new THREE.Group(); home.visible = false; g.add(home);
+  const sofaMat = pbr(pbrSet("leather_white", "2k"), 2.2, 2.2, "#5d7a8a", 0.8, 0.6, 0.18);
+  box(home, 1.9, 0.42, 0.82, sofaMat, -1.15, 0.42, 1.35);
+  box(home, 1.9, 0.78, 0.24, sofaMat, -1.15, 0.95, 1.68);
+  for (const dx of [-0.98, 0.98]) box(home, 0.26, 0.62, 0.82, sofaMat, -1.15 + dx, 0.62, 1.35);
+  for (const dx of [-0.45, 0.45]) box(home, 0.8, 0.16, 0.7, pbr(pbrSet("rough_linen", "2k"), 2.6, 2.6, "#e8dcc2", 0.95, 0.35), -1.15 + dx, 0.68, 1.3);
+  box(home, 1.25, 0.07, 0.65, wood, 0.55, 0.52, 0.95);
+  for (const dx of [-0.55, 0.55]) for (const dz of [-0.25, 0.25])
+    cyl(home, 0.03, 0.03, 0.5, darkWood, 0.55 + dx, 0.26, 0.95 + dz);
+  const hb1 = productBox("KOPI", "#0e7a6e", "#0e7a6e"); hb1.position.set(0.32, 0.77, 0.95); home.add(hb1);
+  const hb2 = productBox("SABUN", "#c2337b", "#c2337b"); hb2.position.set(0.8, 0.77, 0.98); hb2.rotation.y = 0.2; home.add(hb2);
+  cyl(home, 0.05, 0.04, 0.11, std("#d63a2e", 0.4), 0.55, 0.62, 0.72);
+  cyl(home, 0.025, 0.025, 1.55, std("#2c3038", 0.45, 0.5), 1.85, 0.78, 1.5);
+  cyl(home, 0.16, 0.24, 0.34, new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffca66", emissiveIntensity: 0.85, roughness: 0.7 }), 1.85, 1.68, 1.5);
+  plant(home, 2.5, 0.6, 1.1);
+  box(home, 1.1, 1.5, 0.05, std("#26355e", 0.6), 1.55, 2.75, 2.9);
+  plane(home, 0.98, 1.38, new THREE.MeshStandardMaterial({ map: posterTex("Gen", "DI RUMAH", "#37415c"), roughness: 0.58 }), 1.55, 2.75, 2.87, Math.PI);
+
+  // brain thought (frasa 14), calendar (12/15/19), phone (19), money (7)
+  const brain = new THREE.Group(); brain.visible = false; g.add(brain);
+  const brainMat = new THREE.MeshPhysicalMaterial({ color: "#e88bb0", roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.35 });
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    ball(brain, 0.13 + (i % 3) * 0.035, brainMat, Math.cos(a) * 0.3, Math.sin(a) * 0.2 + ((i % 2) ? 0.06 : -0.02), Math.sin(a * 2) * 0.12);
+  }
+  ball(brain, 0.3, brainMat, 0, 0, 0, 0.82);
+  for (let i = 0; i < 3; i++) ball(brain, 0.05 - i * 0.012, std("#ffffff", 0.6), -0.28 - i * 0.16, -0.42 - i * 0.15, 0);
+  const calendar = new THREE.Group(); calendar.visible = false; g.add(calendar);
+  box(calendar, 0.72, 0.92, 0.04, std("#5d4630", 0.7), 0, 0, 0.03);
+  plane(calendar, 0.66, 0.85, new THREE.MeshStandardMaterial({ map: calendarTex(), roughness: 0.65 }), 0, 0, 0, Math.PI);
+  cyl(calendar, 0.025, 0.025, 1.15, darkWood, 0, -1.0, 0.05);
+  const phone = new THREE.Group(); phone.visible = false; g.add(phone);
+  box(phone, 0.34, 0.6, 0.035, std("#171a20", 0.35, 0.3), 0, 0, 0);
+  plane(phone, 0.31, 0.55, new THREE.MeshBasicMaterial({ map: phoneTex(), toneMapped: false }), 0, 0, -0.021, Math.PI);
+  const money = new THREE.Group(); money.visible = false; g.add(money);
+  for (let i = 0; i < 7; i++)
+    box(money, 0.3, 0.012, 0.15, std(i % 2 ? "#9ad67f" : "#7fc46a", 0.85), (i - 3) * 0.045, i * 0.014, (i % 3) * 0.03, (i - 3) * 0.16);
+  for (let i = 0; i < 8; i++) cyl(money, 0.035, 0.035, 0.012, std("#d9b36a", 0.3, 0.9), 0.3 + (i % 4) * 0.08, 0.01 + Math.floor(i / 4) * 0.014, 0.12);
+
+  // light shafts + dust from the window
+  const shaftMat = new THREE.MeshBasicMaterial({ color: "#ffd98f", map: shaftTex(), transparent: true, opacity: 0.15,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  for (const ry of [0.34, -0.28]) {
+    const shaft = plane(g, 1.8, 4.9, shaftMat, -1.45, 1.72, 1.25, ry, 0);
+    shaft.rotation.x = 0.66; shaft.rotation.z = 0.3; shaft.renderOrder = 5;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(320 * 3);
+  for (let i = 0; i < 320; i++) {
+    const t = ((i * 167) % 100) / 100;
+    dustPos[i * 3] = -2.15 + t * 1.7 + (((i * 137) % 120) - 60) / 100;
+    dustPos[i * 3 + 1] = 3.6 - t * 3.2 + (((i * 211) % 70) - 35) / 100;
+    dustPos[i * 3 + 2] = 2.7 - t * 2.9 + (((i * 89) % 80) - 40) / 100;
+  }
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: "#ffedb8", size: 0.021,
+    transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  dust.renderOrder = 6; g.add(dust);
+  // pendant lamps
+  const pendants: THREE.Group[] = [];
+  for (const lx of [-1.35, 0.75]) {
+    const p = new THREE.Group(); p.position.set(lx, 4.72, 0.75); g.add(p); pendants.push(p);
+    cyl(p, 0.014, 0.014, 1.0, std("#2c3038", 0.5, 0.4), 0, -0.5, 0);
+    mesh(p, new THREE.ConeGeometry(0.36, 0.32, 26, 1, true),
+      new THREE.MeshStandardMaterial({ color: "#2c4f57", roughness: 0.38, metalness: 0.55, side: THREE.DoubleSide }), 0, -1.08, 0);
+    const bulb = ball(p, 0.085, new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffca66", emissiveIntensity: 2.4 }), 0, -1.22, 0);
+    bulb.castShadow = false;
+    const pl = new THREE.PointLight("#ffc98a", 0.85, 6.5, 1.8); pl.position.set(0, -1.28, 0); p.add(pl);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: "#ffca7a",
+      blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.38 }));
+    halo.scale.setScalar(1.1); halo.position.set(0, -1.23, 0); p.add(halo);
+  }
+  for (const [ax, az, ar] of [[SHELF.x, 1.55, 1.15], [-1.92, 1.0, 1.0], [-2.85, 0.55, 0.95], [2.95, 0.35, 0.95], [2.5, 2.2, 0.9]] as const)
+    contactShadow(g, ax, 0.025, az, ar, ar * 0.7, 0.4);
+
+  // dynamic product boxes (2 hero + extras for storyboard shelf6/held4)
+  const boxDefs: [string, string][] = [["KOPI", "#0e7a6e"], ["SABUN", "#c2337b"], ["TEH", "#d9a441"],
+    ["SUSU", "#2f62c9"], ["MIE", "#d96c2c"], ["GULA", "#8f2c5f"]];
+  const boxes = boxDefs.map(([label, col]) => { const b = productBox(label, col, col); g.add(b); return b; });
+
+  // pop boards Bagian 1 + one storyboard board (texture per phrase)
+  const mkBoard = (mat: THREE.Material) => {
+    const b = new THREE.Group(); b.position.set(...BOARD_POS); b.visible = false; g.add(b);
+    plane(b, BOARD_W, BOARD_W * 340 / 1024, mat, 0, 0, 0, Math.PI);
+    return b;
+  };
+  const boards: Record<string, THREE.Group> = {};
+  for (const [name, def] of Object.entries(BOARDS))
+    boards[name] = mkBoard(new THREE.MeshBasicMaterial({ map: boardTex(def.lines[0], def.lines[1], def.bg), transparent: true, toneMapped: false }));
+  const storyBoardMats = STORY.map((s) => new THREE.MeshBasicMaterial({
+    map: s.board ? boardTex(s.board[0], s.board[1], s.bg) : undefined, transparent: true, toneMapped: false }));
+  const storyBoard = mkBoard(storyBoardMats[0]);
+
+  // architecture must not shadow the characters (silhouette cheat, as kantor)
+  g.updateMatrixWorld(true);
+  const wp = new THREE.Vector3();
+  g.traverse((o) => {
+    const mm = o as THREE.Mesh;
+    if (!mm.isMesh) return;
+    mm.getWorldPosition(wp);
+    if (wp.z > 2.55) mm.castShadow = false;
+  });
+  return { group: g, dyn: { boards, storyBoard, storyBoardMats, boxes, doorPivot, stacks,
+    shop, home, brain, calendar, phone, money, signMat, dust, shaftMat, pendants, signGroup } };
+}
+
+function addCharacter(chars: THREE.Group, cast: CastMember, pose: Pose3, env: Env): THREE.Group {
+  const g = buildCharacter(pose, cast.style, env);
+  g.traverse((o) => {
+    const mm = o as THREE.Mesh;
+    if (!mm.isMesh) return;
+    const mat = mm.material as THREE.Material;
+    mm.castShadow = !(mat.transparent && mat instanceof THREE.MeshBasicMaterial);
+    mat.shadowSide = THREE.DoubleSide;
+    mm.receiveShadow = false;
+  });
+  const fx = (pose.footR.p[0] + pose.footL.p[0]) / 2, fz = (pose.footR.p[2] + pose.footL.p[2]) / 2;
+  const contact = contactShadow(g, fx, 0.04, fz - 0.04, 0.44, 0.34, 0.6);
+  contact.renderOrder = 2;
+  // trousers + shoes only — NO shirt sleeves (Falken 17 Dec)
+  const jt = g.userData.joints as import("../../kit/character/skeleton").Joints;
+  const pantMat = std(cast.pants, 0.88);
+  const shoeMat = new THREE.MeshPhysicalMaterial({ color: cast.shoes, roughness: 0.38,
+    clearcoat: 0.55, clearcoatRoughness: 0.3, envMapIntensity: 0.9 });
+  const limb = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, mat: THREE.Material) => {
+    tube(g, a, b, r0, r1, mat);
+    const j = new THREE.Mesh(new THREE.SphereGeometry(r1, 14, 10), mat);
+    j.position.copy(b); j.castShadow = true; g.add(j);
+  };
+  limb(jt.hipR, jt.kneeR, 0.108, 0.084, pantMat); limb(jt.kneeR, jt.ankleR, 0.078, 0.056, pantMat);
+  limb(jt.hipL, jt.kneeL, 0.108, 0.084, pantMat); limb(jt.kneeL, jt.ankleL, 0.078, 0.056, pantMat);
+  for (const [ankle, toe] of [[jt.ankleR, jt.toeR], [jt.ankleL, jt.toeL]] as const) {
+    const dir = toe.clone().sub(ankle); dir.y = Math.min(dir.y, 0.02);
+    const yaw = Math.atan2(dir.x, dir.z);
+    const shoe = new THREE.Group();
+    shoe.position.copy(ankle).addScaledVector(dir.clone().setY(0).normalize(), 0.09);
+    shoe.position.y = Math.max(0.052, ankle.y - 0.01);
+    shoe.rotation.y = yaw; shoe.rotation.x = THREE.MathUtils.clamp(-dir.y * 1.6, -0.5, 0.5);
+    const sole = new THREE.Mesh(roundedBox(0.175, 0.05, 0.43, 0.022), std("#17130f", 0.6));
+    sole.position.y = -0.032; sole.castShadow = true; shoe.add(sole);
+    const upper = new THREE.Mesh(roundedBox(0.165, 0.115, 0.4, 0.045), shoeMat);
+    upper.position.set(0, 0.018, 0.01); upper.castShadow = true; shoe.add(upper);
+    const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 12), shoeMat);
+    toeCap.scale.set(1.12, 0.8, 1.4); toeCap.position.set(0, 0.008, 0.195); toeCap.castShadow = true; shoe.add(toeCap);
+    g.add(shoe);
+  }
+  chars.add(g);
+  return g;
+}
+
+const Inner: React.FC<{ mode: "b1" | "story" }> = ({ mode }) => {
+  const F = useCurrentFrame();
+  const { camera, scene, gl, advance, invalidate } = useThree(), cam = camera as THREE.PerspectiveCamera;
+  const W = useMemo(() => {
+    texBase(staticFile("tex/"));
+    gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.28; gl.localClippingEnabled = true;
+    scene.background = new THREE.Color("#e9dcc2");
+    scene.fog = new THREE.Fog("#e9dcc2", 11, 23);
+    const L = mountLights(scene, gl);
+    const cool = new THREE.DirectionalLight("#bcd4f2", 0.22); // cool fill vs warm sun
+    cool.position.set(-4, 3.2, -6); scene.add(cool, cool.target);
+    scene.add(new THREE.HemisphereLight("#fff1d8", "#6e5236", 0.27)); // shadows soft, detail kept
+    const world = buildWorld(); scene.add(world.group);
+    const chars = new THREE.Group(); chars.scale.setScalar(D_SCALE); scene.add(chars);
+    return { L, chars, dyn: world.dyn,
+      load: async () => { await L.load(skyUrls(staticFile)); await texturesReady(); } };
+  }, [scene, gl]);
+  const [handle] = useState(() => delayRender("skies and PBR textures"));
+  useEffect(() => { (async () => { try { await W.load(); } catch (e) { console.error(e); }
+    advance(performance.now()); requestAnimationFrame(() => { advance(performance.now()); continueRender(handle); }); })(); }, [W, handle, advance]);
+
+  const spec = mode === "story" ? STORY[Math.min(STORY.length - 1, F)] : null;
+  const s = spec ? spec.cam : cinemaCam(F);
+  cam.position.set(s.pos[0] + (spec ? 0.03 * Math.sin(F * 1.7) : 0), s.pos[1], s.pos[2]);
+  cam.up.set(0, 1, 0); cam.lookAt(...s.target);
+  cam.rotation.z += THREE.MathUtils.degToRad(s.roll);
+  cam.fov = s.fov; cam.near = 0.05; cam.far = 2500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  scene.updateMatrixWorld(true);
+  W.L.blend("afternoon", "afternoon", 0);
+  W.L.light.move(new THREE.Vector3(...SUN_DIR));
+  W.L.light.sun.color.set("#ffd9a3"); W.L.light.sun.intensity = 6.1;
+  W.L.light.sun.shadow.radius = 2.2; // soft edge, silhouette still readable
+  W.L.light.sun.shadow.normalBias = 0.015; W.L.light.sun.shadow.bias = -0.0001;
+  W.L.light.sky.intensity = 0.58; // fill lifts shadows: detail not swallowed
+  scene.environmentIntensity = 0.34;
+  W.L.light.fit(cam, 11, 5.5); scene.userData.camera = cam;
+  if (W.L.halo) W.L.halo.visible = false;
+
+  const d = W.dyn;
+  // ---- dynamic state per mode ----
+  let charList: { cast: CastMember; pose: Pose3 }[] = [];
+  if (spec) {
+    d.shop.visible = !spec.home; d.home.visible = !!spec.home;
+    d.stacks.visible = spec.stacks > 0.05;
+    d.stacks.scale.setScalar(0.55 + 0.45 * spec.stacks);
+    d.doorPivot.rotation.y = -spec.door * 1.85;
+    d.signGroup.visible = !spec.home;
+    d.signMat.emissiveIntensity = spec.signGlow ? 0.55 : 0.2;
+    for (const b of Object.values(d.boards)) b.visible = false;
+    d.storyBoard.visible = !!spec.board;
+    (d.storyBoard.children[0] as THREE.Mesh).material = d.storyBoardMats[Math.min(STORY.length - 1, F)];
+    d.storyBoard.scale.setScalar(1);
+    d.storyBoard.position.set(BOARD_POS[0], BOARD_POS[1], BOARD_POS[2]);
+    d.storyBoard.rotation.z = F % 2 ? 0.02 : -0.02;
+    // boxes: shelf + held
+    d.boxes.forEach((b, i) => {
+      if (i < spec.shelfBoxes) {
+        b.visible = true;
+        const col = spec.shelfBoxes === 6 ? (i % 3 - 1) * 0.48 : (i === 0 ? -0.24 : 0.24);
+        const row = spec.shelfBoxes === 6 ? Math.floor(i / 3) : 0;
+        b.position.set(SHELF.x + col, BOX_HOME[0][1] + row * 0.45, BOX_HOME[0][2]);
+        b.rotation.set(0, (i % 2 ? 0.06 : -0.05), 0);
+      } else if (i - spec.shelfBoxes < spec.held) {
+        b.visible = true;
+        b.position.set(...storyHeldPos(spec, i - spec.shelfBoxes));
+        b.rotation.set(0, 0.1, 0.03);
+      } else b.visible = false;
+    });
+    const c0 = spec.chars[0];
+    d.brain.visible = !!spec.brain;
+    if (spec.brain) d.brain.position.set(c0.x + 0.15, 2.05, c0.z + 0.1);
+    d.calendar.visible = !!spec.calendar;
+    if (spec.calendar) { d.calendar.position.set(0.95, 1.8, 0.85); d.calendar.scale.setScalar(0.88); }
+    d.phone.visible = !!spec.phone;
+    if (spec.phone) { d.phone.position.set(c0.x + 0.05, 1.08, c0.z - 0.42); d.phone.rotation.x = -0.12; }
+    d.money.visible = !!spec.money;
+    if (spec.money) d.money.position.set(-1.55, 1.0, 0.78);
+    charList = spec.chars.map((c) => ({ cast: CAST[c.id], pose: storyPose(spec, c, F) }));
+  } else {
+    d.shop.visible = true; d.home.visible = false; d.stacks.visible = false;
+    d.doorPivot.rotation.y = -doorOpenB1(F) * 1.85; // only a crack in B1
+    d.signGroup.visible = true;
+    d.signMat.emissiveIntensity = 0.22 + 0.4 * popScale(F, BOARDS.sisa.span) + 0.06 * Math.sin(F * 0.2);
+    d.storyBoard.visible = false;
+    d.brain.visible = d.calendar.visible = d.phone.visible = d.money.visible = false;
+    for (const [name, def] of Object.entries(BOARDS)) {
+      const k = popScale(F, def.span), b = d.boards[name];
+      b.visible = k > 0.01;
+      b.scale.setScalar(Math.max(0.01, k));
+      b.position.set(BOARD_POS[0], BOARD_POS[1] + 0.08 * k, BOARD_POS[2]);
+      b.rotation.z = (name === "takut" ? -0.035 : 0.03) * k + 0.008 * Math.sin(F * 0.13);
+    }
+    d.boxes.forEach((b, i) => {
+      if (i < 2) { b.visible = true; b.position.set(...boxPosB1(F, i));
+        b.rotation.set(0, i ? 0.07 : -0.06, F > 398 ? 0.04 * Math.sin((F - 398) * 0.3) * Math.exp(-(F - 398) / 14) : 0); }
+      else b.visible = false;
+    });
+    charList = [{ cast: CAST.raka, pose: rakaPose(F) }, { cast: CAST.penjual, pose: penjualPose(F) }];
+    if (karyawanVisibleB1(F)) charList.push({ cast: CAST.karyawan, pose: karyawanPeekPose(F) });
+  }
+  d.dust.position.y = 0.05 * Math.sin(F * 0.021); d.dust.position.x = 0.06 * Math.sin(F * 0.013 + 2);
+  d.shaftMat.opacity = 0.14 + 0.025 * Math.sin(F * 0.045);
+  d.pendants.forEach((p, i) => { p.rotation.z = 0.012 * Math.sin(F * 0.05 + i * 2.1); });
+
+  const camD = W.chars.worldToLocal(cam.position.clone());
+  const keyD = new THREE.Vector3(-0.45, 0.55, -0.7).normalize();
+  const env: Env = { cam: [camD.x, camD.y, camD.z], light: [keyD.x, keyD.y, keyD.z],
+    shadow: "#120d08", shadowStrength: 0.28, shadowLength: 1, ground: 0.034 };
+  useLayoutEffect(() => {
+    const gs = charList.map((c) => addCharacter(W.chars, c.cast, c.pose, env));
+    applySiteLight(W.chars, { color: "#fff3e0", ambient: "#e2d4c2", lamps: [] });
+    invalidate();
+    return () => gs.forEach((g) => { W.chars.remove(g); disposeCharacter(g); });
+  });
+  return null;
+};
+
+const Grade: React.FC<{ cta?: boolean }> = ({ cta }) => (
+  <>
+    <AbsoluteFill style={{ background:
+      "linear-gradient(180deg, rgba(255,186,102,0.11) 0%, rgba(0,0,0,0) 36%, rgba(24,58,84,0.15) 100%)",
+      pointerEvents: "none" }} />
+    <AbsoluteFill style={{ background:
+      "radial-gradient(ellipse 86% 76% at 50% 46%, rgba(0,0,0,0) 60%, rgba(34,20,8,0.34) 100%)",
+      pointerEvents: "none" }} />
+    {cta && (
+      // CTA pill on Falken's safe line: ~20% from bottom, above Reels avatar/name
+      <div style={{ position: "absolute", left: "50%", bottom: "20%", transform: "translateX(-50%)",
+        display: "flex", gap: 18, alignItems: "center", fontFamily: "Arial, sans-serif" }}>
+        <div style={{ background: "rgba(10,10,14,0.88)", color: "#fff", borderRadius: 999,
+          padding: "22px 38px", fontSize: 44, fontWeight: 900, whiteSpace: "nowrap" }}>
+          👍 Tulis di komentar
+        </div>
+        <div style={{ background: "#1877f2", color: "#fff", borderRadius: 999,
+          padding: "22px 42px", fontSize: 44, fontWeight: 900 }}>Ikuti</div>
+      </div>
+    )}
+  </>
+);
+
+export const StokTerbatasB1: React.FC = () => (
+  <AbsoluteFill style={{ backgroundColor: "#e9dcc2" }}>
+    <ThreeCanvas width={WIDTH} height={HEIGHT} shadows
+      gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }}
+      camera={{ fov: 54, near: 0.05, far: 2500 }}>
+      <Inner mode="b1" />
+    </ThreeCanvas>
+    <Grade />
+  </AbsoluteFill>
+);
+export const StokTerbatasStory: React.FC = () => {
+  const F = useCurrentFrame();
+  const spec = STORY[Math.min(STORY.length - 1, F)];
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#e9dcc2" }}>
+      <ThreeCanvas width={WIDTH} height={HEIGHT} shadows
+        gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }}
+        camera={{ fov: 54, near: 0.05, far: 2500 }}>
+        <Inner mode="story" />
+      </ThreeCanvas>
+      <Grade cta={!!spec.cta} />
+    </AbsoluteFill>
+  );
+};

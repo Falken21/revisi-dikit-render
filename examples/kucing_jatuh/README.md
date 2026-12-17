@@ -63,3 +63,32 @@ Workflow terpasang merender `examples/kantor_story` "KantorStory" chunk
 npx esbuild examples/kucing_jatuh/checks.ts --bundle --platform=node --outfile=out/kucing-checks.cjs && node out/kucing-checks.cjs
 npx remotion still examples/kucing_jatuh/index.ts KucingJatuh out/kucing-48.png --frame=48 --scale=0.5 --gl=swangle
 ```
+
+## Upgrade realistis (Falken 17 Des 2026: grafik + tekstur kucing)
+
+Hanya `KucingJatuh.tsx` yang berubah; `layout.ts` (timing/pose/kamera/spline
+Hermite/antisipasi/pegas/dinamika sekunder) TIDAK disentuh.
+
+- Kucing: bulu tabby prosedural 1024px (belasan ribu goresan rambut, guard
+  hair gelap + ujung pucat, pita tabby putus-berbulu bukan garis cat) +
+  bumpMap + sheen rim + fuzz shell alpha rambut di siluet; varian krem
+  (muzzle/perut/bib/paw/ujung ekor) dan gelap; iris bergaris radial + cincin
+  limbal + kornea clearcoat + kelopak; hidung kulit lembap bertekstur +
+  lubang hidung; telinga dalam gradasi + rambut halus + urat lembut + tuft;
+  kumis 5/sisi melengkung meruncing + pori + kumis alis; paw pad + toe beans;
+  ruff pipi; outline tinta ditipiskan jadi cokelat hangat tembus cahaya.
+- Dunia: pemandangan jendela fotografis (bukit berkabut berlapis, kanopi
+  ribuan dab daun, awan lembut, pagar/semak/bunga, bokeh tepi) + kaca
+  reflektif + tirai sheer bergelombang; tint PBR didesaturasi (sofa/tirai/
+  karpet/lemari), repeat anyaman/serat lebih halus, normal lebih kuat;
+  tanaman daun kartu berurat alpha (bukan ellipsoid hijau); sofa piping +
+  kancing; buku punggung gilt + blok halaman; mug keramik glossy + gagang;
+  kap lampu linen PBR; AO lembut dasar dinding + cove; cahaya: sun 6,3
+  bayangan radius 2,3 (penumbra lembut), fill dingin + bounce lantai hangat
+  mengangkat bayangan, exposure 1,22, grade/vignette diperhalus.
+- Batas jujur: ini karakter kartu bermaterial realistis, BUKAN kucing
+  fotoreal — proporsi wajah tengah/mimik aktif/badan tegak dipertahankan
+  sesuai kunci Falken; fotoreal penuh butuh model kucing 3D berbulu
+  (groom/hair simulation) dan akan membunuh mimik kartu + keluwesan kit ini.
+- Bukti: `~/workspace/prod-kucing-jatuh/bagian1/realistis-f{48,90,220,315}.png`
+  + `realistis-contact-sheet.png`; checks PASS, typecheck PASS.
