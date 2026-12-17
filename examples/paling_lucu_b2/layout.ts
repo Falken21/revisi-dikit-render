@@ -54,8 +54,9 @@ type CamSeg = { f0: number; f1: number; technique: string; kind: "flow" | "crash
 const S = (px: number, py: number, pz: number, tx: number, ty: number, tz: number, fov: number, roll = 0, focus = 6): Shot =>
   ({ pos: [px, py, pz], target: [tx, ty, tz], fov, roll, focus, handheld: 1 });
 export const CAMERA_SHOTS: CamSeg[] = [
-  { f0: 0, f1: 62, technique: "dive orbit tongkrongan", kind: "crash", from: S(2.7, 3.1, -7.6, 0, 1.05, 0.55, 58, 2.2), to: S(0.9, 1.75, -5.3, 0, 1.05, 0.5, 52, 0.4) },
-  { f0: 62, f1: 112, technique: "pedestal truck ke HP", kind: "flow", from: S(0.9, 1.75, -5.3, 0, 1.05, 0.5, 52, 0.4), to: S(-1.55, 1.0, -4.3, 0.15, 0.78, 0.1, 50, -1.2, 4.6) },
+  { f0: 0, f1: 34, technique: "orbit depan tongkrongan duduk", kind: "flow", from: S(0, 1.4, -6.1, 0, 1.05, 0.55, 54, 0), to: S(-2.9, 1.75, -5.35, 0, 1.05, 0.55, 52, 0.8) },
+  { f0: 34, f1: 68, technique: "orbit melingkari karakter duduk", kind: "flow", from: S(-2.9, 1.75, -5.35, 0, 1.05, 0.55, 52, 0.8), to: S(-4.7, 2.05, -3.35, 0, 1.05, 0.55, 50, 1.4) },
+  { f0: 68, f1: 112, technique: "pedestal truck ke HP", kind: "flow", from: S(-4.7, 2.05, -3.35, 0, 1.05, 0.55, 50, 1.4), to: S(-1.55, 1.0, -4.3, 0.15, 0.78, 0.1, 50, -1.2, 4.6) },
   { f0: 112, f1: 180, technique: "crash zoom HP tagihan", kind: "crash", from: S(-1.55, 1.0, -4.3, 0.15, 0.78, 0.1, 50, -1.2, 4.6), to: S(-0.55, 1.05, -3.25, 0.18, 0.8, 0.12, 42, 0.6, 3.6) },
   { f0: 180, f1: 252, technique: "rack orbit wajah Raka", kind: "flow", from: S(-0.55, 1.05, -3.25, 0.18, 0.8, 0.12, 42, 0.6, 3.6), to: S(1.65, 1.45, -3.9, 0, 1.12, 0.55, 47, -1.0, 5.4) },
   { f0: 252, f1: 264, technique: "whip pan", kind: "whip", from: S(1.65, 1.45, -3.9, 0, 1.12, 0.55, 47, -1.0, 5.4), to: S(-2.3, 1.15, -5.0, -0.3, 1.05, 0.55, 54, 1.4) },
