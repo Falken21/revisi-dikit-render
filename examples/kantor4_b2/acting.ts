@@ -149,7 +149,7 @@ export function rakaPose(F: number): Pose3 {
 export function rakaPhone(F: number): { pos: [number, number, number]; visible: boolean } {
   const f = clampRange(F, 0, FRAMES - 1);
   const p = rakaPose(f);
-  return { pos: [p.handL[0] * D_SCALE + 0.06, p.handL[1] * D_SCALE + 0.03, p.handL[2] * D_SCALE - 0.14],
+  return { pos: [p.handL[0] * D_SCALE + 0.06, p.handL[1] * D_SCALE + 0.03, p.handL[2] * D_SCALE - 0.08],
     visible: f >= BEATS.phone[0] - 6 && f <= BEATS.phone[1] + 8 };
 }
 
