@@ -94,7 +94,7 @@ export function ownerPose(F: number): Pose3 {
     const point = shot === 3 ? seg(f, 150, 172) : 0;
     return makePose({
       x: -1.35 + 0.25 * point, z: 1.15, turn: Math.PI + 0.55 - 0.4 * point,
-      hipsY: 1.95 - 0.62 * kneel + 0.1 * point,
+      hipsY: 1.95 - 0.45 * kneel + 0.1 * point,
       lean: [0, -0.3 * kneel + 0.12 * point], bend: [0, -0.2 * kneel],
       footR: [0.34, 0, 0.34 * kneel], footL: [-0.34, 0, -0.22 * kneel],
       handR: [0.32, 0.25 - 0.85 * kneel - 0.3 * tap + 0.75 * point, 0.62],
@@ -139,7 +139,7 @@ export function wifePose(F: number): Pose3 {
   const bob = Math.abs(Math.sin(f * 0.4 + 2));
   const point = shot >= 6 ? seg(f, 348, 372) : seg(f, 54, 72) * (1 - seg(f, 120, 145));
   return makePose({
-    x: 1.85, z: 2.15, turn: Math.PI - 0.45,
+    x: 1.55, z: 2.15, turn: Math.PI - 0.45,
     hipsY: 1.93 + 0.04 * bob,
     hipsDX: 0.045 * Math.sin(f * 0.4 + 2),
     handR: [0.48 + 0.32 * point, 0.35 + 0.7 * point + 0.18 * bob, 0.52],
@@ -154,7 +154,7 @@ export function kidPose(F: number): Pose3 {
   const hop = shot >= 7 ? Math.pow(Math.max(0, Math.sin((f - 400) * 0.36)), 2) * 0.14 : 0;
   const bob = Math.abs(Math.sin(f * 0.48 + 4));
   return makePose({
-    x: 2.65, z: 1.35, turn: Math.PI - 0.7,
+    x: 2.3, z: 1.35, turn: Math.PI - 0.7,
     hipsY: 1.82 + 0.045 * bob + hop,
     hipsDX: 0.05 * Math.sin(f * 0.48 + 4),
     footR: [0.24, hop * 1.6, 0.05], footL: [-0.24, hop * 1.6, -0.04],
