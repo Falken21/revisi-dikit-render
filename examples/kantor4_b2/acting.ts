@@ -173,8 +173,10 @@ export function bapakPose(F: number): Pose3 {
     x: 1.6, z: 1.38, turn: Math.PI + 0.3 * Math.min(1, lookRaka), seated: true,
     hipsY: 0.94 + 0.006 * Math.sin(f * 0.24 + 2.1),
     hipsDX: 0.016 * Math.sin(f * 0.07 + 2.1), hipsDZ: 0.008 * Math.sin(f * 0.05 + 2.1),
-    handR: [0.34 + 0.51 * thumb, 0.7 + tap + 0.65 * thumb + 0.05 * Math.sin(f * 0.8) * thumb, 0.92 - 0.37 * thumb], // acung jempol di samping wajah, lengan utuh dari bahu
-    handL: [-0.34, 0.7 - tap, 0.92],
+    handR: [0.34, 0.7 + tap, 0.92],
+    // tangan kiri terangkat wajar di samping wajah ke arah Raka (tidak
+    // tertutup monitornya), lengan utuh dari bahu, tanpa prop aneh
+    handL: [-0.34 - 0.51 * thumb, 0.7 - tap + 0.65 * thumb + 0.05 * Math.sin(f * 0.8) * thumb, 0.92 - 0.37 * thumb],
     headTurn: Math.PI + 0.48 * Math.min(1, lookRaka) + 0.04 * Math.sin(f * 0.09 + 2.1),
     tilt: 0.04 * Math.sin(f * 0.11 + 2.1) + 0.14 * nod, dy: -0.04 - 0.17 * nod + 0.05 * Math.min(1, lookRaka),
     face, breathePhase: f + 42,
