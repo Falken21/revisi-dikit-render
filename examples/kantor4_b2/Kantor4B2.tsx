@@ -712,7 +712,7 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   const phoneThumb = ball(phone, 0.03, std("#f2c49b", 0.65), 0.028, -0.02, 0.022, 1.7);
   phoneThumb.rotation.z = -0.25; phoneThumb.castShadow = false;
   const phoneGlow = new THREE.PointLight("#cfe6f5", 1.15, 1.7, 1.6);
-  phoneGlow.position.set(0, 0.22, 0.3); phone.add(phoneGlow);
+  phoneGlow.position.set(0, 0.22, -0.3); phone.add(phoneGlow);
   // properti acungan jempol bapak: kepalan + jempol tegak besar, mengikuti tangan kanan
   const thumbUp = new THREE.Group(); thumbUp.visible = false; g.add(thumbUp);
   ball(thumbUp, 0.082, std("#f2c49b", 0.65), 0, 0, 0, 0.9);
@@ -922,7 +922,7 @@ const Inner: React.FC = () => {
   d.phone.visible = ph.visible;
   d.phone.position.set(...ph.pos);
   // layar miring ke atas menghadap wajah Raka + terbaca kamera samping (scroll jelas)
-  d.phone.rotation.set(-0.78, 0.18, 0.05 * Math.sin(F * 0.55));
+  d.phone.rotation.set(0.78, Math.PI + 0.18, 0.05 * Math.sin(F * 0.55));
   d.phoneScreen.offset.y = -((F * 0.012) % 1); // isi layar bergulir terus saat scroll
   d.phoneThumb.position.y = -0.055 + 0.075 * (0.5 + 0.5 * Math.sin(F * 0.55));
   const thT = seg(F, BEATS.thumbsUp[0], BEATS.thumbsUp[0] + 14) *
