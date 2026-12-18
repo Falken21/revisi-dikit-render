@@ -248,7 +248,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   };
   boat(-4.9, -0.75, 0.5, "#1466a8"); boat(5.3, -0.6, -0.42, "#c22418"); boat(8.6, 0.4, 0.9, "#0e7a6e");
   // peti + ember di titian
-  for (const [cx, col] of [[-3.6, "#d63a2e"], [-3.6, "#2f62c9"], [4.4, "#0e9a4e"]] as const)
+  for (const [cx, col] of [[-5.9, "#d63a2e"], [-5.9, "#2f62c9"], [4.4, "#0e9a4e"]] as const)
     box(g, 0.44, 0.34, 0.44, std(col, 0.8), cx, col === "#2f62c9" ? 0.86 : 0.52, 2.78);
   cyl(g, 0.17, 0.13, 0.3, std("#f2b92e", 0.7), -1.15, 0.16, 1.35);
   // patok + palu properti (palu mengikuti tangan B di update)
