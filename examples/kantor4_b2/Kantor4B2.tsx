@@ -342,7 +342,8 @@ const shelfUnit = (g: THREE.Group, M: Mats, x: number, z: number, ry = 0) => {
 
 type Dyn = { board: THREE.Group; board2: THREE.Group;
   hourHand: THREE.Group; minHand: THREE.Group; secHand: THREE.Group; bag: THREE.Group;
-  phone: THREE.Group; sticky: THREE.Group; screen: THREE.Mesh;
+  phone: THREE.Group; phoneScreen: THREE.Texture; phoneThumb: THREE.Mesh;
+  thumbUp: THREE.Group; sticky: THREE.Group; screen: THREE.Mesh;
   screenCheck: THREE.Texture; screenEmptyA: THREE.Texture; screenEmptyB: THREE.Texture;
   nightWindows: THREE.MeshBasicMaterial[];
   dust: THREE.Points; shaftMat: THREE.MeshBasicMaterial; pendants: THREE.Group[];
@@ -447,16 +448,16 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   }
   // dust motes drifting in the shafts
   const dustGeo = new THREE.BufferGeometry();
-  const dustPos = new Float32Array(380 * 3);
-  for (let i = 0; i < 380; i++) {
+  const dustPos = new Float32Array(220 * 3);
+  for (let i = 0; i < 220; i++) {
     const wx = i % 2 ? 2.4 : -2.35, t = ((i * 167) % 100) / 100; // along the shaft
     dustPos[i * 3] = wx + t * 1.5 + (((i * 137) % 120) - 60) / 100;
     dustPos[i * 3 + 1] = 3.5 - t * 3.1 + (((i * 211) % 70) - 35) / 100;
     dustPos[i * 3 + 2] = 2.7 - t * 2.9 + (((i * 89) % 80) - 40) / 100;
   }
   dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: "#ffedb8", size: 0.021,
-    transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: "#ffedb8", size: 0.045,
+    map: haloTex(), transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false }));
   dust.renderOrder = 6; g.add(dust);
 
   // ---- back-wall dressing: whiteboard, corkboard, Gen poster, shelf, cabinets ----
@@ -693,7 +694,7 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   cyl(g, 0.011, 0.011, 0.17, std("#26355e", 0.45), -0.2, 0.825, 1.06, Math.PI / 2);
   // HP Raka (dinamis mengikuti tangan kanan, layar menyala)
   const phone = new THREE.Group(); phone.visible = false; g.add(phone);
-  box(phone, 0.085, 0.17, 0.012, std("#171a20", 0.35, 0.3), 0, 0, 0);
+  box(phone, 0.128, 0.256, 0.016, std("#171a20", 0.35, 0.3), 0, 0, 0);
   const phoneScreen = canvasTex(220, 440, (x) => {
     x.fillStyle = "#101820"; x.fillRect(0, 0, 220, 440);
     const cols = ["#0e9a8b", "#c2337b", "#2f62c9", "#d9a441", "#5d7a3a", "#8f2c5f"];
@@ -704,10 +705,19 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
       x.fillStyle = "rgba(255,255,255,.4)"; x.fillRect(80, 54 + i * 70, 72, 9);
     }
   });
-  plane(phone, 0.074, 0.158, new THREE.MeshStandardMaterial({ map: phoneScreen,
-    emissive: "#ffffff", emissiveMap: phoneScreen, emissiveIntensity: 0.85, roughness: 0.25 }), 0, 0, 0.008);
-  const phoneGlow = new THREE.PointLight("#bcd9e8", 0.35, 1.1, 1.8);
-  phoneGlow.position.set(0, 0.05, 0.12); phone.add(phoneGlow);
+  phoneScreen.wrapS = phoneScreen.wrapT = THREE.RepeatWrapping;
+  plane(phone, 0.114, 0.24, new THREE.MeshStandardMaterial({ map: phoneScreen,
+    emissive: "#ffffff", emissiveMap: phoneScreen, emissiveIntensity: 1.35, roughness: 0.25 }), 0, 0, 0.01);
+  // jempol Raka di atas layar, bergerak menggulir (scroll terbaca penonton)
+  const phoneThumb = ball(phone, 0.03, std("#f2c49b", 0.65), 0.028, -0.02, 0.022, 1.7);
+  phoneThumb.rotation.z = -0.25; phoneThumb.castShadow = false;
+  const phoneGlow = new THREE.PointLight("#cfe6f5", 1.15, 1.7, 1.6);
+  phoneGlow.position.set(0, 0.22, 0.3); phone.add(phoneGlow);
+  // properti acungan jempol bapak: kepalan + jempol tegak besar, mengikuti tangan kanan
+  const thumbUp = new THREE.Group(); thumbUp.visible = false; g.add(thumbUp);
+  ball(thumbUp, 0.082, std("#f2c49b", 0.65), 0, 0, 0, 0.9);
+  cyl(thumbUp, 0.034, 0.04, 0.17, std("#f2c49b", 0.65), 0.01, 0.13, 0);
+  ball(thumbUp, 0.037, std("#f2c49b", 0.65), 0.01, 0.225, 0);
   // sticky note KOPI terpisah di atas papan gabus (bergoyang di shot 5)
   const sticky = new THREE.Group(); sticky.position.set(-1.13, 1.79, 2.852); g.add(sticky);
   const stickyPlane = plane(sticky, 0.21, 0.18, new THREE.MeshStandardMaterial({ roughness: 0.9,
@@ -764,7 +774,7 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   g.updateMatrixWorld(true);
 
   return { group: g, dyn: { board, board2, hourHand, minHand, secHand, bag,
-    phone, sticky, screen, screenCheck, screenEmptyA, screenEmptyB, nightWindows,
+    phone, phoneScreen, phoneThumb, thumbUp, sticky, screen, screenCheck, screenEmptyA, screenEmptyB, nightWindows,
     dust, shaftMat, pendants, pendantLights } };
 };
 
@@ -911,7 +921,19 @@ const Inner: React.FC = () => {
   const ph = rakaPhone(F);
   d.phone.visible = ph.visible;
   d.phone.position.set(...ph.pos);
-  d.phone.rotation.set(-0.5, 0.25, 0.08 * Math.sin(F * 0.55));
+  // layar miring ke atas menghadap wajah Raka + terbaca kamera samping (scroll jelas)
+  d.phone.rotation.set(-0.62, -0.85, 0.06 * Math.sin(F * 0.55));
+  d.phoneScreen.offset.y = -((F * 0.012) % 1); // isi layar bergulir terus saat scroll
+  d.phoneThumb.position.y = -0.055 + 0.075 * (0.5 + 0.5 * Math.sin(F * 0.55));
+  const thT = seg(F, BEATS.thumbsUp[0], BEATS.thumbsUp[0] + 14) *
+    (1 - seg(F, BEATS.thumbsUp[1] - 6, BEATS.thumbsUp[1] + 10));
+  d.thumbUp.visible = thT > 0.03;
+  if (d.thumbUp.visible) {
+    const bp = bapakPose(F);
+    d.thumbUp.position.set(bp.handR[0] * D_SCALE, bp.handR[1] * D_SCALE + 0.03, bp.handR[2] * D_SCALE);
+    d.thumbUp.scale.setScalar(Math.max(0.01, thT));
+    d.thumbUp.rotation.z = 0.1 * Math.sin(F * 0.8);
+  }
   const bagS = perempuanBag(F);
   d.bag.position.set(...bagS.pos); d.bag.rotation.z = bagS.rotZ;
   d.bag.rotation.y = 0.2 * seg(F, 52, 90);
