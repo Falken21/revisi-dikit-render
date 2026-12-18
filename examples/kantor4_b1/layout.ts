@@ -48,11 +48,11 @@ export const BEATS = {
 export const BOARD = { lines: ["17.00", "TEPAT WAKTU"] as [string, string], bg: "#0e7a6e",
   pos: [0, 2.48, 0.3] as [number, number, number], w: 2.05 };
 // Balon tepat di atas kepala pembicara: bos duduk di x=1.6, z=1.38,
-// kepala atas ~y1.38; pusat balon x sama dengan bos, ekor tengah bawah
+// kepala atas ~y1.38; pusat balon x=1.55 (5 cm dari pusat bos, ekor tetap di atas kepalanya), ekor tengah bawah
 // menunjuk lurus ke kepalanya. w diperkecil supaya balon utuh di bingkai
 // saat kamera orbit dan bos masih dekat tepi kiri (f362-438).
 export const SPEECH = { lines: ["Pulang cepat amat?", "Kurang loyal ya?"] as [string, string],
-  pos: [1.6, 1.72, 1.2] as [number, number, number], w: 1.24 };
+  pos: [1.55, 1.7, 1.2] as [number, number, number], w: 0.98 };
 const easeOutBack = (x: number) => {
   const t = clamp01(x), c = 1.9;
   return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
