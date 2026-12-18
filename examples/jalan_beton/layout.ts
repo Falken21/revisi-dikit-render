@@ -75,14 +75,14 @@ export const nightAt = (F: number): number =>
   seg(F, cue("malam"), cue("malam") + 26) * (1 - seg(F, cue("celah") - 24, cue("celah") + 8));
 
 export const BOARDS: { text: string; a: number; b: number; pos: [number, number, number]; bg: string; w?: number }[] = [
-  { text: "DIPOTONG KOTAK-KOTAK?", a: cue("kotak-kotak"), b: cue("karena") - 4, pos: [0, 3.4, 0.6], bg: "#c22418", w: 3.1 },
+  { text: "DIPOTONG KOTAK-KOTAK?", a: cue("kotak-kotak"), b: cue("karena") - 4, pos: [0, 2.85, 0.6], bg: "#c22418", w: 3.1 },
   { text: "SIANG: MEMUAI", a: cue("memuai"), b: cue("malam") - 4, pos: [0.6, 2.15, 0.1], bg: "#e07a1e" },
-  { text: "MALAM: MENYUSUT", a: cue("menyusut"), b: cue("celah") - 4, pos: [-0.6, 3.1, 0.8], bg: "#2c4a96" },
+  { text: "MALAM: MENYUSUT", a: cue("menyusut"), b: cue("celah") - 4, pos: [-0.6, 2.8, 0.8], bg: "#2c4a96" },
   { text: "CELAH = RUANG NAPAS", a: cue("ruang"), b: cue("tanpa") - 4, pos: [0, 2.7, 0.5], bg: "#0e7a6e", w: 3.0 },
   { text: "TANPA CELAH...", a: cue("tanpa"), b: cue("sampai") - 4, pos: [-0.7, 2.1, 0.1], bg: "#8a3a8f" },
   { text: "RETAK & TERANGKAT!", a: cue("retak"), b: cue("jadi2") - 4, pos: [0.5, 2.6, 0.5], bg: "#c22418", w: 3.0 },
   { text: "BUKAN RUSAK!", a: cue("bukan"), b: cue("penyelamat") - 4, pos: [-0.8, 3.0, 0.6], bg: "#1466a8" },
-  { text: "PENYELAMAT JALAN", a: cue("penyelamat"), b: FRAMES - 4, pos: [0, 3.45, 0.6], bg: "#0e7a6e", w: 3.0 },
+  { text: "PENYELAMAT JALAN", a: cue("penyelamat"), b: FRAMES - 4, pos: [0, 3.05, 0.6], bg: "#0e7a6e", w: 3.0 },
 ];
 
 const mixShot = (a: Shot, b: Shot, t: number): Shot => ({
