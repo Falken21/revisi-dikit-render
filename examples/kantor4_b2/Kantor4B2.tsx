@@ -499,14 +499,14 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
     x.fillText("KELUAR →", 256, 84); }) }), 0, 2.18, -0.1, Math.PI);
 
   // ---- desks: deretan lurus, monitor menghadap karakter duduk ----
-  deskUnit(g, M, -1.6, 0.75, "LAPORAN", "#26355e", -0.3, false, 1.3, 0.85);       // Bapak (kiri)
-  deskUnit(g, M, 0, 0.75, "TUGAS RAKA", "#0e9a8b", 0, false, 1.3, 1, true);      // Raka (monitor dinamis di atasnya)
-  deskUnit(g, M, 1.6, 0.75, "JADWAL", "#c2337b", 0.3, false, 1.3, 0.85);         // Perempuan (kanan)
+  deskUnit(g, M, 1.6, 0.75, "LAPORAN", "#26355e", 0.3, false, 1.3, 0.85);        // Bapak (kiri layar)
+  deskUnit(g, M, 0, 0.75, "TUGAS RAKA", "#0e9a8b", 0.34, false, 1.3, 0.9, true);      // Raka (monitor dinamis di atasnya)
+  deskUnit(g, M, -1.6, 0.75, "JADWAL", "#c2337b", -0.3, false, 1.3, 0.85);        // Perempuan (kanan layar)
   deskUnit(g, M, -2.15, 2.28, "ARSIP", "#2f62c9", 0.25, false, 1.25, 0.8);   // baris latar (kedalaman)
   deskUnit(g, M, 2.3, 2.32, "DATA", "#5d7a3a", -0.25, false, 1.25, 0.8);
-  chairUnit(g, M, -1.6, 1.5, "#37415c");
+  chairUnit(g, M, 1.6, 1.5, "#37415c");
   chairUnit(g, M, 0, 1.5, "#2c5f57");
-  chairUnit(g, M, 1.6, 1.5, "#7a2c52");
+  chairUnit(g, M, -1.6, 1.5, "#7a2c52");
   // spare chair + coat stand + water dispenser (lived-in office)
   chairUnit(g, M, -3.0, -0.55, "#6e4a2c", 0.9);
   cyl(g, 0.03, 0.03, 1.78, std("#5d4630", 0.7), 3.35, 0.89, -0.4);
@@ -683,9 +683,9 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
     if (cursor) { x.fillStyle = "#26355e"; x.fillRect(178, 84, 5, 34); }
   });
   const screenEmptyA = emptyDoc(true), screenEmptyB = emptyDoc(false);
-  const screen = plane(g, 0.71, 0.43, new THREE.MeshStandardMaterial({ map: screenCheck,
+  const screen = plane(g, 0.639, 0.387, new THREE.MeshStandardMaterial({ map: screenCheck,
     emissive: "#ffffff", emissiveMap: screenCheck, emissiveIntensity: 0.55, roughness: 0.32 }),
-    0, 1.25, 0.602);
+    0.34, 1.204, 0.602);
   screen.castShadow = false;
   // map terbuka + pulpen di meja Raka (properti pura-pura sibuk)
   box(g, 0.44, 0.016, 0.32, std("#b03a2e", 0.75), -0.42, 0.8, 0.98, 0.16);
@@ -725,6 +725,36 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   const bagHandle = mesh(bag, new THREE.TorusGeometry(0.14, 0.024, 10, 28, Math.PI), std("#5d4630", 0.7), 0, 0.22, 0);
   bagHandle.castShadow = true;
 
+
+  // dinding depan ruang kerja: bukaan lebar tengah (kamera wide lewat
+  // sini), segmen samping + atas menghalangi matahari; backdrop koridor
+  // hangat di belakang bukaan supaya shot over-shoulder tidak kosong.
+  box(g, 2.4, 4.8, 0.18, pbr(wallSet, 1.2, 2, "#f3e8d2", 0.94, 0.4), -3.2, 2.4, -3.05);
+  box(g, 2.4, 4.8, 0.18, pbr(wallSet, 1.2, 2, "#f3e8d2", 0.94, 0.4), 3.2, 2.4, -3.05);
+  box(g, 4.0, 1.5, 0.18, pbr(wallSet, 2, 0.8, "#f3e8d2", 0.94, 0.4), 0, 4.05, -3.05);
+  box(g, 0.12, 3.3, 0.24, std("#5d4630", 0.7), -2.0, 1.65, -3.05);
+  box(g, 0.12, 3.3, 0.24, std("#5d4630", 0.7), 2.0, 1.65, -3.05);
+  const corridor = plane(g, 9, 5.2, new THREE.MeshStandardMaterial({ roughness: 0.95,
+    map: canvasTex(1024, 600, (x) => {
+      const gr = x.createLinearGradient(0, 0, 0, 600);
+      gr.addColorStop(0, "#8a6a4a"); gr.addColorStop(0.55, "#6e5236"); gr.addColorStop(1, "#4c3823");
+      x.fillStyle = gr; x.fillRect(0, 0, 1024, 600);
+      for (const dx of [120, 760]) { // pintu koridor bercahaya
+        x.fillStyle = "#3a2a1a"; x.fillRect(dx, 150, 150, 450);
+        x.fillStyle = "#f7c873"; x.fillRect(dx + 18, 180, 114, 200);
+        x.fillStyle = "#5d4630"; x.fillRect(dx + 18, 400, 114, 180);
+      }
+      x.fillStyle = "#26355e"; x.beginPath(); x.roundRect(392, 70, 240, 74, 18); x.fill();
+      x.fillStyle = "#fff"; x.font = "900 44px Arial"; x.textAlign = "center";
+      x.fillText("KELUAR", 512, 120);
+      for (const lx of [300, 512, 724]) {
+        const glow = x.createRadialGradient(lx, 60, 4, lx, 60, 90);
+        glow.addColorStop(0, "rgba(255,220,160,.95)"); glow.addColorStop(1, "rgba(255,220,160,0)");
+        x.fillStyle = glow; x.fillRect(lx - 90, 0, 180, 160);
+      }
+    }) }), 0, 2.4, -5.6);
+  corridor.castShadow = false; corridor.receiveShadow = false;
+  plant(g, -2.6, -2.55, 0.95); plant(g, 2.6, -2.55, 0.9);
 
   // Bayangan fisik (perintah Falken 18 Des 2026, berlaku semua bagian):
   // dinding/plafon/fasad MENGHALANGI matahari — matahari hanya masuk lewat
