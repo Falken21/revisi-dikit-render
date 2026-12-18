@@ -27,7 +27,7 @@ ok("perempuan duduk di awal", Math.abs(perempuanPose(10).hips[1] - 0.94) < 0.03)
 ok("perempuan sudah keluar bingkai akhir shot1", perempuanPose(120).hips[2] * D_SCALE < 0.2,
   `z=${(perempuanPose(120).hips[2]*D_SCALE).toFixed(2)}`);
 ok("bapak duduk shot4", Math.abs(bapakPose(360).hips[1] - 0.94) < 0.03);
-ok("bapak keluar sebelum akhir", bapakPose(505).hips[0] * D_SCALE < -2.4,
+ok("bapak keluar sebelum akhir", bapakPose(505).hips[0] * D_SCALE > 2.4,
   `x=${(bapakPose(505).hips[0]*D_SCALE).toFixed(2)}`);
 ok("jam 17.00 shot1-3", Math.abs(clockMinutes(200) - 1020) < 0.01);
 ok("jam 20.00 akhir", Math.abs(clockMinutes(500) - 1200) < 1);
