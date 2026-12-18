@@ -19,3 +19,10 @@ bos menyindir lewat balon kata, Raka membeku senyum kaku.
 Render: GitHub Actions repo `Falken21/revisi-dikit-render` branch `b4`,
 entry-swap `examples/kantor_story/Root.tsx` (composition `KantorStory`),
 OFFSET 0 lalu 300, rakit lokal ffmpeg. Tanpa watermark/CTA (film utuh).
+
+Revisi 18 Des 2026 (Falken): balon kata tepat di atas kepala bos (pusat
+balon x=1.6 sama dengan bos, ekor tengah bawah menunjuk lurus ke kepala);
+bayangan fisik — dinding/plafon/fasad menghalangi matahari (hanya masuk
+lewat jendela, terhalang mullion/blind), lampu gantung + lampu plafon
+lobi/koridor castShadow ke bawah, patch lantai palsu dibuang, contact AO
+disamarkan. Aturan ini berlaku semua bagian Kantor Ep.4.
