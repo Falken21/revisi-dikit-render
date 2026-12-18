@@ -133,23 +133,23 @@ export function rakaPose(F: number): Pose3 {
     hipsY: 0.94 - 0.035 * tiredT + spring(f, 330, 0.018, 0.5, 13),
     hipsDX: 0.014 * Math.sin(f * 0.07) + 0.03 * phoneT, hipsDZ: 0.01 * Math.sin(f * 0.06 + 1),
     // tangan kanan: keyboard -> bawah meja pegang HP (scroll) -> ketik dramatis -> lambat lelah
-    handR: [0.34 + mR[0] + 0.62 * phoneT + 0.1 * typeT * Math.sin(f * 0.9),
-      0.7 + tapSlow * (1 - phoneT) + tapFast + mR[1] - 0.34 * phoneT + scroll - 0.06 * tiredT,
-      0.92 + mR[2] - 0.34 * phoneT + 0.06 * typeT],
-    handL: [-0.34 + mL[0] - 0.12 * phoneT,
-      0.7 - tapSlow * (1 - phoneT) - tapFast * 0.8 + mL[1] - 0.1 * phoneT - 0.06 * tiredT,
-      0.92 + mL[2] + 0.04 * phoneT],
+    handR: [0.34 + mR[0] + 0.1 * typeT * Math.sin(f * 0.9),
+      0.7 + tapSlow * (1 - phoneT) + tapFast + mR[1] - 0.08 * phoneT - 0.06 * tiredT,
+      0.92 + mR[2] + 0.04 * phoneT + 0.06 * typeT],
+    handL: [-0.34 + mL[0] - 0.62 * phoneT,
+      0.7 - tapSlow * (1 - phoneT) - tapFast * 0.8 + mL[1] - 0.34 * phoneT + scroll - 0.06 * tiredT,
+      0.92 + mL[2] - 0.3 * phoneT],
     headTurn: Math.PI + 0.05 * Math.sin(f * 0.08) - 0.34 * glanceClock + glanceAround + 0.4 * glanceBapak,
     tilt: 0.03 * Math.sin(f * 0.1) + 0.1 * phoneT + 0.06 * tiredT,
     dy: -0.05 + 0.09 * glanceClock - 0.1 * phoneT - 0.07 * tiredT - nodTired,
     face: rakaFace(f), breathePhase: f,
   });
 }
-/** HP di tangan kanan Raka saat shot 3 (dunia, meter). */
+/** HP di tangan kiri Raka saat shot 3 (dunia, meter). */
 export function rakaPhone(F: number): { pos: [number, number, number]; visible: boolean } {
   const f = clampRange(F, 0, FRAMES - 1);
   const p = rakaPose(f);
-  return { pos: [p.handR[0] * D_SCALE + 0.03, p.handR[1] * D_SCALE + 0.02, p.handR[2] * D_SCALE - 0.04],
+  return { pos: [p.handL[0] * D_SCALE - 0.03, p.handL[1] * D_SCALE + 0.02, p.handL[2] * D_SCALE - 0.04],
     visible: f >= BEATS.phone[0] - 6 && f <= BEATS.phone[1] + 8 };
 }
 
