@@ -223,7 +223,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   for (let x = -7.5; x <= 7.5; x += 1.56) for (const pz of [2.42, 3.08])
     cyl(walk, 0.045, 0.055, 0.36, std("#5d4630", 0.92), x, 0.15, pz);
   // plakat Gen in-world di tiang titian (set piece sopan)
-  const post = new THREE.Group(); post.position.set(3.35, 0.34, 2.72); g.add(post);
+  const post = new THREE.Group(); post.position.set(-4.7, 0.34, 2.72); g.add(post);
   cyl(post, 0.045, 0.055, 1.5, std("#5d4630", 0.9), 0, 0.75, 0);
   const plaque = genPlaque(logoTex, 0.56); plaque.position.set(0, 1.62, 0); post.add(plaque);
   // jemuran
