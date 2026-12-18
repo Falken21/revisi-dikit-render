@@ -196,7 +196,7 @@ export function planter2Pose(F: number): Pose3 {
     // berdiri di titian menunjuk ombak, tangan di kepala
     const point = seg(f, 84, 104) * (1 - seg(f, 150, 172));
     return makePose({
-      x: -2.5, z: 2.75, turn: Math.PI + 0.3,
+      x: -0.7, z: 2.75, turn: Math.PI + 0.3,
       hipsY: 1.98 + 0.03 * Math.abs(Math.sin(f * 0.3)),
       handR: [0.5 + 0.35 * point, 0.4 + 0.75 * point, 0.55],
       handL: [-0.45, 0.35 + 0.65 * point, 0.5],
