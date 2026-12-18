@@ -149,7 +149,7 @@ export function rakaPose(F: number): Pose3 {
 export function rakaPhone(F: number): { pos: [number, number, number]; visible: boolean } {
   const f = clampRange(F, 0, FRAMES - 1);
   const p = rakaPose(f);
-  return { pos: [p.handL[0] * D_SCALE - 0.03, p.handL[1] * D_SCALE + 0.02, p.handL[2] * D_SCALE - 0.04],
+  return { pos: [p.handL[0] * D_SCALE - 0.07, p.handL[1] * D_SCALE + 0.05, p.handL[2] * D_SCALE - 0.02],
     visible: f >= BEATS.phone[0] - 6 && f <= BEATS.phone[1] + 8 };
 }
 
@@ -161,20 +161,20 @@ const BAPAK_WALK_FRONT: StepPlan = { f0: BEATS.bapakWalk + 42, origin: [5.5, 2.7
 export function bapakPose(F: number): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
   const tap = Math.sin(f * 0.78 + 2.1) * 0.032;
-  const nod = Math.max(0, Math.sin((f - BEATS.nod[0]) * 0.32)) *
+  const nod = Math.max(0, Math.sin((f - BEATS.nod[0]) * 0.4)) *
     seg(f, BEATS.nod[0], BEATS.nod[0] + 10) * (1 - seg(f, BEATS.nod[1] - 8, BEATS.nod[1] + 8));
   const thumb = seg(f, BEATS.thumbsUp[0], BEATS.thumbsUp[0] + 14) * (1 - seg(f, BEATS.thumbsUp[1] - 6, BEATS.thumbsUp[1] + 10));
   const lookRaka = seg(f, 120, 142) * (1 - seg(f, 172, 190)) + seg(f, 344, 360) * (1 - seg(f, 386, 404));
-  const face: Face = { ...(thumb > 0.4 ? FACES.happy : FACES.focus),
+  const face: Face = { ...(thumb > 0.4 || nod > 0.35 ? FACES.happy : FACES.focus),
     blink: blinkAt(f, [70, 200, 310, 440]) };
   const seated = makePose({
     x: 1.6, z: 1.38, turn: Math.PI + 0.3 * Math.min(1, lookRaka), seated: true,
     hipsY: 0.94 + 0.006 * Math.sin(f * 0.24 + 2.1),
     hipsDX: 0.016 * Math.sin(f * 0.07 + 2.1), hipsDZ: 0.008 * Math.sin(f * 0.05 + 2.1),
-    handR: [0.34 + 0.42 * thumb, 0.7 + tap + 0.78 * thumb + 0.05 * Math.sin(f * 0.8) * thumb, 0.92 - 0.18 * thumb],
+    handR: [0.34 + 0.58 * thumb, 0.7 + tap + 1.02 * thumb + 0.09 * Math.sin(f * 0.8) * thumb, 0.92 - 0.24 * thumb],
     handL: [-0.34, 0.7 - tap, 0.92],
     headTurn: Math.PI + 0.48 * Math.min(1, lookRaka) + 0.04 * Math.sin(f * 0.09 + 2.1),
-    tilt: 0.04 * Math.sin(f * 0.11 + 2.1), dy: -0.04 - 0.075 * nod + 0.05 * Math.min(1, lookRaka),
+    tilt: 0.04 * Math.sin(f * 0.11 + 2.1) + 0.14 * nod, dy: -0.04 - 0.17 * nod + 0.05 * Math.min(1, lookRaka),
     face, breathePhase: f + 42,
   });
   if (f < BEATS.bapakStand[0]) return seated;
