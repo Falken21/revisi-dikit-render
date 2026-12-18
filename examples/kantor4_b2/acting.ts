@@ -17,14 +17,14 @@ export const RAKA: CastMember = { id: "raka", pants: "#2e3a46", shoes: "#26221f"
     clothes: [{ t: "plain", color: "#0e9a8b" }, { t: "band", s0: 0.3, s1: 0.44, color: "#0b6e63" },
       { t: "panel", s0: 0.52, s1: 1.02, a: 0.34, color: "#f4f1e6" },
       { t: "tail", ang: 0, s0: 0.52, s1: 1.0, width: 0.1, color: "#ffffff" }] } };
-// BAPAK: kumis, rambut putih, kacamata, jas gelap, dasi merah (meja kiri)
+// BAPAK: kumis, rambut putih, kacamata, jas gelap, dasi merah (meja kiri layar, x=+1.6)
 export const BAPAK: CastMember = { id: "bapak", pants: "#1d2740", shoes: "#3a2417", glasses: true,
   style: { ...BASE, width: 1.13, hat: null, hair: { color: "#e8e8ec", theta: 0.92 },
     mark: { t: "mustache" },
     clothes: [{ t: "plain", color: "#26355e" }, { t: "open", s0: 0.42, s1: 1.28, a0: 0.1, a1: 0.3, inner: "#f7f3e8" },
       { t: "tail", ang: 0, s0: 0.5, s1: 1.18, width: 0.13, color: "#d63a2e" },
       { t: "buttons", ang: 0.52, s0: 0.6, s1: 0.92, n: 2, r: 0.038, color: "#f2b92e" }] } };
-// PEREMPUAN: baju pink, rambut gelap (meja kanan)
+// PEREMPUAN: baju pink, rambut gelap (meja kanan layar, x=-1.6)
 export const PEREMPUAN: CastMember = { id: "perempuan", pants: "#43304a", shoes: "#5d1636",
   style: { ...BASE, hat: null, hair: { color: "#33241c", theta: 0.8, fall: { phi: 0.7, width: 0.34, length: 0.5 } },
     ponytail: { color: "#33241c", band: "#f2b92e", az: -2.5, length: 0.52 }, earring: { side: 1, color: "#f2b92e" },
@@ -139,7 +139,7 @@ export function rakaPose(F: number): Pose3 {
     handL: [-0.34 + mL[0] - 0.12 * phoneT,
       0.7 - tapSlow * (1 - phoneT) - tapFast * 0.8 + mL[1] - 0.1 * phoneT - 0.06 * tiredT,
       0.92 + mL[2] + 0.04 * phoneT],
-    headTurn: Math.PI + 0.05 * Math.sin(f * 0.08) - 0.34 * glanceClock + glanceAround - 0.4 * glanceBapak,
+    headTurn: Math.PI + 0.05 * Math.sin(f * 0.08) - 0.34 * glanceClock + glanceAround + 0.4 * glanceBapak,
     tilt: 0.03 * Math.sin(f * 0.1) + 0.1 * phoneT + 0.06 * tiredT,
     dy: -0.05 + 0.09 * glanceClock - 0.1 * phoneT - 0.07 * tiredT - nodTired,
     face: rakaFace(f), breathePhase: f,
@@ -154,9 +154,9 @@ export function rakaPhone(F: number): { pos: [number, number, number]; visible: 
 }
 
 // ---------- BAPAK (kiri): duduk, angguk, jempol, lalu pulang ----------
-const BAPAK_WALK_SIDE: StepPlan = { f0: BEATS.bapakWalk, origin: [-3.2, 2.76], heading: -Math.PI / 2,
+const BAPAK_WALK_SIDE: StepPlan = { f0: BEATS.bapakWalk, origin: [3.2, 2.76], heading: Math.PI / 2,
   L: 0.72, width: 0.17, steps: 4, height: 1.08, drop: 0.09 };
-const BAPAK_WALK_FRONT: StepPlan = { f0: BEATS.bapakWalk + 42, origin: [-5.5, 2.76], heading: Math.PI,
+const BAPAK_WALK_FRONT: StepPlan = { f0: BEATS.bapakWalk + 42, origin: [5.5, 2.76], heading: Math.PI,
   L: 0.78, width: 0.17, steps: 6, height: 1.08, drop: 0.09 };
 export function bapakPose(F: number): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
@@ -168,55 +168,55 @@ export function bapakPose(F: number): Pose3 {
   const face: Face = { ...(thumb > 0.4 ? FACES.happy : FACES.focus),
     blink: blinkAt(f, [70, 200, 310, 440]) };
   const seated = makePose({
-    x: -1.6, z: 1.38, turn: Math.PI - 0.3 * Math.min(1, lookRaka), seated: true,
+    x: 1.6, z: 1.38, turn: Math.PI + 0.3 * Math.min(1, lookRaka), seated: true,
     hipsY: 0.94 + 0.006 * Math.sin(f * 0.24 + 2.1),
     hipsDX: 0.016 * Math.sin(f * 0.07 + 2.1), hipsDZ: 0.008 * Math.sin(f * 0.05 + 2.1),
     handR: [0.34 + 0.42 * thumb, 0.7 + tap + 0.78 * thumb + 0.05 * Math.sin(f * 0.8) * thumb, 0.92 - 0.18 * thumb],
     handL: [-0.34, 0.7 - tap, 0.92],
-    headTurn: Math.PI - 0.48 * Math.min(1, lookRaka) + 0.04 * Math.sin(f * 0.09 + 2.1),
+    headTurn: Math.PI + 0.48 * Math.min(1, lookRaka) + 0.04 * Math.sin(f * 0.09 + 2.1),
     tilt: 0.04 * Math.sin(f * 0.11 + 2.1), dy: -0.04 - 0.075 * nod + 0.05 * Math.min(1, lookRaka),
     face, breathePhase: f + 42,
   });
   if (f < BEATS.bapakStand[0]) return seated;
   const standing = makePose({
-    x: -1.6, z: 1.34, turn: Math.PI - 0.35, seated: false, hipsY: 1.1,
+    x: 1.6, z: 1.34, turn: Math.PI + 0.35, seated: false, hipsY: 1.1,
     handR: [0.52, -0.1, 0.3], handL: [-0.52, -0.08, 0.32],
-    headTurn: Math.PI - 0.4, dy: 0.01, face: FACES.neutral, breathePhase: f + 42,
+    headTurn: Math.PI + 0.4, dy: 0.01, face: FACES.neutral, breathePhase: f + 42,
   });
   if (f < BEATS.bapakWalk) return mixPose(seated, standing, seg(f, BEATS.bapakStand[0], BEATS.bapakStand[1]));
-  const walking = walkPose(f < BEATS.bapakWalk + 42 ? BAPAK_WALK_SIDE : BAPAK_WALK_FRONT, f, FACES.neutral, -1);
+  const walking = walkPose(f < BEATS.bapakWalk + 42 ? BAPAK_WALK_SIDE : BAPAK_WALK_FRONT, f, FACES.neutral, 1);
   return f < BEATS.bapakWalk + 14 ? mixPose(standing, walking, seg(f, BEATS.bapakWalk, BEATS.bapakWalk + 14)) : walking;
 }
 
 // ---------- PEREMPUAN (kanan): duduk -> berdiri rapikan tas -> pulang ----------
-const WOMAN_WALK_SIDE: StepPlan = { f0: BEATS.womanWalkSide, origin: [3.2, 2.76], heading: Math.PI / 2,
+const WOMAN_WALK_SIDE: StepPlan = { f0: BEATS.womanWalkSide, origin: [-3.2, 2.76], heading: -Math.PI / 2,
   L: 0.72, width: 0.17, steps: 3, height: 1.08, drop: 0.09 };
-const WOMAN_WALK_FRONT: StepPlan = { f0: BEATS.womanWalkFront, origin: [4.78, 2.76], heading: Math.PI,
+const WOMAN_WALK_FRONT: StepPlan = { f0: BEATS.womanWalkFront, origin: [-4.78, 2.76], heading: Math.PI,
   L: 0.78, width: 0.17, steps: 6, height: 1.08, drop: 0.09 };
 export function perempuanPose(F: number): Pose3 {
   const f = clampRange(F, 0, FRAMES - 1);
   const tap = Math.sin(f * 0.82 + 4.4) * 0.032;
   const seated = makePose({
-    x: 1.6, z: 1.38, turn: Math.PI + 0.04 * Math.sin(f * 0.06 + 4), seated: true,
+    x: -1.6, z: 1.38, turn: Math.PI - 0.04 * Math.sin(f * 0.06 + 4), seated: true,
     hipsY: 0.94 + 0.006 * Math.sin(f * 0.26 + 4.4) - antic(f, BEATS.womanStand[0], 0.03, 8),
     hipsDX: 0.016 * Math.sin(f * 0.07 + 4.4), hipsDZ: 0.008 * Math.sin(f * 0.05 + 4.4),
     handR: [0.34, 0.7 + tap, 0.92], handL: [-0.34, 0.7 - tap, 0.92],
-    headTurn: Math.PI + 0.3 * seg(f, 8, 22), tilt: 0.04 * Math.sin(f * 0.11 + 4.4), dy: -0.03,
+    headTurn: Math.PI - 0.3 * seg(f, 8, 22), tilt: 0.04 * Math.sin(f * 0.11 + 4.4), dy: -0.03,
     face: { ...FACES.happy, blink: blinkAt(f, [40, 130]) }, breathePhase: f + 88,
   });
   if (f < BEATS.womanStand[0]) return seated;
   const pack = seg(f, 30, 46) * (1 - seg(f, 48, 60)); // merapikan tas di meja
   const standing = makePose({
-    x: 1.6, z: 1.34, turn: Math.PI + 0.18, seated: false,
+    x: -1.6, z: 1.34, turn: Math.PI - 0.18, seated: false,
     hipsY: 1.1 + spring(f, BEATS.womanStand[1], 0.02, 0.5, 14),
     handR: [0.5 + 0.1 * pack, -0.05 + 0.45 * pack + 0.06 * Math.sin(f * 0.9) * pack, 0.34 + 0.4 * pack],
     handL: [-0.5, -0.05 + 0.4 * pack, 0.34 + 0.42 * pack],
-    headTurn: Math.PI + 0.22, tilt: 0.05, dy: 0.01 - 0.06 * pack,
+    headTurn: Math.PI - 0.22, tilt: 0.05, dy: 0.01 - 0.06 * pack,
     face: { ...FACES.happy, blink: blinkAt(f, [40, 130]) }, breathePhase: f + 88,
   });
   if (f < BEATS.womanWalkSide) return mixPose(seated, standing, seg(f, BEATS.womanStand[0], BEATS.womanStand[1]));
   const side = f < BEATS.womanWalkFront;
-  const walking = walkPose(side ? WOMAN_WALK_SIDE : WOMAN_WALK_FRONT, f, FACES.happy, 1);
+  const walking = walkPose(side ? WOMAN_WALK_SIDE : WOMAN_WALK_FRONT, f, FACES.happy, -1);
   if (f < BEATS.womanWalkSide + 14)
     return mixPose(standing, walking, seg(f, BEATS.womanWalkSide, BEATS.womanWalkSide + 14));
   return walking;
@@ -224,7 +224,7 @@ export function perempuanPose(F: number): Pose3 {
 /** Tas perempuan: di lantai samping mejanya -> mengikuti tangan kanan. */
 export function perempuanBag(F: number): { pos: [number, number, number]; rotZ: number } {
   const f = clampRange(F, 0, FRAMES - 1);
-  const home: [number, number, number] = [2.18, 0.23, 1.42];
+  const home: [number, number, number] = [-2.18, 0.23, 1.42];
   if (f < 44) return { pos: home, rotZ: 0.04 };
   const p = perempuanPose(f);
   const hand: [number, number, number] = [p.handR[0] * D_SCALE, p.handR[1] * D_SCALE - 0.3, p.handR[2] * D_SCALE];
