@@ -41,7 +41,7 @@ export const BEATS = {
   fadeOut: [492, 510] as [number, number],
 };
 export const BOARD = { lines: ["KEESOKAN", "HARINYA"] as [string, string], bg: "#26355e",
-  pos: [0, 3.08, -0.3] as [number, number, number], w: 1.9 };
+  pos: [0, 2.12, -0.3] as [number, number, number], w: 1.65 };
 export const BOARD2 = { lines: ["Yang penting", "kelihatan lembur."] as [string, string], bg: "#0e7a6e",
   pos: [0, 2.78, -0.1] as [number, number, number], w: 2.35 };
 export const SPEECH = { lines: ["", ""] as [string, string],
@@ -67,21 +67,21 @@ export const CAMERA_SHOTS: CamSeg[] = [
   { f0: 90, f1: 136, technique: "shot2 orbit over-shoulder close-up monitor SELESAI", kind: "whip",
     from: S(0.25, 2.5, -4.3, 0, 1.48, 1.1, 54, -0.3, 5.5), to: S(1.05, 1.78, 2.4, 0.28, 1.22, 0.5, 47, 0.3, 2.2) },
   { f0: 136, f1: 180, technique: "shot2 tilt-up wajah Raka melirik jam 17.00, bapak mengangguk", kind: "flow",
-    from: S(1.05, 1.78, 2.4, 0.28, 1.22, 0.5, 47, 0.3, 2.2), to: S(-1.55, 2.05, -2.7, 0.3, 1.78, 1.4, 52, -0.3, 3.6) },
+    from: S(1.05, 1.78, 2.4, 0.28, 1.22, 0.5, 47, 0.3, 2.2), to: S(-0.95, 2.0, -3.45, 0.78, 1.52, 1.3, 54, -0.3, 4.2) },
   { f0: 180, f1: 222, technique: "shot3 truck low angle depan meja Raka scroll HP", kind: "flow",
-    from: S(-1.55, 2.05, -2.7, 0.3, 1.78, 1.4, 52, -0.3, 3.6), to: S(-0.8, 1.08, -2.4, 0.05, 1.1, 1.12, 52, 0.1, 3.2) },
+    from: S(-0.95, 2.0, -3.45, 0.78, 1.52, 1.3, 54, -0.3, 4.2), to: S(-2.05, 1.18, -1.85, 0.1, 1.02, 1.15, 50, 0.1, 3.0) },
   { f0: 222, f1: 246, technique: "shot3 orbit kiri melewati meja kosong perempuan", kind: "flow",
-    from: S(-0.8, 1.08, -2.4, 0.05, 1.1, 1.12, 52, 0.1, 3.2), to: S(-2.45, 1.32, -0.85, 0.05, 1.05, 1.12, 52, 0.25, 3.0) },
+    from: S(-2.05, 1.18, -1.85, 0.1, 1.02, 1.15, 50, 0.1, 3.0), to: S(-2.7, 1.28, 0.55, 0.05, 0.98, 1.15, 50, 0.25, 2.9) },
   { f0: 246, f1: 270, technique: "shot3 samping belakang kursi, HP bawah meja terlihat", kind: "flow",
-    from: S(-2.45, 1.32, -0.85, 0.05, 1.05, 1.12, 52, 0.25, 3.0), to: S(-2.5, 1.3, 1.85, 0.05, 1.02, 1.12, 52, 0.35, 2.8) },
+    from: S(-2.7, 1.28, 0.55, 0.05, 0.98, 1.15, 50, 0.25, 2.9), to: S(-2.45, 1.42, 2.05, 0.05, 1.04, 1.18, 50, 0.35, 2.8) },
   { f0: 270, f1: 308, technique: "shot4a crash zoom jari mengetik dramatis", kind: "crash",
-    from: S(-2.5, 1.3, 1.85, 0.05, 1.02, 1.12, 52, 0.35, 2.8), to: S(0.62, 2.05, -0.3, -0.05, 0.84, 0.92, 44, 0.2, 1.6) },
+    from: S(-2.45, 1.42, 2.05, 0.05, 1.04, 1.18, 50, 0.35, 2.8), to: S(0.62, 2.05, -0.3, -0.05, 0.84, 0.92, 44, 0.2, 1.6) },
   { f0: 308, f1: 345, technique: "shot4b whip over-shoulder monitor kosong kursor berkedip", kind: "whip",
     from: S(0.62, 2.05, -0.3, -0.05, 0.84, 0.92, 44, 0.2, 1.6), to: S(-0.85, 1.78, 2.42, 0.3, 1.22, 0.5, 47, -0.3, 2.2) },
   { f0: 345, f1: 390, technique: "shot4c orbit two-shot bapak acung jempol, Raka senyum gugup", kind: "flow",
-    from: S(-0.85, 1.78, 2.42, 0.3, 1.22, 0.5, 47, -0.3, 2.2), to: S(0.35, 1.9, -3.0, 0.72, 1.45, 1.2, 54, 0.3, 4.5) },
+    from: S(-0.85, 1.78, 2.42, 0.3, 1.22, 0.5, 47, -0.3, 2.2), to: S(-0.6, 1.85, -3.4, 0.82, 1.38, 1.25, 55, 0.3, 4.6) },
   { f0: 390, f1: 510, technique: "shot5 crane-up zoom-out kantor malam jam 20.00 teks penutup fade", kind: "flow",
-    from: S(0.35, 1.9, -3.0, 0.72, 1.45, 1.2, 54, 0.3, 4.5), to: S(0, 4.35, -6.6, 0, 1.3, 1.25, 56, 0, 8) },
+    from: S(-0.6, 1.85, -3.4, 0.82, 1.38, 1.25, 55, 0.3, 4.6), to: S(0, 4.35, -6.6, 0, 1.3, 1.25, 56, 0, 8) },
 ];
 export const cameraTechniqueAt = (F: number) =>
   CAMERA_SHOTS.find((s) => F >= s.f0 && F < s.f1)?.technique ?? "zoom-out";
