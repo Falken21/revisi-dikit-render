@@ -709,7 +709,7 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   plane(phone, 0.172, 0.355, new THREE.MeshStandardMaterial({ map: phoneScreen,
     emissive: "#ffffff", emissiveMap: phoneScreen, emissiveIntensity: 1.35, roughness: 0.25 }), 0, 0, 0.013);
   // jempol Raka di atas layar, bergerak menggulir (scroll terbaca penonton)
-  const phoneThumb = ball(phone, 0.036, std("#f2c49b", 0.65), 0.04, -0.03, 0.028, 1.7);
+  const phoneThumb = ball(phone, 0.024, std("#f2c49b", 0.65), 0.058, -0.03, 0.026, 1.5);
   phoneThumb.rotation.z = -0.25; phoneThumb.castShadow = false;
   const phoneGlow = new THREE.PointLight("#cfe6f5", 1.15, 1.7, 1.6);
   phoneGlow.position.set(0, 0.22, -0.3); phone.add(phoneGlow);
