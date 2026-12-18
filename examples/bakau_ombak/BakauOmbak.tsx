@@ -186,8 +186,8 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
         s: 0.8 + rnd(si + 320) * 0.55, order: rnd(si + 400) });
     }
   }
-  const seedStem = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.016, 0.026, 0.42, 6), std("#3f7a34", 0.85), seedBase.length);
-  const seedLeaf = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 10, 7),
+  const seedStem = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.016, 0.026, 0.3, 6), std("#5d6e34", 0.85), seedBase.length);
+  const seedLeaf = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 10, 7),
     new THREE.MeshStandardMaterial({ roughness: 0.8 }), seedBase.length);
   seedLeaf.castShadow = true;
   seedBase.forEach((sd, i) => seedLeaf.setColorAt(i, greens[i % 4]));
@@ -297,10 +297,10 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
     transparent: true, opacity: 0.96, emissive: "#ffffff", emissiveIntensity: 0.3 });
   const wall = box(wave, 15, 1.0, 0.5, waveMat, 0, 0.5, 0);
   wall.castShadow = false;
-  const crest = cyl(wave, 0.26, 0.26, 15, crestMat, 0, 1.02, 0.12, 0, 0);
+  const crest = cyl(wave, 0.17, 0.17, 15, crestMat, 0, 1.02, 0.12, 0, 0);
   crest.rotation.z = Math.PI / 2; crest.castShadow = false;
   for (let i = 0; i < 26; i++) {
-    const fb = ball(wave, 0.1 + rnd(i + 600) * 0.1, crestMat, -7.2 + i * 0.58, 1.1 + rnd(i + 640) * 0.12, 0.28, 0.75);
+    const fb = ball(wave, 0.07 + rnd(i + 600) * 0.07, crestMat, -7.2 + i * 0.58, 1.1 + rnd(i + 640) * 0.12, 0.28, 0.75);
     fb.castShadow = false;
   }
   const foamBands: THREE.Mesh[] = [];
@@ -367,7 +367,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   // ---- papan klaim pop + balon HAHA ----
   const boards = BOARDS.map((bd) => {
     const bg2 = new THREE.Group(); bg2.position.set(...bd.pos); g.add(bg2);
-    const w = Math.min(2.15, 1.25 + bd.text.length * 0.062);
+    const w = Math.min(bd.w ?? 1.85, 1.25 + bd.text.length * 0.062);
     plane(bg2, w, w * 0.257, new THREE.MeshBasicMaterial({ map: boardTex(bd.text, bd.bg),
       transparent: true, toneMapped: false, side: THREE.DoubleSide }), 0, 0, 0, Math.PI);
     bg2.visible = false;
@@ -508,10 +508,10 @@ const Inner: React.FC = () => {
     const k = clampRange((grow - sd.order * 0.82) / 0.18, 0, 1);
     const sc = sd.s * k * (1 + 0.3 * Math.sin(k * Math.PI));
     dummy.rotation.set(0, sd.order * 6, 0);
-    dummy.position.set(sd.x, 0.21 * sc, sd.z);
+    dummy.position.set(sd.x, 0.15 * sc, sd.z);
     dummy.scale.set(Math.max(0.001, sc), Math.max(0.001, sc), Math.max(0.001, sc));
     dummy.updateMatrix(); d.seedStem.setMatrixAt(i, dummy.matrix);
-    dummy.position.set(sd.x, 0.46 * sc, sd.z);
+    dummy.position.set(sd.x, 0.34 * sc, sd.z);
     dummy.scale.set(Math.max(0.001, sc), Math.max(0.001, sc * 0.8), Math.max(0.001, sc));
     dummy.updateMatrix(); d.seedLeaf.setMatrixAt(i, dummy.matrix);
   });
@@ -522,14 +522,14 @@ const Inner: React.FC = () => {
   if (shot === 1) { wz = -7.6 + 2.0 * seg(F, 0, 66); wh = 0.45; wop = 0.5; }
   else if (shot === 2) {
     const k = seg(F, 66, 112);
-    wz = -4.6 + 6.6 * k; wh = 0.55 + 0.72 * Math.sin(Math.min(1, k * 1.15) * Math.PI * 0.62);
-    wop = F > 118 ? 0.92 - 0.6 * seg(F, 118, 132) : 0.95;
-    if (F > 112) { wz = 2.0 - 0.8 * seg(F, 112, 132); wh = 1.18 - 0.78 * seg(F, 112, 132); }
+    wz = -4.6 + 6.25 * k; wh = 0.55 + 0.72 * Math.sin(Math.min(1, k * 1.15) * Math.PI * 0.62);
+    wop = F > 118 ? 0.8 - 0.5 * seg(F, 118, 132) : 0.82;
+    if (F > 112) { wz = 1.65 - 0.7 * seg(F, 112, 132); wh = 1.18 - 0.78 * seg(F, 112, 132); }
   } else if (shot === 3) { wz = 0.6 - 3.4 * seg(F, 132, 198); wh = 0.4; wop = 0.55; }
   else if (shot === 6) {
     const k = seg(F, 330, 372);
     wz = -4.4 + 4.35 * k; wh = 0.45 + 0.55 * Math.sin(Math.min(1, k * 1.1) * Math.PI * 0.6);
-    wop = F > 378 ? 0.9 - 0.55 * seg(F, 378, 396) : 0.92;
+    wop = F > 378 ? 0.78 - 0.45 * seg(F, 378, 396) : 0.8;
     if (F > 372) { wz = -0.05 - 0.5 * seg(F, 372, 396); wh = 0.92 - 0.58 * seg(F, 372, 396); }
   } else { wz = -5.6 + 1.1 * Math.sin(F * 0.02); wh = 0.38; wop = 0.5; }
   d.wave.position.set(0, 0, wz);
