@@ -922,7 +922,7 @@ const Inner: React.FC = () => {
   d.phone.visible = ph.visible;
   d.phone.position.set(...ph.pos);
   // layar miring ke atas menghadap wajah Raka + terbaca kamera samping (scroll jelas)
-  d.phone.rotation.set(-0.62, -0.85, 0.06 * Math.sin(F * 0.55));
+  d.phone.rotation.set(-1.12, -0.32, 0.05 * Math.sin(F * 0.55));
   d.phoneScreen.offset.y = -((F * 0.012) % 1); // isi layar bergulir terus saat scroll
   d.phoneThumb.position.y = -0.055 + 0.075 * (0.5 + 0.5 * Math.sin(F * 0.55));
   const thT = seg(F, BEATS.thumbsUp[0], BEATS.thumbsUp[0] + 14) *
