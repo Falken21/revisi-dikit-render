@@ -23,12 +23,12 @@ export const shotAt = (F: number) => {
 // papan klaim pop per frasa: [teks, frame mulai, frame selesai, posisi dunia]
 export const BOARDS: { text: string; a: number; b: number; pos: [number, number, number]; bg: string }[] = [
   { text: "OMBAK JADI JINAK?", a: 14, b: 62, pos: [0, 3.7, -1.0], bg: "#0e7a6e" },
-  { text: "OMBAK MENGHANTAM!", a: 78, b: 126, pos: [-1.55, 2.95, 0.1], bg: "#c22418" },
-  { text: "TANAH TERKIKIS HABIS", a: 150, b: 194, pos: [1.6, 2.8, 0.9], bg: "#8a5a2e" },
-  { text: "RIBUAN BIBIT", a: 226, b: 290, pos: [0.1, 2.55, 0.0], bg: "#1e7a34" },
-  { text: "AKAR MENAHAN LUMPUR", a: 314, b: 356, pos: [-0.4, 2.05, -0.4], bg: "#5d4630" },
-  { text: "OMBAK PECAH!", a: 366, b: 408, pos: [1.3, 2.75, -0.6], bg: "#1466a8" },
-  { text: "IKAN PULANG ✓", a: 414, b: 452, pos: [-0.3, 2.4, 0.6], bg: "#0e7a6e" },
+  { text: "OMBAK MENGHANTAM!", a: 78, b: 126, pos: [-1.8, 2.55, 1.4], bg: "#c22418" },
+  { text: "TANAH TERKIKIS HABIS", a: 150, b: 194, pos: [1.55, 2.45, -0.6], bg: "#8a5a2e" },
+  { text: "RIBUAN BIBIT", a: 226, b: 290, pos: [0.1, 2.1, -0.8], bg: "#1e7a34" },
+  { text: "AKAR MENAHAN LUMPUR", a: 314, b: 356, pos: [-0.4, 1.75, -1.2], bg: "#5d4630" },
+  { text: "OMBAK PECAH!", a: 366, b: 408, pos: [1.15, 2.4, 1.2], bg: "#1466a8" },
+  { text: "IKAN PULANG ✓", a: 414, b: 452, pos: [-0.2, 2.05, -0.6], bg: "#0e7a6e" },
 ];
 export type Shot = { pos: [number, number, number]; target: [number, number, number]; fov: number; roll: number };
 const S = (px: number, py: number, pz: number, tx: number, ty: number, tz: number, fov: number, roll = 0): Shot =>
@@ -62,8 +62,8 @@ export function cinemaCam(F: number): Shot {
     s = u < 0.5 ? mixShot(a, mid, ease(u * 2)) : mixShot(mid, b, ease(u * 2 - 1));
   } else if (shot === 2) {
     // kamera sisi desa menatap laut: ombak datang + warga terpeleset profil
-    s = mixShot(S(-0.4, 2.15, 5.6, -1.7, 0.85, 0.1, 52, -0.8),
-      S(-0.85, 1.8, 4.9, -1.75, 0.8, 0.3, 48, 0.5), ramp);
+    s = mixShot(S(-3.6, 2.05, 4.7, -1.65, 0.85, 0.4, 52, -0.8),
+      S(-3.05, 1.72, 4.15, -1.7, 0.8, 0.5, 48, 0.5), ramp);
   } else if (shot === 3) {
     s = mixShot(S(4.8, 2.45, -5.0, 1.9, 0.95, 2.6, 52, 0.8),
       S(1.1, 2.05, -5.9, 1.65, 0.9, 2.5, 50, -0.5), ramp);
