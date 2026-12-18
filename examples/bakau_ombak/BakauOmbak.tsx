@@ -227,7 +227,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   cyl(post, 0.045, 0.055, 1.5, std("#5d4630", 0.9), 0, 0.75, 0);
   const plaque = genPlaque(logoTex, 0.56); plaque.position.set(0, 1.62, 0); post.add(plaque);
   // jemuran
-  const clothes = new THREE.Group(); clothes.position.set(-4.1, 0, 3.9); g.add(clothes);
+  const clothes = new THREE.Group(); clothes.position.set(-6.4, 0, 4.3); g.add(clothes);
   for (const px of [-1.1, 1.1]) cyl(clothes, 0.035, 0.045, 1.7, std("#5d4630", 0.9), px, 1.1, 0);
   tube(clothes, new THREE.Vector3(-1.1, 1.92, 0), new THREE.Vector3(1.1, 1.92, 0), 0.012, 0.012, std("#37414c", 0.7));
   ["#d63a2e", "#f2b92e", "#2fb3c9", "#f06ba8"].forEach((c, i) =>
@@ -367,7 +367,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   // ---- papan klaim pop + balon HAHA ----
   const boards = BOARDS.map((bd) => {
     const bg2 = new THREE.Group(); bg2.position.set(...bd.pos); g.add(bg2);
-    const w = Math.min(2.6, 1.4 + bd.text.length * 0.075);
+    const w = Math.min(2.15, 1.25 + bd.text.length * 0.062);
     plane(bg2, w, w * 0.257, new THREE.MeshBasicMaterial({ map: boardTex(bd.text, bd.bg),
       transparent: true, toneMapped: false, side: THREE.DoubleSide }), 0, 0, 0, Math.PI);
     bg2.visible = false;
