@@ -33,9 +33,9 @@ export const BEATS = {
   nod: [148, 188] as [number, number],
   phone: [182, 268] as [number, number],
   typing: [270, 345] as [number, number],
-  thumbsUp: [348, 382] as [number, number],
-  bapakStand: [372, 398] as [number, number],
-  bapakWalk: 402,
+  thumbsUp: [364, 402] as [number, number],
+  bapakStand: [400, 424] as [number, number],
+  bapakWalk: 428,
   night: [318, 438] as [number, number],
   text2: [428, 502] as [number, number],
   fadeOut: [492, 510] as [number, number],
@@ -43,7 +43,7 @@ export const BEATS = {
 export const BOARD = { lines: ["KEESOKAN", "HARINYA"] as [string, string], bg: "#26355e",
   pos: [0, 2.12, -0.3] as [number, number, number], w: 1.65 };
 export const BOARD2 = { lines: ["Yang penting", "kelihatan lembur."] as [string, string], bg: "#0e7a6e",
-  pos: [0, 2.78, -0.1] as [number, number, number], w: 2.35 };
+  pos: [0, 2.42, -0.1] as [number, number, number], w: 2.1 };
 export const SPEECH = { lines: ["", ""] as [string, string],
   pos: [0, 2.2, 1.2] as [number, number, number], w: 0.98 };
 const easeOutBack = (x: number) => {
