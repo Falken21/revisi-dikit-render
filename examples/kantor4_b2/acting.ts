@@ -134,7 +134,7 @@ export function rakaPose(F: number): Pose3 {
     hipsDX: 0.014 * Math.sin(f * 0.07) + 0.03 * phoneT, hipsDZ: 0.01 * Math.sin(f * 0.06 + 1),
     // tangan kanan: keyboard -> bawah meja pegang HP (scroll) -> ketik dramatis -> lambat lelah
     handR: [0.34 + mR[0] + 0.62 * phoneT + 0.1 * typeT * Math.sin(f * 0.9),
-      0.7 + tapSlow * (1 - phoneT) + tapFast + mR[1] - 0.52 * phoneT + scroll - 0.06 * tiredT,
+      0.7 + tapSlow * (1 - phoneT) + tapFast + mR[1] - 0.34 * phoneT + scroll - 0.06 * tiredT,
       0.92 + mR[2] - 0.34 * phoneT + 0.06 * typeT],
     handL: [-0.34 + mL[0] - 0.12 * phoneT,
       0.7 - tapSlow * (1 - phoneT) - tapFast * 0.8 + mL[1] - 0.1 * phoneT - 0.06 * tiredT,
