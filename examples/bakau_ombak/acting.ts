@@ -89,7 +89,7 @@ export function planterPose(F: number): Pose3 {
     const stepPh = f * 0.62;
     const running = (1 - slip);
     return makePose({
-      x, z: 1.55, turn: Math.PI / 2 - 0.55 * slip + 0.3 * recover,
+      x, z: 1.85, turn: Math.PI / 2 - 0.55 * slip + 0.3 * recover,
       hipsY: 1.32 + 0.05 * Math.abs(Math.sin(stepPh)) * running - 0.34 * slip + 0.2 * recover
         + spring(f, 116, 0.05, 0.55, 12),
       hipsDX: 0.1 * slip,
