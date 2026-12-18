@@ -55,7 +55,7 @@ const ball = (g: THREE.Group, r: number, mat: THREE.Material, x: number, y: numb
 const plane = (g: THREE.Group, w: number, h: number, mat: THREE.Material,
   x: number, y: number, z: number, ry = 0, rx = 0) => {
   const m = mesh(g, new THREE.PlaneGeometry(w, h), mat, x, y, z, rx, ry, 0);
-  m.castShadow = false; return m;
+  m; return m;
 };
 
 // ---------- canvas-painted detail textures ----------
@@ -72,12 +72,13 @@ const boardTex = (l1: string, l2: string, bg: string) => canvasTex(1024, 340, (x
 });
 const speechTex = (l1: string, l2: string) => canvasTex(1024, 560, (x) => {
   x.clearRect(0, 0, 1024, 560);
-  // ekor balon di bawah-kanan, menunjuk ke bos yang duduk di kanan
+  // ekor balon di tengah bawah, menunjuk lurus ke bawah tepat di atas
+  // kepala pembicara (bos, x dunia 1.6 = pusat balon di layout SPEECH)
   x.fillStyle = "#ffffff"; x.strokeStyle = "#241a16"; x.lineWidth = 16; x.lineJoin = "round";
-  x.beginPath(); x.moveTo(770, 392); x.lineTo(940, 392); x.lineTo(930, 542); x.closePath();
+  x.beginPath(); x.moveTo(427, 392); x.lineTo(597, 392); x.lineTo(512, 542); x.closePath();
   x.fill(); x.stroke();
   x.beginPath(); x.roundRect(18, 18, 988, 392, 96); x.fill(); x.stroke();
-  x.fillStyle = "#ffffff"; x.fillRect(782, 372, 142, 30);
+  x.fillStyle = "#ffffff"; x.fillRect(442, 372, 140, 30);
   x.fillStyle = "#241a16"; x.textAlign = "center"; x.textBaseline = "middle";
   const fit = (t: string, y: number, sz: number) => {
     let size = sz; x.font = `900 ${size}px Arial, sans-serif`;
@@ -375,8 +376,8 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   seg(11, 1.47, 0, 0.735); seg(11, 2.63, 0, 5.285);
   seg(2.22, 2.5, -4.39, 2.72); seg(2.9, 2.5, 0.025, 2.72); seg(2.17, 2.5, 4.415, 2.72);
   void wallMat;
-  box(g, 0.18, 6.6, 9, pbr(wallSet, 3, 2, "#f0e3cb", 0.94, 0.4), -3.75, 3.3, 0.3).castShadow = false;
-  box(g, 0.18, 6.6, 9, pbr(wallSet, 3, 2, "#ecdec4", 0.94, 0.4), 3.9, 3.3, 0.3).castShadow = false;
+  box(g, 0.18, 6.6, 9, pbr(wallSet, 3, 2, "#f0e3cb", 0.94, 0.4), -3.75, 3.3, 0.3);
+  box(g, 0.18, 6.6, 9, pbr(wallSet, 3, 2, "#ecdec4", 0.94, 0.4), 3.9, 3.3, 0.3);
   // modern oak slat panel behind the clock (accent + shadow stripes)
   box(g, 1.98, 3.6, 0.03, std("#3d2c1e", 0.92), 0.12, 2.78, 2.945); // dark reveal behind slats
   for (let i = 0; i < 15; i++)
@@ -390,8 +391,8 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   box(g, 11, 0.16, 0.07, std("#4c3a28", 0.8), 0, 0.08, 2.93);
 
   // ---- ceiling beams + panels (visible in crane-up closing) ----
-  box(g, 11, 0.14, 9, std("#f6efdd", 0.95), 0, 4.78, 0.3).castShadow = false;
-  for (const bz of [-1.6, 0.5, 2.6]) box(g, 11, 0.2, 0.24, pbr(deskSet, 5, 0.4, "#b98d5c", 0.8, 0.5), 0, 4.62, bz).castShadow = false;
+  box(g, 11, 0.14, 9, std("#f6efdd", 0.95), 0, 4.78, 0.3);
+  for (const bz of [-1.6, 0.5, 2.6]) box(g, 11, 0.2, 0.24, pbr(deskSet, 5, 0.4, "#b98d5c", 0.8, 0.5), 0, 4.62, bz);
   for (const bx of [-2.4, 0, 2.4]) box(g, 1.7, 0.05, 0.7, new THREE.MeshStandardMaterial({
     color: "#fff3d0", emissive: "#ffdf9e", emissiveIntensity: 0.55, roughness: 0.6 }), bx, 4.7, 0.5);
 
@@ -401,7 +402,7 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   const patchMat = new THREE.MeshBasicMaterial({ color: "#ffca7a", map: patchTex(), transparent: true, opacity: 0.13,
     blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   for (const wx of [-2.35, 2.4]) {
-    box(g, 1.85, 2.5, 0.1, std("#5d4630", 0.7), wx, 2.72, 2.93);
+    box(g, 1.85, 2.5, 0.1, std("#5d4630", 0.7), wx, 2.72, 2.93).castShadow = false; // bingkai visual saja; matahari lewat bukaan, terhalang dinding/mullion/blind
     plane(g, 1.68, 2.33, new THREE.MeshBasicMaterial({ map: windowViewTex(wx > 0), color: "#e8e2d4" }), wx, 2.72, 2.875, Math.PI);
     for (const dx of [-0.42, 0, 0.42]) box(g, 0.045, 2.33, 0.05, std("#3a332c", 0.42, 0.55), wx + dx, 2.72, 2.86);
     box(g, 1.68, 0.045, 0.05, std("#3a332c", 0.42, 0.55), wx, 2.72, 2.86);
@@ -423,9 +424,9 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
       const shaft = plane(g, 1.75, 4.9, shaftMat, wx + 0.62, 1.72, 1.28, ry, 0);
       shaft.rotation.x = 0.66; shaft.rotation.z = -0.34; shaft.renderOrder = 5;
     }
-    // warm window-pane patch where the sun lands on the floor
-    const patch = plane(g, 2.5, 3.1, patchMat, wx + 1.05, 0.03, 0.55, 0, -Math.PI / 2);
-    patch.rotation.z = 0.5; patch.renderOrder = 2;
+    // tidak ada patch lantai palsu: bercak cahaya jendela kini asli dari
+    // shadow map matahari yang terhalang dinding (patchMat tidak dipakai)
+    void patchMat;
   }
   // dust motes drifting in the shafts
   const dustGeo = new THREE.BufferGeometry();
@@ -502,7 +503,7 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   // soft contact AO pools (nothing floats, corners sit down)
   for (const [ax, az, ar] of [[1.6, 0.95, 1.0], [-1.6, 0.97, 1.0], [0, 0.85, 1.0],
     [-2.15, 2.35, 0.9], [2.3, 2.4, 0.9], [2.85, 0.55, 0.5], [-3.0, -0.55, 0.55], [3.2, 1.55, 0.7]] as const)
-    contactShadow(g, ax, 0.025, az, ar, ar * 0.72, 0.44);
+    contactShadow(g, ax, 0.025, az, ar, ar * 0.72, 0.28);
 
   // ---- extra lived-in detail: AC, certificates, acoustic panels, ceiling
   // grid, wall-base AO, floor sheen, rug fringe (shape/element density) ----
@@ -593,13 +594,17 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
     cyl(p, 0.07, 0.09, 0.05, std("#2c3038", 0.45, 0.5), 0, -0.02, 0); // ceiling canopy
     const shade = mesh(p, new THREE.ConeGeometry(0.36, 0.32, 28, 1, true),
       new THREE.MeshStandardMaterial({ color: "#2c4f57", roughness: 0.38, metalness: 0.55, side: THREE.DoubleSide, envMapIntensity: 0.9 }), 0, -1.12, 0);
-    shade.castShadow = true;
+    shade.castShadow = false; // kap mengarahkan cahaya ke bawah, tidak membayangi kerucut lampunya sendiri
     const bulb = ball(p, 0.085, new THREE.MeshStandardMaterial({ color: "#ffe9b0",
       emissive: "#ffca66", emissiveIntensity: 2.4, roughness: 0.4 }), 0, -1.26, 0);
     bulb.castShadow = false;
     const pl = new THREE.PointLight("#ffc98a", 0.9, 6.5, 1.8); pl.position.set(0, -1.32, 0); p.add(pl);
     const spot = new THREE.SpotLight("#ffd9a0", 6.5, 8, 0.66, 0.9, 1.5);
     spot.position.set(0, -1.3, 0); spot.target.position.set(0, -4.7, 0); p.add(spot, spot.target);
+    // bayangan lampu ruangan: jatuh ke bawah menjauhi lampu gantung
+    spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024);
+    spot.shadow.bias = -0.0002; spot.shadow.normalBias = 0.02; spot.shadow.radius = 3;
+    spot.shadow.camera.near = 0.3; spot.shadow.camera.far = 8;
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: "#ffca7a",
       blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.4 }));
     halo.scale.setScalar(1.15); halo.position.set(0, -1.27, 0); p.add(halo);
@@ -751,11 +756,11 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
     const tex = facadeTex.clone(); tex.needsUpdate = true;
     tex.repeat.set(w / 3.7, h / 5.75);
     const m = box(facade, w, h, 0.5, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82, envMapIntensity: 0.4 }), x, y, -13.6);
-    m.castShadow = false; return m;
+    m; return m;
   };
   fseg(7.4, 11.5, -5.3, 5.75); fseg(7.4, 11.5, 5.3, 5.75); fseg(3.2, 8.1, 0, 7.45);
-  box(facade, 18.6, 0.55, 0.9, std("#5d4630", 0.75), 0, 11.7, -13.6).castShadow = false; // parapet
-  box(facade, 18.6, 0.4, 0.8, std("#37415c", 0.6), 0, 3.62, -13.6).castShadow = false;  // pita lantai
+  box(facade, 18.6, 0.55, 0.9, std("#5d4630", 0.75), 0, 11.7, -13.6); // parapet
+  box(facade, 18.6, 0.4, 0.8, std("#37415c", 0.6), 0, 3.62, -13.6);  // pita lantai
   // papan nama + plakat logo Gen asli di fasad
   plane(facade, 5.6, 1.4, new THREE.MeshStandardMaterial({ map: signBoard("KANTOR GEN", "PULANG TEPAT WAKTU ITU WAJAR", "#26355e"),
     emissive: "#ffffff", emissiveMap: signBoard("KANTOR GEN", "PULANG TEPAT WAKTU ITU WAJAR", "#26355e"), emissiveIntensity: 0.32, roughness: 0.5 }),
@@ -781,18 +786,22 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   marble.receiveShadow = true;
   plane(g, 3.4, 6.8, new THREE.MeshStandardMaterial({ map: rugTex(), roughness: 0.98 }), 0, 0.02, -9.8, 0, -Math.PI / 2).receiveShadow = true;
   for (const sx of [-1, 1]) { // dinding samping lobi + panel kayu + lampu dinding
-    box(g, 0.18, 4.4, 7.8, pbr(wallSet, 3, 1.8, "#f3e8d2", 0.94, 0.4), sx * 4.35, 2.2, -9.7).castShadow = false;
+    box(g, 0.18, 4.4, 7.8, pbr(wallSet, 3, 1.8, "#f3e8d2", 0.94, 0.4), sx * 4.35, 2.2, -9.7);
     for (let i = 0; i < 6; i++)
       box(g, 0.05, 2.5, 0.09, pbr(deskSet, 0.3, 1.5, "#a67c52", 0.78, 0.5), sx * 4.24, 1.65, -12.6 + i * 1.18);
     for (const lz of [-11.6, -8.2]) {
       ball(g, 0.09, new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffca66", emissiveIntensity: 1.5 }), sx * 4.18, 3.1, lz);
     }
   }
-  box(g, 8.8, 0.16, 7.9, std("#f6efdd", 0.95), 0, 4.42, -9.7).castShadow = false; // plafon lobi
+  box(g, 8.8, 0.16, 7.9, std("#f6efdd", 0.95), 0, 4.42, -9.7); // plafon lobi
   for (const [lx, lz] of [[-2.2, -11.8], [2.2, -11.8], [-2.2, -8], [2.2, -8]] as const) {
     cyl(g, 0.016, 0.016, 0.7, std("#2c3038", 0.5), lx, 4.05, lz);
     ball(g, 0.17, new THREE.MeshStandardMaterial({ color: "#ffe9b0", emissive: "#ffca66", emissiveIntensity: 1.7 }), lx, 3.62, lz);
     const pl = new THREE.PointLight("#ffd9a0", 0.55, 7, 1.8); pl.position.set(lx, 3.5, lz); g.add(pl);
+    const sp = new THREE.SpotLight("#ffd9a0", 5, 8, 1.0, 0.9, 1.5);
+    sp.position.set(lx, 3.5, lz); sp.target.position.set(lx, 0, lz); g.add(sp, sp.target);
+    sp.castShadow = true; sp.shadow.mapSize.set(512, 512);
+    sp.shadow.bias = -0.0002; sp.shadow.normalBias = 0.02; sp.shadow.radius = 3;
   }
   // meja resepsionis kanan + papan RESEPSIONIS + monitor menghadap petugas
   box(g, 2.5, 1.08, 0.75, pbr(deskSet, 1.6, 0.7, "#b98d5c", 0.7, 0.6), 2.85, 0.54, -10.6);
@@ -827,23 +836,27 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
     -4.06, 2.92, -8.3, Math.PI / 2);
   ball(g, 0.035, new THREE.MeshBasicMaterial({ color: "#7dffb0", toneMapped: false }), -4.02, 1.25, -7.05);
   // dinding belakang lobi mengelilingi mulut koridor (bukaan lebar tengah)
-  box(g, 2.6, 4.4, 0.18, pbr(wallSet, 1.4, 1.8, "#f3e8d2", 0.94, 0.4), -3.1, 2.2, -6.05).castShadow = false;
-  box(g, 2.6, 4.4, 0.18, pbr(wallSet, 1.4, 1.8, "#f3e8d2", 0.94, 0.4), 3.1, 2.2, -6.05).castShadow = false;
-  box(g, 3.6, 1.15, 0.18, pbr(wallSet, 1.8, 0.7, "#f3e8d2", 0.94, 0.4), 0, 3.82, -6.05).castShadow = false;
+  box(g, 2.6, 4.4, 0.18, pbr(wallSet, 1.4, 1.8, "#f3e8d2", 0.94, 0.4), -3.1, 2.2, -6.05);
+  box(g, 2.6, 4.4, 0.18, pbr(wallSet, 1.4, 1.8, "#f3e8d2", 0.94, 0.4), 3.1, 2.2, -6.05);
+  box(g, 3.6, 1.15, 0.18, pbr(wallSet, 1.8, 0.7, "#f3e8d2", 0.94, 0.4), 0, 3.82, -6.05);
   plane(g, 2.2, 0.55, new THREE.MeshStandardMaterial({ map: signBoard("RUANG KERJA \u2192", "", "#37415c"), roughness: 0.55 }), 0, 3.35, -6.17, Math.PI);
   // ---- koridor: dinding, karpet runner, pantry kanan, ruang bos kiri ----
   plane(g, 4.6, 3.4, pbr(floorSet, 1.4, 1.2, "#d9bfa0", 0.5, 0.9, 0.4), 0, 0.004, -4.5, 0, -Math.PI / 2).receiveShadow = true;
   plane(g, 1.9, 3.3, new THREE.MeshStandardMaterial({ map: rugTex(), roughness: 0.98 }), 0, 0.018, -4.5, 0, -Math.PI / 2).receiveShadow = true;
-  box(g, 4.6, 0.16, 3.5, std("#f6efdd", 0.95), 0, 3.62, -4.5).castShadow = false;
+  box(g, 4.6, 0.16, 3.5, std("#f6efdd", 0.95), 0, 3.62, -4.5);
   for (const lz of [-5.4, -3.7]) {
     box(g, 1.5, 0.05, 0.5, new THREE.MeshStandardMaterial({ color: "#fff3d0", emissive: "#ffdf9e", emissiveIntensity: 0.8 }), 0, 3.52, lz);
     const pl = new THREE.PointLight("#ffd9a0", 0.45, 6, 1.8); pl.position.set(0, 3.3, lz); g.add(pl);
+    const sp = new THREE.SpotLight("#ffd9a0", 4.5, 7, 1.05, 0.9, 1.5);
+    sp.position.set(0, 3.3, lz); sp.target.position.set(0, 0, lz); g.add(sp, sp.target);
+    sp.castShadow = true; sp.shadow.mapSize.set(512, 512);
+    sp.shadow.bias = -0.0002; sp.shadow.normalBias = 0.02; sp.shadow.radius = 3;
   }
   // dinding koridor dengan bukaan pantry (kanan) & ruang bos (kiri)
   for (const sx of [-1, 1]) {
-    box(g, 0.16, 3.6, 0.75, pbr(wallSet, 0.6, 1.6, "#f3e8d2", 0.94, 0.4), sx * 2.25, 1.8, -5.68).castShadow = false;
-    box(g, 0.16, 3.6, 1.05, pbr(wallSet, 0.7, 1.6, "#f3e8d2", 0.94, 0.4), sx * 2.25, 1.8, -3.32).castShadow = false;
-    box(g, 0.16, 1.05, 1.55, pbr(wallSet, 0.9, 0.6, "#f3e8d2", 0.94, 0.4), sx * 2.25, 3.08, -4.62).castShadow = false;
+    box(g, 0.16, 3.6, 0.75, pbr(wallSet, 0.6, 1.6, "#f3e8d2", 0.94, 0.4), sx * 2.25, 1.8, -5.68);
+    box(g, 0.16, 3.6, 1.05, pbr(wallSet, 0.7, 1.6, "#f3e8d2", 0.94, 0.4), sx * 2.25, 1.8, -3.32);
+    box(g, 0.16, 1.05, 1.55, pbr(wallSet, 0.9, 0.6, "#f3e8d2", 0.94, 0.4), sx * 2.25, 3.08, -4.62);
     const gl = plane(g, 1.5, 2.5, glassMat, sx * 2.25, 1.28, -4.62, Math.PI / 2); gl.renderOrder = 4;
     box(g, 0.06, 2.55, 0.07, std("#37415c", 0.4, 0.6), sx * 2.25, 1.28, -4.62);
   }
@@ -868,25 +881,17 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   shelfUnit(g, M, -4.32, -4.62, Math.PI / 2);
   plant(g, -2.75, -5.75, 0.85);
   // dinding depan ruang kerja mengelilingi mulut koridor
-  box(g, 2.2, 4.8, 0.18, pbr(wallSet, 1.2, 2, "#f3e8d2", 0.94, 0.4), -3.3, 2.4, -3.05).castShadow = false;
-  box(g, 2.2, 4.8, 0.18, pbr(wallSet, 1.2, 2, "#f3e8d2", 0.94, 0.4), 3.3, 2.4, -3.05).castShadow = false;
-  box(g, 4.4, 1.55, 0.18, pbr(wallSet, 2, 0.8, "#f3e8d2", 0.94, 0.4), 0, 4.02, -3.05).castShadow = false;
+  box(g, 2.2, 4.8, 0.18, pbr(wallSet, 1.2, 2, "#f3e8d2", 0.94, 0.4), -3.3, 2.4, -3.05);
+  box(g, 2.2, 4.8, 0.18, pbr(wallSet, 1.2, 2, "#f3e8d2", 0.94, 0.4), 3.3, 2.4, -3.05);
+  box(g, 4.4, 1.55, 0.18, pbr(wallSet, 2, 0.8, "#f3e8d2", 0.94, 0.4), 0, 4.02, -3.05);
   plane(g, 2.4, 0.6, new THREE.MeshStandardMaterial({ map: signBoard("GEN OFFICE", "TIM KERJA", "#0e7a6e"), roughness: 0.55 }), 0, 3.55, -3.17, Math.PI);
 
-  // Back-wall architecture does NOT cast: the characters stand in front of
-  // the solid centre wall, so a physically-shadowed wall would put them in
-  // wall shadow and their own sun silhouette could never form. Film cheat
-  // (standard window-light rig): the sun floods in as window light, the
-  // fake pane patches sell the windows, and characters/desks/chairs cast
-  // the real model-shaped shadows toward the camera.
+  // Bayangan fisik (perintah Falken 18 Des 2026, berlaku semua bagian):
+  // dinding/plafon/fasad MENGHALANGI matahari — matahari hanya masuk lewat
+  // bukaan jendela (terhalang mullion + blind), jadi karakter di depan
+  // dinding padat tidak punya bayangan matahari menembus dinding; bayangan
+  // mereka di dalam ruangan berasal dari lampu gantung di atasnya.
   g.updateMatrixWorld(true);
-  const wp = new THREE.Vector3();
-  g.traverse((o) => {
-    const mm = o as THREE.Mesh;
-    if (!mm.isMesh) return;
-    mm.getWorldPosition(wp);
-    if (wp.z > 2.5) mm.castShadow = false;
-  });
 
   return { group: g, dyn: { board, speech, laptopLid, hourHand, minHand, secHand, bag,
     entranceL, entranceR, liftL, liftR, liftGlow, rakaChair: rakaChairG, dust, shaftMat, pendants } };
@@ -905,7 +910,7 @@ function addCharacter(chars: THREE.Group, cast: CastMember, pose: Pose3,
     mm.receiveShadow = false;
   });
   const fx = (pose.footR.p[0] + pose.footL.p[0]) / 2, fz = (pose.footR.p[2] + pose.footL.p[2]) / 2;
-  const contact = contactShadow(g, fx, 0.04, fz - 0.04, 0.44, 0.34, 0.6);
+  const contact = contactShadow(g, fx, 0.04, fz - 0.04, 0.44, 0.34, 0.34);
   contact.renderOrder = 2;
   const jt = g.userData.joints as import("../../kit/character/skeleton").Joints;
   const pantMat = std(cast.pants, 0.88);
@@ -963,9 +968,9 @@ const Inner: React.FC = () => {
     const L = mountLights(scene, gl);
     // warm sun slanting in from the back windows → long soft shadows toward camera;
     // cool fill from camera-left so card faces stay readable (warm-cold cinematic)
-    const cool = new THREE.DirectionalLight("#bcd4f2", 0.2);
+    const cool = new THREE.DirectionalLight("#bcd4f2", 0.32);
     cool.position.set(-4, 3.2, -6); scene.add(cool, cool.target);
-    scene.add(new THREE.HemisphereLight("#fff1d8", "#6e5236", 0.16));
+    scene.add(new THREE.HemisphereLight("#fff1d8", "#6e5236", 0.3));
     const logo = loadGenLogo(staticFile("logo-gen.png"));
     const office = buildOffice(logo.tex); scene.add(office.group);
     const chars = new THREE.Group(); chars.scale.setScalar(D_SCALE); scene.add(chars);
@@ -986,7 +991,7 @@ const Inner: React.FC = () => {
   W.L.light.sun.color.set("#ffd9a3"); W.L.light.sun.intensity = 7.4;
   W.L.light.sun.shadow.radius = 1.15; // crisp silhouette edge, lightly softened
   W.L.light.sun.shadow.normalBias = 0.015; W.L.light.sun.shadow.bias = -0.0001;
-  W.L.light.sky.intensity = 0.36; // low fill: shadowed floor stays dark, silhouette reads
+  W.L.light.sky.intensity = 0.55; // fill cukup: area terhalang dinding tetap terbaca, tidak ditelan gelap
   scene.environmentIntensity = 0.3;
   W.L.light.fit(cam, 11, 5.5); scene.userData.camera = cam;
   if (W.L.halo) W.L.halo.visible = false;
@@ -1031,7 +1036,7 @@ const Inner: React.FC = () => {
   const camD = W.chars.worldToLocal(cam.position.clone());
   const keyD = new THREE.Vector3(-0.45, 0.55, -0.7).normalize(); // character key from camera side; world sun stays at back window
   const env: Env = { cam: [camD.x, camD.y, camD.z], light: [keyD.x, keyD.y, keyD.z],
-    shadow: "#120d08", shadowStrength: 0.3, shadowLength: 1, ground: 0.034 }; // faint kit blob only; the readable shadow is the real shadow-map silhouette
+    shadow: "#120d08", shadowStrength: 0.12, shadowLength: 1, ground: 0.034 }; // faint kit blob only; the readable shadow is the real shadow-map silhouette
   useLayoutEffect(() => {
     const list: { cast: CastMember; pose: Pose3; squash: number; hairLag: number }[] = [
       { cast: SINTA, pose: sintaPose(F), squash: workerSquash(4.4)(F), hairLag: 0.03 * Math.sin(F * 0.12) },
