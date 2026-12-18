@@ -136,6 +136,8 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
       const jx = x + (rnd(ti) - 0.5) * 0.55, jz = rz + (rnd(ti + 40) - 0.5) * 0.4;
       if (Math.abs(jx) < 2.45 && jz > 0.15) continue;      // lahan tanam bersih
       if (Math.abs(jx + 2.5) < 0.7 && jz > 1.1) continue;  // titian C
+      if (Math.abs(jx - 2.3) < 0.85 && jz > 0.9) continue; // koridor lompat
+      if (Math.abs(jx + 1.7) < 0.85 && jz > 0.9) continue; // koridor terpeleset
       trees.push({ x: jx, z: jz, s: 0.72 + rnd(ti + 80) * 0.42 });
     }
   }
@@ -281,7 +283,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   hill(-7, 19, 6, 3.2, "#7ab28a"); hill(9, 19, 6.5, 3.6, "#6ea87e");
   const clouds = new THREE.Group(); g.add(clouds);
   for (let i = 0; i < 7; i++) {
-    const cx = -13 + i * 4.4, cy = 9.2 + (i % 3) * 1.0, cz = 14 + (i % 2) * 5;
+    const cx = -13 + i * 4.4, cy = 11.2 + (i % 3) * 1.0, cz = 14 + (i % 2) * 5;
     for (const [ox, oy, r] of [[0, 0, 1.15], [1.0, 0.18, 0.85], [-1.0, 0.12, 0.8]] as const) {
       const cl = ball(clouds, r, std("#ffffff", 1), cx + ox, cy + oy, cz, 0.45);
       cl.scale.x = 1.7; cl.castShadow = false; cl.receiveShadow = false;
@@ -365,7 +367,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   // ---- papan klaim pop + balon HAHA ----
   const boards = BOARDS.map((bd) => {
     const bg2 = new THREE.Group(); bg2.position.set(...bd.pos); g.add(bg2);
-    const w = Math.min(3.1, 1.5 + bd.text.length * 0.085);
+    const w = Math.min(2.6, 1.4 + bd.text.length * 0.075);
     plane(bg2, w, w * 0.257, new THREE.MeshBasicMaterial({ map: boardTex(bd.text, bd.bg),
       transparent: true, toneMapped: false, side: THREE.DoubleSide }), 0, 0, 0, Math.PI);
     bg2.visible = false;
@@ -536,7 +538,7 @@ const Inner: React.FC = () => {
   d.foamBands.forEach((band, i) => {
     const cyc = ((F * 0.011 + i * 0.2) % 1);
     band.position.z = -7.2 + cyc * 6.4;
-    (band.material as THREE.MeshBasicMaterial).opacity = 0.26 * Math.sin(cyc * Math.PI);
+    (band.material as THREE.MeshBasicMaterial).opacity = 0.17 * Math.sin(cyc * Math.PI);
   });
   // semburan
   for (const b of d.bursts) {
