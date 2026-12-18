@@ -694,7 +694,7 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
   cyl(g, 0.011, 0.011, 0.17, std("#26355e", 0.45), -0.2, 0.825, 1.06, Math.PI / 2);
   // HP Raka (dinamis mengikuti tangan kanan, layar menyala)
   const phone = new THREE.Group(); phone.visible = false; g.add(phone);
-  box(phone, 0.128, 0.256, 0.016, std("#171a20", 0.35, 0.3), 0, 0, 0);
+  box(phone, 0.19, 0.38, 0.02, std("#171a20", 0.35, 0.3), 0, 0, 0);
   const phoneScreen = canvasTex(220, 440, (x) => {
     x.fillStyle = "#101820"; x.fillRect(0, 0, 220, 440);
     const cols = ["#0e9a8b", "#c2337b", "#2f62c9", "#d9a441", "#5d7a3a", "#8f2c5f"];
@@ -706,18 +706,15 @@ const buildOffice = (logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } =
     }
   });
   phoneScreen.wrapS = phoneScreen.wrapT = THREE.RepeatWrapping;
-  plane(phone, 0.114, 0.24, new THREE.MeshStandardMaterial({ map: phoneScreen,
-    emissive: "#ffffff", emissiveMap: phoneScreen, emissiveIntensity: 1.35, roughness: 0.25 }), 0, 0, 0.01);
+  plane(phone, 0.172, 0.355, new THREE.MeshStandardMaterial({ map: phoneScreen,
+    emissive: "#ffffff", emissiveMap: phoneScreen, emissiveIntensity: 1.35, roughness: 0.25 }), 0, 0, 0.013);
   // jempol Raka di atas layar, bergerak menggulir (scroll terbaca penonton)
-  const phoneThumb = ball(phone, 0.03, std("#f2c49b", 0.65), 0.028, -0.02, 0.022, 1.7);
+  const phoneThumb = ball(phone, 0.036, std("#f2c49b", 0.65), 0.04, -0.03, 0.028, 1.7);
   phoneThumb.rotation.z = -0.25; phoneThumb.castShadow = false;
   const phoneGlow = new THREE.PointLight("#cfe6f5", 1.15, 1.7, 1.6);
   phoneGlow.position.set(0, 0.22, -0.3); phone.add(phoneGlow);
-  // properti acungan jempol bapak: kepalan + jempol tegak besar, mengikuti tangan kanan
+  // tanpa prop jempol: tangan kit bapak terangkat wajar di samping wajah
   const thumbUp = new THREE.Group(); thumbUp.visible = false; g.add(thumbUp);
-  ball(thumbUp, 0.082, std("#f2c49b", 0.65), 0, 0, 0, 0.9);
-  cyl(thumbUp, 0.034, 0.04, 0.17, std("#f2c49b", 0.65), 0.01, 0.13, 0);
-  ball(thumbUp, 0.037, std("#f2c49b", 0.65), 0.01, 0.225, 0);
   // sticky note KOPI terpisah di atas papan gabus (bergoyang di shot 5)
   const sticky = new THREE.Group(); sticky.position.set(-1.13, 1.79, 2.852); g.add(sticky);
   const stickyPlane = plane(sticky, 0.21, 0.18, new THREE.MeshStandardMaterial({ roughness: 0.9,
@@ -921,17 +918,18 @@ const Inner: React.FC = () => {
   const ph = rakaPhone(F);
   d.phone.visible = ph.visible;
   d.phone.position.set(...ph.pos);
-  // layar miring ke atas menghadap wajah Raka + terbaca kamera samping (scroll jelas)
-  d.phone.rotation.set(0.78, Math.PI + 0.18, 0.05 * Math.sin(F * 0.55));
+  // HP di depan wajah: layar menghadap wajah Raka, terbaca besar dari
+  // kamera POV/over-shoulder di belakang bahunya
+  d.phone.rotation.set(-0.16, -0.08, 0.04 * Math.sin(F * 0.55));
   d.phoneScreen.offset.y = -((F * 0.012) % 1); // isi layar bergulir terus saat scroll
-  d.phoneThumb.position.y = -0.055 + 0.075 * (0.5 + 0.5 * Math.sin(F * 0.55));
+  d.phoneThumb.position.y = -0.085 + 0.11 * (0.5 + 0.5 * Math.sin(F * 0.55));
   const thT = seg(F, BEATS.thumbsUp[0], BEATS.thumbsUp[0] + 14) *
     (1 - seg(F, BEATS.thumbsUp[1] - 6, BEATS.thumbsUp[1] + 10));
-  d.thumbUp.visible = thT > 0.03;
+  d.thumbUp.visible = false; void thT;
   if (d.thumbUp.visible) {
     const bp = bapakPose(F);
     d.thumbUp.position.set(bp.handR[0] * D_SCALE, bp.handR[1] * D_SCALE + 0.03, bp.handR[2] * D_SCALE);
-    d.thumbUp.scale.setScalar(Math.max(0.01, thT * 1.35));
+    d.thumbUp.scale.setScalar(Math.max(0.01, thT));
     d.thumbUp.rotation.z = 0.1 * Math.sin(F * 0.8);
   }
   const bagS = perempuanBag(F);
