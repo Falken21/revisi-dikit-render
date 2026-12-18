@@ -931,7 +931,7 @@ const Inner: React.FC = () => {
   if (d.thumbUp.visible) {
     const bp = bapakPose(F);
     d.thumbUp.position.set(bp.handR[0] * D_SCALE, bp.handR[1] * D_SCALE + 0.03, bp.handR[2] * D_SCALE);
-    d.thumbUp.scale.setScalar(Math.max(0.01, thT));
+    d.thumbUp.scale.setScalar(Math.max(0.01, thT * 1.35));
     d.thumbUp.rotation.z = 0.1 * Math.sin(F * 0.8);
   }
   const bagS = perempuanBag(F);
