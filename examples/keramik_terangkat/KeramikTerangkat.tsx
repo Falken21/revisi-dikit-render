@@ -138,7 +138,7 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   const g = new THREE.Group();
   const FLOOR_Y = 0.62;
   // ---- potongan lantai: tanah / beton / adukan (muka depan z=-0.55) ----
-  const soil = box(g, 15, 0.62, 4.6, new THREE.MeshStandardMaterial({ map: soilTex(), roughness: 0.95 }), 0, 0.0, 1.75);
+  const soil = box(g, 15, 2.32, 4.6, new THREE.MeshStandardMaterial({ map: soilTex(), roughness: 0.95 }), 0, -0.85, 1.75);
   soil.castShadow = false;
   box(g, 15, 0.16, 4.6, std("#9aa0a4", 0.9), 0, 0.39, 1.75).castShadow = false;      // beton
   box(g, 15, 0.13, 4.6, std("#c8b490", 0.95), 0, 0.535, 1.75).castShadow = false;    // adukan
@@ -164,9 +164,9 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   }
   // tenda keramik: dua lembar miring bertemu di tengah + satu lepas
   const tentL = new THREE.Group(); tentL.position.set(-1.02, FLOOR_Y, 1.17); g.add(tentL);
-  const tl = box(tentL, 1.5, 0.07, 0.97, tileMatA, 0.72, 0, 0); tl.castShadow = true;
+  const tl = box(tentL, 1.5, 0.07, 0.97, new THREE.MeshStandardMaterial({ map: tileTex("#e0b490", "rgba(140,80,40,.55)"), roughness: 0.4 }), 0.72, 0, 0); tl.castShadow = true;
   const tentR = new THREE.Group(); tentR.position.set(1.02, FLOOR_Y, 1.17); g.add(tentR);
-  const tr = box(tentR, 1.5, 0.07, 0.97, tileMatB, -0.72, 0, 0); tr.castShadow = true;
+  const tr = box(tentR, 1.5, 0.07, 0.97, new THREE.MeshStandardMaterial({ map: tileTex("#d8a878", "rgba(140,80,40,.55)"), roughness: 0.4 }), -0.72, 0, 0); tr.castShadow = true;
   const loose = new THREE.Group(); loose.position.set(0, FLOOR_Y + 0.05, 2.19); g.add(loose);
   box(loose, 0.97, 0.07, 0.97, tileMatA, 0, 0, 0);
   // retak nat: garis gelap zigzag di lantai
