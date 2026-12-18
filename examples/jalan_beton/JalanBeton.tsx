@@ -124,6 +124,24 @@ function buildWorld(logoTex: THREE.Texture): { group: THREE.Group; dyn: Dyn } {
   };
   layerLabel("BETON", 0.48, "#5d6a72"); layerLabel("PASIR", 0.17, "#a87f3e");
   layerLabel("TANAH", -0.55, "#6e4f2e");
+  // detail muka tanah CUT: batu, akar, pipa air — tanah tidak kosong
+  for (let i = 0; i < 30; i++) {
+    const st = ball(g, 0.09 + rnd(i * 3) * 0.13, std(i % 2 ? "#8a7a66" : "#6e5c48", 0.95),
+      -7 + rnd(i * 7) * 14, -0.5 - rnd(i * 11) * 2.6, -0.56, 0.75);
+    st.castShadow = false;
+  }
+  for (let i = 0; i < 6; i++) {
+    const rx = -6 + i * 2.4;
+    tube(g, new THREE.Vector3(rx, -0.05, -0.57), new THREE.Vector3(rx + 0.35, -0.85, -0.57), 0.035, 0.018, std("#4a3420", 0.95));
+    tube(g, new THREE.Vector3(rx + 0.35, -0.85, -0.57), new THREE.Vector3(rx + 0.75, -1.35, -0.57), 0.018, 0.008, std("#4a3420", 0.95));
+    tube(g, new THREE.Vector3(rx + 0.35, -0.85, -0.57), new THREE.Vector3(rx - 0.05, -1.3, -0.57), 0.016, 0.008, std("#4a3420", 0.95));
+  }
+  const pipa = cyl(g, 0.14, 0.14, 15.6, std("#2f7ab8", 0.55), 0, -1.75, -0.58);
+  pipa.rotation.z = Math.PI / 2; pipa.castShadow = false;
+  for (const px of [-5.2, -1.75, 1.75, 5.2]) {
+    const joint = cyl(g, 0.18, 0.18, 0.22, std("#1f5a8a", 0.55), px, -1.75, -0.58);
+    joint.rotation.z = Math.PI / 2; joint.castShadow = false;
+  }
   // celah vertikal di muka CUT (menyala emas saat ruang napas)
   const cutGlow = box(g, 0.09, 0.62, 0.05,
     new THREE.MeshBasicMaterial({ color: "#ffc23d", transparent: true, opacity: 0, toneMapped: false }), 0, 0.34, -0.57);
