@@ -23,11 +23,11 @@ export const shotAt = (F: number) => {
 // papan klaim pop per frasa: [teks, frame mulai, frame selesai, posisi dunia]
 export const BOARDS: { text: string; a: number; b: number; pos: [number, number, number]; bg: string }[] = [
   { text: "OMBAK JADI JINAK?", a: 14, b: 62, pos: [0, 3.7, -1.0], bg: "#0e7a6e" },
-  { text: "OMBAK MENGHANTAM!", a: 78, b: 126, pos: [-1.55, 2.6, -0.2], bg: "#c22418" },
+  { text: "OMBAK MENGHANTAM!", a: 78, b: 126, pos: [-1.25, 2.45, -0.2], bg: "#c22418" },
   { text: "TANAH TERKIKIS HABIS", a: 150, b: 194, pos: [1.55, 2.85, 1.8], bg: "#8a5a2e" },
-  { text: "RIBUAN BIBIT", a: 226, b: 290, pos: [0.1, 2.5, 1.7], bg: "#1e7a34" },
-  { text: "AKAR MENAHAN LUMPUR", a: 314, b: 356, pos: [-0.4, 1.95, 0.9], bg: "#5d4630" },
-  { text: "OMBAK PECAH!", a: 366, b: 408, pos: [1.0, 2.5, 0.2], bg: "#1466a8" },
+  { text: "RIBUAN BIBIT", a: 226, b: 290, pos: [0.1, 2.15, 1.7], bg: "#1e7a34" },
+  { text: "AKAR MENAHAN LUMPUR", a: 314, b: 356, pos: [-0.4, 1.65, 0.9], bg: "#5d4630" },
+  { text: "OMBAK PECAH!", a: 366, b: 408, pos: [1.0, 2.3, 0.2], bg: "#1466a8" },
   { text: "IKAN PULANG ✓", a: 414, b: 452, pos: [-0.1, 2.15, 1.8], bg: "#0e7a6e" },
 ];
 export type Shot = { pos: [number, number, number]; target: [number, number, number]; fov: number; roll: number };
