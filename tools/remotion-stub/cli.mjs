@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Renderer Otanaha Bagian 3 untuk GitHub Actions: dipanggil workflow lama
 // sebagai `npx remotion render <entry> KantorStory <out.mp4> --frames=a-b`.
 // Render frame HTML three.js via Chrome headless CDP (swiftshader), encode ffmpeg.
