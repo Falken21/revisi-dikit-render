@@ -1670,7 +1670,7 @@ function animate(t) {
 {
   const dyn = new Set([raja, nakhoda, pirateBoat, kakek, maleo, bigEgg, bubble, wallGroup, flyMaleo, lampFlame, lampCore, lampGlass,
     ...kids, ...flags, ...fortFlags, ...guards, ...attackers, ...arrows, ...dusts, ...fortGlows, boatRing, sunsetDisc, ...window.__clouds,
-    ...window.__boats, ...workerChars, ...carriers, ...runners, mixSet, ...heroBaskets, ...dabs]);
+    ...window.__boats, ...workerChars, ...carriers, ...runners, mixSet, nightRoom, nest, logSeat, ...heroBaskets, ...dabs]);
   const isDyn = (o) => { for (let p = o; p; p = p.parent) if (dyn.has(p)) return true; return false; };
   scene.updateMatrixWorld(true);
   const groups = new Map(); const remove = [];
