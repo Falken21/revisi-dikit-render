@@ -250,7 +250,7 @@ fortR.rotation.y = -0.35; fortR.position.set(-8, 2.9, -6); scene.add(fortR);
   // (tebal dinding 0,55) agar lingkaran logo UTUH, tidak menembus dinding
   // melengkung. Titik dinding lokal a=1,0: (sin a*4,1, cos a*3,5)=(3,45, 1,89),
   // normal lokal ~(0,80, 0,60); offset 0,48 dari garis tengah dinding.
-  const logoTex = await new THREE.TextureLoader().loadAsync('../assets/logo-gen.png');
+  const logoTex = await new THREE.TextureLoader().loadAsync('./assets/logo-gen.png');
   logoTex.colorSpace = THREE.SRGBColorSpace;
   const plaqueGroup = new THREE.Group();
   plaqueGroup.position.set(3.45 + 0.80 * 0.48, 1.15, 1.89 + 0.60 * 0.48);
