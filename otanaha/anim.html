@@ -193,9 +193,11 @@ function terraceHill(x, z, topY, rBase) {
 // Otanaha timur-laut di puncak tertinggi, Otahiya barat-laut lebih rendah (ditemui
 // pertama), Ulupahu barat-daya. Pintu ketiga benteng menghadap barat laut.
 // Utara = -z, timur = +x. Danau di depan (selatan/barat foreground), gunung di belakang.
-terraceHill(8, -21, 4.3, 10.5);    // puncak Otanaha (timur laut, tertinggi)
-terraceHill(-14, -18, 1.7, 8);      // Otahiya (barat laut, terendah)
-terraceHill(-8, -6, 2.9, 8.5);      // Ulupahu (barat daya)
+// TINGGI TANAH BERURUTAN (koreksi Falken 19 Des 15:01): Ulupahu terendah,
+// Otahiya tengah, tanah Otanaha jauh lebih tinggi dari keduanya (paling tinggi).
+terraceHill(8, -21, 6.4, 10.5);    // puncak Otanaha (timur laut, TERTINGGI)
+terraceHill(-14, -18, 3.6, 8);      // Otahiya (barat laut, tengah)
+terraceHill(-8, -6, 1.6, 8.5);      // Ulupahu (barat daya, terendah)
 
 const stoneMat = pbr('coral_stone_wall', 6, 1.6, { bump: 1.1, nrm: 1.15, color: 0xf3e6c2 });
 const stoneMat2 = pbr('old_stone_wall', 5, 1.2, { bump: 0.9, color: 0xe9d9ae });
@@ -236,13 +238,13 @@ const NW = Math.PI * 1.25; // arah barat laut dalam konvensi sudut cincin (x=sin
 const mainFort = new THREE.Group();
 const lobeBig = ringWall(4.4, 3.9, 2.25, 5, NW + 2.6); lobeBig.position.set(1.9, 0, -1.9); mainFort.add(lobeBig);
 const lobeSmall = ringWall(1.55, 1.4, 2.0, 2, NW); lobeSmall.position.set(-2.5, 0, 2.5); mainFort.add(lobeSmall);
-mainFort.position.set(8, 4.3, -21); scene.add(mainFort);
+mainFort.position.set(8, 6.4, -21); scene.add(mainFort);
 // Otahiya: lonjong membujur barat-laut–tenggara, ruang dalam 15×13 m, 7 jendela.
 const fortL = ringWall(3.7, 3.2, 2.0, 7, NW);
-fortL.rotation.y = Math.PI / 4; fortL.position.set(-14, 1.7, -18); scene.add(fortL);
+fortL.rotation.y = Math.PI / 4; fortL.position.set(-14, 3.6, -18); scene.add(fortL);
 // Ulupahu: lonjong 16,5×14 m (tapak terbesar), 9 jendela, pintu barat laut.
 const fortR = ringWall(4.1, 3.5, 2.1, 9, NW);
-fortR.rotation.y = -0.35; fortR.position.set(-8, 2.9, -6); scene.add(fortR);
+fortR.rotation.y = -0.35; fortR.position.set(-8, 1.6, -6); scene.add(fortR);
 {
   // Plakat logo Gen kecil di dinding Ulupahu sisi timur-tenggara (terlihat utuh
   // di shot Portugis, tidak kepotong tepi frame): dipasang sebagai anak fortR
@@ -264,7 +266,7 @@ fortR.rotation.y = -0.35; fortR.position.set(-8, 2.9, -6); scene.add(fortR);
   plaqueGroup.add(rim2);
   fortR.add(plaqueGroup);
 }
-[[8,4.32,-21,6.2],[-14,1.72,-18,4.6],[-8,2.92,-6,5.0]].forEach(([x,y,z,r])=>{
+[[8,6.42,-21,6.2],[-14,3.62,-18,4.6],[-8,1.62,-6,5.0]].forEach(([x,y,z,r])=>{
   const cs = contactShadow(r, 0.28); cs.position.set(x, y, z); scene.add(cs);
 });
 // jalan setapak penghubung ketiga benteng + tangga switchback 4 persinggahan ke puncak
@@ -276,9 +278,9 @@ function footpath(x1, y1, z1, x2, y2, z2, w = 1.15) {
   p.rotation.x = Math.atan2(y2 - y1, len) * 0.85;
   scene.add(p);
 }
-footpath(-11, 1.75, -15, 3.5, 4.25, -19.5);   // Otahiya -> Otanaha
-footpath(-8.5, 2.95, -9.5, -12.5, 1.8, -15);  // Ulupahu -> Otahiya
-footpath(-5, 2.95, -4.5, 3.5, 4.25, -18.5);   // Ulupahu -> Otanaha
+footpath(-11, 3.65, -15, 3.5, 6.35, -19.5);   // Otahiya -> Otanaha
+footpath(-8.5, 1.65, -9.5, -12.5, 3.7, -15);  // Ulupahu -> Otahiya
+footpath(-5, 1.65, -4.5, 3.5, 6.35, -18.5);   // Ulupahu -> Otanaha
 // tangga menanjak dari kaki bukit (tepi danau) dengan 4 persinggahan
 [[3.5,0.1,9,1.5,1.0,3],[1.5,1.0,3,4.5,2.0,-3],[4.5,2.0,-3,1.0,3.1,-9],[1.0,3.1,-9,4.2,4.25,-15.5]
 ].forEach(([x1,y1,z1,x2,y2,z2]) => footpath(x1,y1,z1,x2,y2,z2,1.5));
@@ -307,7 +309,7 @@ footpath(-5, 2.95, -4.5, 3.5, 4.25, -18.5);   // Ulupahu -> Otanaha
   scene.add(landing);
   const pier = mesh(new THREE.BoxGeometry(2.6, 2.61, 1.2), cheekMat, 0, 1.305, -8.35);
   scene.add(pier);
-  footpath(-1.4, 2.81, -8.6, -4.4, 2.92, -7.4, 1.4);
+  footpath(-1.4, 2.81, -8.6, -4.4, 1.72, -7.4, 1.4);
   // platform istirahat di sisi barat tangga (tempat pekerja berdiri menapak)
   const rest = mesh(new THREE.BoxGeometry(1.15, 1.37, 1.45), cheekMat, -2.35, 0.685, -4.4);
   scene.add(rest);
@@ -437,7 +439,8 @@ const clamp01 = v => Math.max(0, Math.min(1, v));
 const lerp = (a, b, u) => a + (b - a) * u;
 const easeIO = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2;
 const easeOut = u => 1 - Math.pow(1 - u, 3);
-const easeFlow = u => u * 0.80 + (u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2) * 0.20; // kecepatan kamera tidak nol di ujung shot
+const glide = u => { u = clamp01(u); return u*u*u*(u*(u*6-15)+10); }; // smootherstep resep B1 v3
+const easeFlow = u => u * 0.15 + glide(u) * 0.85; // glide + hold creep, kecepatan tidak nol
 const easeBack = u => { const c = 1.70158; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
 const V3 = (x,y,z) => new THREE.Vector3(x,y,z);
 
@@ -744,7 +747,7 @@ nightRoom.visible = false; kakek.visible = false; kids.forEach(k => k.visible = 
 bubble.visible = false;
 // cincin cahaya emas di tiap benteng (menyala bergantian shot 17)
 const fortGlows = [];
-[[8,4.38,-21,6.4],[-14,1.78,-18,4.9],[-8,2.98,-6,5.3]].forEach(([x,y,z,r])=>{
+[[8,6.48,-21,6.4],[-14,3.68,-18,4.9],[-8,1.68,-6,5.3]].forEach(([x,y,z,r])=>{
   const ring = mesh(new THREE.TorusGeometry(r,0.14,10,64),
     new THREE.MeshBasicMaterial({color:0xffc93a,transparent:true,opacity:0}), x,y,z);
   ring.rotation.x = Math.PI/2; ring.castShadow=false; scene.add(ring); fortGlows.push(ring);
@@ -754,12 +757,12 @@ const fortGlows = [];
 });
 // panji berbeda di tiap benteng
 const fortFlags = [];
-[[8,4.3,-21,0xc81e14],[-14,1.7,-18,0x2e6ae0],[-8,2.9,-6,0x1c8a4a]].forEach(([x,y,z,col])=>{
+[[8,6.4,-21,0xc81e14],[-14,3.6,-18,0x2e6ae0],[-8,1.6,-6,0x1c8a4a]].forEach(([x,y,z,col])=>{
   const f = flagPole(3.4,col); f.position.set(x,y,z); scene.add(f); fortFlags.push(f);
 });
 // penjaga terompet di puncak Otanaha menghadap danau + penjaga tiap benteng
 const guards = [];
-[[10.6,4.3,-17.2,0.5,0xa02318],[5.6,4.3,-18.6,-0.4,0x2e6a5a],[-14,1.7,-14.8,0.2,0x2e6ae0],[-8,2.9,-2.6,0,0x1c8a4a]].forEach(([x,y,z,ry,col])=>{
+[[10.6,6.4,-17.2,0.5,0xa02318],[5.6,6.4,-18.6,-0.4,0x2e6a5a],[-14,3.6,-14.8,0.2,0x2e6ae0],[-8,1.6,-2.6,0,0x1c8a4a]].forEach(([x,y,z,ry,col])=>{
   const g = makeChar({tunic:col,hat:'ikat',hatColor:0xc9a44a,expr:'smile',legColor:0x2a2320});
   g.position.set(x,y,z); g.rotation.y=ry; g.scale.setScalar(1.15); scene.add(g); guards.push(g);
   const cs = contactShadow(0.6,0.36); cs.position.set(x,y+0.045,z); scene.add(cs);
@@ -849,7 +852,7 @@ const limeProp = mesh(new THREE.DodecahedronGeometry(0.21,0),
 ahliKapur.userData.arms.R.add(limeProp);
 // pengunjung masa kini berfoto di teras Ulupahu
 const visitors=[];
-[[-11.5,2.9,-2.8,0.5,0xe04a6a,'ikat'],[-10.6,1.93,-1.9,0.9,0x2e9a6a,'caping'],[-4.8,2.9,-8.8,-0.4,0x3a6ae0,'peci']].forEach(([x,y,z,ry,tunic,hat])=>{
+[[-11.5,1.6,-2.8,0.5,0xe04a6a,'ikat'],[-10.6,0.85,-1.9,0.9,0x2e9a6a,'caping'],[-4.8,1.6,-8.8,-0.4,0x3a6ae0,'peci']].forEach(([x,y,z,ry,tunic,hat])=>{
   const v=makeChar({tunic,hat,hatColor:0xf2d06b,expr:'laugh',legColor:0x2a2a30});
   v.position.set(x,y,z); v.rotation.y=ry; v.scale.setScalar(1.08); scene.add(v); visitors.push(v);
   const cs=contactShadow(0.58,0.34); cs.position.set(x,y+0.045,z); scene.add(cs);
@@ -889,56 +892,79 @@ function wallExtension(rx, rz, h, win, door, x, y, z, ry) {
   w.position.set(x, y, z); w.rotation.y = ry; w.visible = false;
   scene.add(w); tallWalls.push(w); return w;
 }
-wallExtension(4.1, 3.5, 1.7, 9, NW, -8, 5.0, -6, -0.35);          // Ulupahu
-wallExtension(3.7, 3.2, 1.5, 7, NW, -14, 3.7, -18, Math.PI / 4); // Otahiya
-wallExtension(4.4, 3.9, 1.7, 5, NW + 2.6, 9.9, 6.55, -22.9, 0);  // Otanaha bulatan besar
-wallExtension(1.55, 1.4, 1.4, 2, NW, 5.5, 6.3, -18.5, 0);        // Otanaha bulatan kecil
+wallExtension(4.1, 3.5, 1.7, 9, NW, -8, 3.7, -6, -0.35);          // Ulupahu terendah
+wallExtension(3.7, 3.2, 1.5, 7, NW, -14, 5.6, -18, Math.PI / 4); // Otahiya tengah
+wallExtension(4.4, 3.9, 1.7, 5, NW + 2.6, 9.9, 8.65, -22.9, 0);  // Otanaha tertinggi
+wallExtension(1.55, 1.4, 1.4, 2, NW, 5.5, 8.4, -18.5, 0);        // Otanaha bulatan kecil
 const grandStairs = new THREE.Group(); grandStairs.visible = false; scene.add(grandStairs);
 const grandStepGroups = [];
 {
   const stepMat2 = pbr('old_stone_wall', 2.2, 0.5, { color: 0xf2e4c2, bump: 1.0 });
   const cheekMat2 = pbr('coral_stone_wall', 3, 1, { color: 0xe9d9ae, bump: 1.0 });
-  const N = 36, z0 = -8.6, z1 = -17.8, y0 = 2.81, y1 = 7.55, depth = (z0 - z1) / N + 0.07;
+  // TANGGA 348 MENGARAH KE BENTENG OTANAHA (koreksi Falken 19 Des 15:01):
+  // dari landing plaza (0,2.81,-8.6) naik diagonal ke platform di depan pintu
+  // bulatan kecil Otanaha (5.0,6.4,-16.0) — ujung tangga menempel benteng
+  // tertinggi, bukan gerbang kosong. Arah tangga terbaca jelas di semua shot.
+  const N = 36, x0 = 0, z0 = -8.6, x1 = 5.0, z1 = -16.0, y0 = 2.81, y1 = 6.4;
+  const yaw = Math.atan2(x1 - x0, z1 - z0);
+  const runLen = Math.hypot(x1 - x0, z1 - z0), depth = runLen / N + 0.08;
+  const px = Math.cos(yaw), pz = -Math.sin(yaw); // arah tegak lurus tangga
   for (let i = 0; i < N; i++) {
     const grp = new THREE.Group();
-    const topY = lerp(y0, y1, (i + 1) / N), z = lerp(z0, z1, (i + 0.5) / N);
-    grp.add(mesh(new THREE.BoxGeometry(3.2, 0.24, depth), stepMat2, 0, topY - 0.12, z));
-    for (const sd of [-1, 1]) // dinding pipi + tiang pagar tangga menjulang
-      grp.add(mesh(new THREE.BoxGeometry(0.36, 0.85, depth), cheekMat2, sd * 1.78, topY + 0.20, z));
-    if (i % 9 === 4) // penopang batu ke tanah: tangga terbaca menjulang bertingkat
-      grp.add(mesh(new THREE.BoxGeometry(2.7, topY, 0.8), cheekMat2, 0, topY / 2 - 0.1, z));
-    if (i % 12 === 11) // platform persinggahan lebih lebar
-      grp.add(mesh(new THREE.BoxGeometry(4.4, 0.22, 1.15), stepMat2, 0, topY - 0.11, z - 0.25));
+    const topY = lerp(y0, y1, (i + 1) / N);
+    const cx = lerp(x0, x1, (i + 0.5) / N), cz = lerp(z0, z1, (i + 0.5) / N);
+    const stp = mesh(new THREE.BoxGeometry(3.2, 0.24, depth), stepMat2, cx, topY - 0.12, cz);
+    stp.rotation.y = yaw; grp.add(stp);
+    for (const sd of [-1, 1]) { // dinding pipi tangga menjulang
+      const ch = mesh(new THREE.BoxGeometry(0.36, 0.85, depth), cheekMat2,
+        cx + px * sd * 1.78, topY + 0.20, cz + pz * sd * 1.78);
+      ch.rotation.y = yaw; grp.add(ch);
+    }
+    if (i % 9 === 4) { // penopang batu ke tanah
+      const pier = mesh(new THREE.BoxGeometry(2.7, topY, 0.8), cheekMat2, cx, topY / 2 - 0.1, cz);
+      pier.rotation.y = yaw; grp.add(pier);
+    }
+    if (i % 12 === 11) { // platform persinggahan lebih lebar
+      const pf = mesh(new THREE.BoxGeometry(4.4, 0.22, 1.15), stepMat2, cx, topY - 0.11, cz);
+      pf.rotation.y = yaw; grp.add(pf);
+    }
     grandStairs.add(grp); grandStepGroups.push(grp);
   }
-  // platform puncak + gerbang batu di ujung tangga
+  // platform puncak MENEMPEL di depan pintu Otanaha + gerbang batu menghadap benteng
   const topGrp = new THREE.Group();
-  topGrp.add(mesh(new THREE.BoxGeometry(4.6, 0.28, 2.6), stepMat2, 0, 7.41, -18.75));
-  topGrp.add(mesh(new THREE.BoxGeometry(3.0, 7.3, 1.1), cheekMat2, 0, 3.65, -18.9));
-  for (const sd of [-1, 1])
-    topGrp.add(mesh(new THREE.BoxGeometry(0.45, 2.5, 0.45), cheekMat2, sd * 1.75, 8.8, -18.9));
-  topGrp.add(mesh(new THREE.BoxGeometry(4.1, 0.45, 0.5), stepMat2, 0, 10.15, -18.9));
-  grandStairs.add(topGrp); grandStepGroups.push(topGrp);
+  const plat = mesh(new THREE.BoxGeometry(4.6, 0.28, 2.8), stepMat2, 5.35, 6.26, -16.6);
+  plat.rotation.y = yaw; topGrp.add(plat);
+  const platPier = mesh(new THREE.BoxGeometry(3.2, 6.2, 1.4), cheekMat2, 5.35, 3.1, -16.6);
+  platPier.rotation.y = yaw; topGrp.add(platPier);
+  for (const sd of [-1, 1]) {
+    const post = mesh(new THREE.BoxGeometry(0.45, 2.5, 0.45), cheekMat2,
+      5.9 + px * sd * 1.75, 7.65, -17.4 + pz * sd * 1.75);
+    post.rotation.y = yaw; topGrp.add(post);
+  }
+  const beam = mesh(new THREE.BoxGeometry(4.1, 0.45, 0.5), stepMat2, 5.9, 9.0, -17.4);
+  beam.rotation.y = yaw; topGrp.add(beam);
 }
 
 // --- definisi shot: kamera dari->ke, judul, label ---
 const SHOTS = [
- { t0:0,     t1:2.52,  camA:[0.7,2.25,8.8], camB:[-2.8,2.7,13.8], lookA:[-1.0,1.4,2.1], lookB:[-0.4,1.3,4.2], ease:easeFlow,
+ { t0:0,     t1:2.52,  camA:[0.7,2.25,8.8], camB:[-2.8,2.7,13.8], lookA:[-1.0,1.4,2.1], lookB:[-0.4,1.3,4.2], ease:easeFlow, roll:-3.5,
    title:['BENARKAH','TELUR MALEO?'], red:true },
- { t0:2.52,  t1:5.99,  camA:[-2.8,2.7,13.8], camB:[2.0,2.35,15.2], lookA:[-0.4,1.3,4.2], lookB:[0,1.25,6.0], ease:easeFlow,
+ { t0:2.52,  t1:5.99,  camA:[-2.8,2.7,13.8], camB:[2.0,2.35,15.2], lookA:[-0.4,1.3,4.2], lookB:[0,1.25,6.0], ease:easeFlow, roll:3,
    title:['MASIH','DIPERDEBATKAN'], red:true },
- { t0:5.99,  t1:8.70,  camA:[-6.5,1.7,21], camB:[-14,9.5,30], lookA:[-0.5,5.6,-14], lookB:[0,5.2,-14], ease:easeFlow,
-   title:['500 TAHUN','KEMUDIAN'], red:true },
- { t0:8.70,  t1:11.0,  camA:[6.5,7.6,13.5], camB:[2.0,8.2,10.0], lookA:[-7.4,5.1,-6], lookB:[-7.4,5.1,-6], ease:easeFlow,
-   title:['MASIH','BERDIRI!'], red:true, label:['BENTENG OTANAHA','#14665a',540,1560] },
- { t0:11.0,  t1:12.81, camA:[-17,12,30], camB:[-26,19,44], lookA:[0,4.6,-13], lookB:[0,4.6,-13], ease:easeFlow,
-   title:['DI ATAS BUKIT','GORONTALO'], red:true },
- { t0:12.81, t1:13.90, camA:[6.8,3.0,7.5], camB:[5.8,4.2,1.5], lookA:[-0.6,4.6,-11.5], lookB:[-0.6,5.8,-14.5], ease:easeFlow,
-   title:['BERANI','NAIK?'], red:true },
- { t0:13.90, t1:15.90, camA:[5.8,4.4,0.5], camB:[5.4,8.8,-11.5], lookA:[-0.4,3.4,-6.5], lookB:[-0.2,7.3,-16.8], ease:easeFlow,
+ { t0:5.99,  t1:8.70,  camA:[-4,3.5,24], camB:[-7,14,44], lookA:[0,5.5,-14], lookB:[-2,5.0,-14], ease:easeFlow, roll:-4,
+   title:['500 TAHUN','KEMUDIAN'], red:true,
+   labels:[['ULUPAHU','#14665a',360,1150,0.9],['OTAHIYA','#14665a',250,800,1.15],['OTANAHA','#c81e14',730,620,1.4]] },
+ { t0:8.70,  t1:11.0,  camA:[20,11,8], camB:[17,11.5,4], lookA:[7.5,7.6,-20], lookB:[7.5,7.6,-20], ease:easeFlow, roll:3.5,
+   title:['MASIH','BERDIRI!'], red:true, label:['BENTENG OTANAHA — TERTINGGI','#c81e14',540,1560] },
+ { t0:11.0,  t1:12.81, camA:[-18,14,32], camB:[-27,20,46], lookA:[0,5.0,-13], lookB:[0,5.0,-13], ease:easeFlow, roll:-3,
+   title:['DI ATAS BUKIT','GORONTALO'], red:true,
+   labels:[['ULUPAHU','#14665a',430,1120,0.4],['OTAHIYA','#14665a',400,840,0.6],['OTANAHA','#c81e14',720,700,0.8]] },
+ { t0:12.81, t1:13.90, camA:[9.5,3.2,6.5], camB:[9.0,5.0,0.5], lookA:[1.5,4.2,-10], lookB:[3.2,5.4,-14], ease:easeFlow, roll:4,
+   title:['BERANI','NAIK?'], red:true, label:['TANGGA KE OTANAHA','#c81e14',540,1560] },
+ { t0:13.90, t1:15.90, camA:[9.0,5.2,-1], camB:[10.5,9.5,-10], lookA:[1.8,4.0,-9.5], lookB:[4.6,6.2,-15.5], ease:easeFlow, roll:-4.5,
    title:['348','ANAK TANGGA!'], red:0 },
- { t0:15.90, t1:18.0,  camA:[4.9,8.8,-11.0], camB:[6.0,9.4,-9.0], lookA:[0.1,7.9,-18.2], lookB:[0.1,7.9,-18.2], ease:easeFlow,
-   title:null, red:false },
+ { t0:15.90, t1:18.0,  camA:[11.5,9.8,-8.5], camB:[12.5,10.4,-6.5], lookA:[5.6,7.2,-16.8], lookB:[5.6,7.2,-16.8], ease:easeFlow, roll:3,
+   title:null, red:false, label:['BENTENG OTANAHA','#c81e14',540,1560] },
 ];
 
 
@@ -1402,6 +1428,7 @@ function animate(t) {
     lerp(shot.lookA[0], shot.lookB[0], u),
     lerp(shot.lookA[1], shot.lookB[1], u),
     lerp(shot.lookA[2], shot.lookB[2], u));
+  camera.rotation.z += (shot.roll || 0) * glide(clamp01((t - shot.t0) / 0.5)) * Math.PI / 180; // roll drama 3-5deg resep B1 v3
   if (false) { // drone B2 mati sorot keranjang, follow belakang warga, transisi adukan+dinding
     const camKeys = [
       [1.9, 3.1, 9.8], [2.6, 4.4, 8.2], [2.2, 5.6, 5.2], [-1.6, 4.8, 9.8],
@@ -1783,7 +1810,7 @@ function animate(t) {
   // penjaga: meniup terompet saat kapal ketahuan, sorak saat menang
   guards.forEach((g, i) => {
     blink(g, t, i * 0.31);
-    g.position.y = [4.3,4.3,1.7,2.9][i] + Math.abs(Math.sin(t * 2.1 + i * 1.6)) * 0.02;
+    g.position.y = [6.4,6.4,3.6,1.6][i] + Math.abs(Math.sin(t * 2.1 + i * 1.6)) * 0.02;
     if (t >= 17.68) { // sorak menang: kedua tangan ke atas bergoyang
       g.userData.arms.L.rotation.set(0, 0, 2.7 + Math.sin(t * 7 + i) * 0.25);
       g.userData.arms.R.rotation.set(0, 0, -2.7 - Math.cos(t * 7 + i) * 0.25);
@@ -1869,7 +1896,7 @@ function animate(t) {
   wallGroup.visible = t < 2.52; wallGroup.position.set(-2.7,0,1.5); wallBlocks.forEach(b=>{b.visible=true;b.scale.set(1,1,1);});
   if (modernCity.visible) { const mu=easeBack(clamp01((t-5.99)/0.7)); modernCity.scale.set(1,Math.max(0.01,mu),1); }
   visitors.forEach((v,i)=>{ v.visible = t >= 5.99; blink(v,t,i*0.29);
-    v.position.y = [2.9,1.93,2.9][i] + Math.abs(Math.sin(t*2.2+i*1.7))*0.025;
+    v.position.y = [1.6,0.85,1.6][i] + Math.abs(Math.sin(t*2.2+i*1.7))*0.025;
     if(i===0){ v.userData.arms.R.rotation.set(-1.9+Math.sin(t*1.8)*0.08,0,-0.55); v.userData.arms.L.rotation.set(-0.4,0,0.85); }
     else if(i===1){ v.userData.arms.R.rotation.set(0,0,-2.6+Math.sin(t*5)*0.25); v.userData.arms.L.rotation.set(-0.4,0,0.45); }
     else { v.userData.arms.R.rotation.set(-1.4,0,-0.4); v.userData.arms.L.rotation.set(-0.4,0,0.45); }
@@ -1920,22 +1947,30 @@ function animate(t) {
   { // pendaki: plaza -> tangga batu -> TANGGA MENJULANG -> platform puncak melambai
     climber.visible = t >= 11.0;
     if (t < 15.90) {
+      // pendaki: plaza -> tangga batu -> tangga diagonal KE BENTENG OTANAHA
       const u = easeIO(clamp01((t-11.20)/4.55));
-      const z = lerp(1.8,-17.6,u);
-      const y = z > -1.6 ? 0.11
-        : z > -8.6 ? lerp(0.11,2.81,clamp01((-1.6-z)/7.0))
-        : lerp(2.81,7.55,clamp01((-8.6-z)/9.2));   // menapak tangga menjulang
-      const x = z > -8.6 ? -0.95 : lerp(-0.95,-0.55,clamp01((-8.6-z)/3));
+      let x, y, z, heading;
+      if (u < 0.42) { // plaza + tangga batu lurus ke landing
+        const v = u / 0.42;
+        z = lerp(1.8,-8.6,v); x = -0.95;
+        y = z > -1.6 ? 0.11 : lerp(0.11,2.81,clamp01((-1.6-z)/7.0));
+        heading = Math.PI;
+      } else { // tangga menjulang diagonal menuju pintu Otanaha (5.0,6.4,-16.0)
+        const v = (u - 0.42) / 0.58;
+        x = lerp(-0.95,5.0,v); z = lerp(-8.6,-16.0,v);
+        y = lerp(2.81,6.4,v);
+        heading = Math.atan2(5.95,-7.4) + Math.PI;
+      }
       const dist = u*27.0;
       const drop = walkPose(climber, dist, 0, 0);
       climber.position.set(x, y-drop, z);
-      climber.rotation.y = Math.PI;
-      climber.rotation.x = z < -1.6 ? 0.12 : 0.02;
+      climber.rotation.y = heading;
+      climber.rotation.x = u > 0.15 ? 0.12 : 0.02;
       setExpr(climber, t>=13.9?'o':'smile');
     } else {
       const u = easeIO(clamp01((t-15.90)/0.55));
-      climber.position.set(lerp(-0.55,0.15,u), 7.55+Math.abs(Math.sin(t*5.5))*0.045, lerp(-17.6,-18.25,u));
-      climber.rotation.y = lerp(Math.PI, 0.18, u); // berbalik menghadap kamera + Danau Limboto
+      climber.position.set(lerp(5.0,5.45,u), 6.4+Math.abs(Math.sin(t*5.5))*0.045, lerp(-16.0,-16.7,u));
+      climber.rotation.y = lerp(Math.atan2(5.95,-7.4)+Math.PI, 0.65, u); // berbalik menghadap kamera + Danau, Otanaha di belakang
       climber.rotation.x = 0;
       climber.userData.legs.L.rotation.x = 0.08; climber.userData.legs.R.rotation.x = -0.08;
       climber.userData.arms.R.rotation.set(0.20,0,2.45+Math.sin(t*7)*0.38); // melambai di puncak, lengan ke depan
