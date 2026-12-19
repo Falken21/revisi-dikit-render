@@ -60,6 +60,10 @@ for (let i=start;i<=end;i++){
 }
 ws.close(); chrome.kill();
 fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});
+if (!spawnSync('which',['ffmpeg'],{encoding:'utf8'}).stdout.trim()){
+  console.log('ffmpeg tidak ada, install via apt');
+  spawnSync('bash',['-c','sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg'],{stdio:'inherit'});
+}
 const ff = spawnSync('ffmpeg',['-y','-framerate','30','-i',path.join(framesDir,'f%04d.jpg'),
   '-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-r','30',out],{stdio:'inherit'});
 if (ff.status!==0){ console.error('ffmpeg gagal'); process.exit(1); }
