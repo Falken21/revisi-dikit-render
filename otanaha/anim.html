@@ -432,7 +432,7 @@ workers.forEach(w => {
 });
 
 // ===== ANIMASI BAGIAN 3 (shot 17-24, 20.0 dtk, 30fps) =====
-const DUR = 20.0;
+const DUR = 18.0;
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const lerp = (a, b, u) => a + (b - a) * u;
 const easeIO = u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2;
@@ -812,23 +812,89 @@ const sunsetDisc = mesh(new THREE.CircleGeometry(9,40),
   new THREE.MeshBasicMaterial({color:0xff9a3a,transparent:true,opacity:0,fog:false}), -38,10,120);
 sunsetDisc.castShadow=false; scene.add(sunsetDisc);
 
+
+// ===== AKTOR BAGIAN 4: peneliti, dua ahli, pengunjung masa kini, pendaki =====
+raja.visible=false; nakhoda.visible=false; pirateBoat.visible=false;
+workerChars.forEach(c=>c.visible=false); carriers.forEach(c=>c.visible=false);
+runners.forEach(c=>c.visible=false); guards.forEach(c=>c.visible=false);
+attackers.forEach(c=>c.visible=false);
+const peneliti = makeChar({tunic:0x2e6a8a,hat:'peci',hatColor:0x24303a,expr:'o',legColor:0x2a2a30});
+peneliti.position.set(-1.1,0.11,2.1); peneliti.rotation.y=-1.35; peneliti.scale.setScalar(1.18); scene.add(peneliti);
+{ const cs=contactShadow(0.62,0.36); cs.position.set(-1.1,0.155,2.1); scene.add(cs); }
+// kaca pembesar di tangan kanan peneliti
+const magnifier = new THREE.Group();
+{
+  const rim = mesh(new THREE.TorusGeometry(0.30,0.045,10,32),
+    new THREE.MeshStandardMaterial({color:0xc8a03a,metalness:0.6,roughness:0.35}),0,0,0);
+  magnifier.add(rim);
+  const glass = mesh(new THREE.CircleGeometry(0.29,32),
+    new THREE.MeshStandardMaterial({color:0xbfe6f2,transparent:true,opacity:0.35,roughness:0.1,side:THREE.DoubleSide}),0,0,0);
+  glass.castShadow=false; magnifier.add(glass);
+  const handle = cyl(0.035,0.04,0.42,new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:0.8}),0,-0.48,0,10);
+  magnifier.add(handle);
+  magnifier.position.set(0,-0.95,0.15); peneliti.userData.arms.R.add(magnifier);
+}
+const ahliTelur = makeChar({tunic:0xc86a2e,hat:'ikat',hatColor:0xc9a44a,expr:'open',legColor:0x2a2320});
+ahliTelur.position.set(-1.15,0.11,6.0); ahliTelur.rotation.y=1.15; ahliTelur.scale.setScalar(1.22); scene.add(ahliTelur);
+const ahliKapur = makeChar({tunic:0xe8e2d2,hat:'peci',hatColor:0x5a5a5a,expr:'open',beard:true,legColor:0x3a3a42});
+ahliKapur.position.set(1.15,0.11,6.0); ahliKapur.rotation.y=-1.15; ahliKapur.scale.setScalar(1.22); scene.add(ahliKapur);
+[[-1.15,6.0],[1.15,6.0]].forEach(([x,z])=>{ const cs=contactShadow(0.62,0.36); cs.position.set(x,0.155,z); scene.add(cs); });
+// telur maleo besar di tangan ahli telur + batu kapur putih di tangan ahli kapur
+const eggProp = mesh(new THREE.SphereGeometry(0.30,22,18),
+  new THREE.MeshStandardMaterial({color:0xf6ecd4,roughness:0.45,emissive:0x443311}),0,0,0);
+
+eggProp.scale.set(0.85,1.12,0.85); eggProp.position.set(0,-0.85,0.22); ahliTelur.userData.arms.R.add(eggProp);
+const limeProp = mesh(new THREE.DodecahedronGeometry(0.30,0),
+  new THREE.MeshStandardMaterial({color:0xf4f1e6,roughness:0.95}),0,-0.85,0.22);
+ahliKapur.userData.arms.R.add(limeProp);
+// pengunjung masa kini berfoto di teras Ulupahu
+const visitors=[];
+[[-11.5,2.9,-2.8,0.5,0xe04a6a,'ikat'],[-10.6,1.93,-1.9,0.9,0x2e9a6a,'caping'],[-4.8,2.9,-8.8,-0.4,0x3a6ae0,'peci']].forEach(([x,y,z,ry,tunic,hat])=>{
+  const v=makeChar({tunic,hat,hatColor:0xf2d06b,expr:'laugh',legColor:0x2a2a30});
+  v.position.set(x,y,z); v.rotation.y=ry; v.scale.setScalar(1.08); scene.add(v); visitors.push(v);
+  const cs=contactShadow(0.58,0.34); cs.position.set(x,y+0.045,z); scene.add(cs);
+});
+const phoneProp = mesh(new THREE.BoxGeometry(0.20,0.36,0.04),
+  new THREE.MeshStandardMaterial({color:0x1c1c22,roughness:0.4}),0,-0.92,0.18);
+visitors[0].userData.arms.R.add(phoneProp);
+// pendaki tangga 348 (tokoh penutup)
+const climber = makeChar({tunic:0xc81e14,hat:'caping',expr:'smile',legColor:0x24303a});
+climber.scale.setScalar(1.15); scene.add(climber);
+// kota Gorontalo modern di kejauhan timur (muncul 500 tahun kemudian)
+const modernCity = new THREE.Group(); scene.add(modernCity);
+{
+  const cols=[0xf2e6ce,0xdce8f2,0xf2d4c2,0xe2f2dc,0xf6ecc8];
+  let sd=13; const rr=()=> (sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<26;i++){
+    const h=3.5+rr()*7.5, w=2.2+rr()*2.4;
+    const b=mesh(new THREE.BoxGeometry(w,h,w),
+      new THREE.MeshStandardMaterial({color:cols[i%5],roughness:0.85}),
+      16+rr()*30, h/2, -58+rr()*18);
+    modernCity.add(b);
+    const roof=mesh(new THREE.ConeGeometry(w*0.72,1.1,4),
+      new THREE.MeshStandardMaterial({color:0xa84a32,roughness:0.9}),b.position.x,h+0.55,b.position.z);
+    roof.rotation.y=Math.PI/4; modernCity.add(roof);
+  }
+  modernCity.visible=false;
+}
+
 // --- definisi shot: kamera dari->ke, judul, label ---
 const SHOTS = [
- { t0:0,     t1:3.71,  camA:[2,46,22], camB:[-4,38,12], lookA:[-2,2,-14], lookB:[-2,2,-14], ease:easeFlow,
-   title:['TIGA','BENTENG!'], red:true },
- { t0:3.71,  t1:6.85,  camA:[19,10,-7], camB:[2,7,7], lookA:[8,5.2,-21], lookB:[-8,3.9,-6], ease:easeFlow,
-   title:null, red:false, labels:[['OTANAHA','#c81e14',540,1470,0,0.95],['OTAHIYA','#2e6ae0',540,1470,0.88,1.0],['ULUPAHU','#1c8a4a',540,1470,1.81,1.25]] },
- { t0:6.85,  t1:10.30, camA:[9.5,7.6,-15.5], camB:[5.5,9.2,-19], lookA:[-2,0.6,34], lookB:[-4,0.4,40], ease:easeFlow,
-   title:['SEMUA','TERLIHAT!'], red:true, label:['DANAU LIMBOTO','#14665a',540,1560] },
- { t0:10.30, t1:13.28, camA:[15.5,7.4,-9.5], camB:[21,5.2,13], lookA:[10.6,5.4,-17.2], lookB:[13.2,1.2,23.5], ease:easeFlow,
-   title:['SUDAH','KETAHUAN!'], red:true, balloon:['TUUUT!',700,620], balloonDelay:0.15, balloonDur:1.15 },
- { t0:13.28, t1:15.06, camA:[-15,6.5,15], camB:[-11,7.5,9], lookA:[-4.5,1.8,-1], lookB:[-5.5,2.4,-2.5], ease:easeFlow,
-   title:['DISERANG!',''], red:false },
- { t0:15.06, t1:17.68, camA:[3,5.2,8], camB:[0.5,5.8,4.5], lookA:[-8,3.9,-6], lookB:[-8,4.0,-6], ease:easeFlow,
-   title:['TETAP','BERDIRI!'], red:true },
- { t0:17.68, t1:18.90, camA:[17,11,27], camB:[24,15,37], lookA:[0,3,-8], lookB:[0,3,-8], ease:easeFlow,
-   title:null, red:false, balloon:['MENANG!',640,560], balloonDelay:0.2 },
- { t0:18.90, t1:20.0,  camA:[-25,14,35], camB:[-19,12,31], lookA:[0,4,-12], lookB:[0,4,-12], ease:easeFlow,
+ { t0:0,     t1:2.52,  camA:[-0.2,2.5,9.8], camB:[-0.8,2.2,8.2], lookA:[-1.8,1.3,1.2], lookB:[-2.0,1.3,1.2], ease:easeFlow,
+   title:['BENARKAH','TELUR MALEO?'], red:true },
+ { t0:2.52,  t1:5.99,  camA:[-2.2,2.7,16.2], camB:[2.2,2.3,15.0], lookA:[0,1.25,6.0], lookB:[0,1.25,6.0], ease:easeFlow,
+   title:['MASIH','DIPERDEBATKAN'], red:true },
+ { t0:5.99,  t1:8.70,  camA:[-13,5.5,25], camB:[-20,15,34], lookA:[0,3,-10], lookB:[2,3,-12], ease:easeFlow,
+   title:['500 TAHUN','KEMUDIAN'], red:true },
+ { t0:8.70,  t1:11.0,  camA:[5.5,6.0,11.5], camB:[1.5,6.6,8.5], lookA:[-8,3.9,-6], lookB:[-8,3.9,-6], ease:easeFlow,
+   title:['MASIH','BERDIRI!'], red:true, label:['BENTENG OTANAHA','#14665a',540,1560] },
+ { t0:11.0,  t1:12.81, camA:[-17,11,29], camB:[-26,18,43], lookA:[0,3,-12], lookB:[0,3,-12], ease:easeFlow,
+   title:['DI ATAS BUKIT','GORONTALO'], red:true },
+ { t0:12.81, t1:13.90, camA:[-6.2,4.6,8.5], camB:[-5.2,5.2,3.5], lookA:[0.6,1.0,-2], lookB:[0.6,1.8,-4.5], ease:easeFlow,
+   title:['BERANI','NAIK?'], red:true },
+ { t0:13.90, t1:15.90, camA:[6.2,4.2,2.5], camB:[5.0,6.0,-4], lookA:[0.6,2.0,-4.5], lookB:[0.6,2.8,-7.5], ease:easeFlow,
+   title:['348','ANAK TANGGA!'], red:0 },
+ { t0:15.90, t1:18.0,  camA:[4.6,5.3,-12.5], camB:[5.6,6.1,-14.5], lookA:[0.5,3.4,-8], lookB:[0.3,3.5,-8], ease:easeFlow,
    title:null, red:false },
 ];
 
@@ -1045,11 +1111,51 @@ function drawOverlay(t) {
     g2.fillStyle = '#161616'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
     g2.fillText(txt, 0, 2); g2.restore();
   }
+
+  // balon debat dua ahli bergantian
+  if (t >= 2.52 && t < 5.99) {
+    const turn = Math.floor((t - 2.52) / 0.87) % 2;
+    const bt = ((t - 2.52) % 0.87);
+    const bu = easeBack(clamp01(bt / 0.22)) * clamp01((0.87 - bt) / 0.15);
+    const bx = turn === 0 ? 350 : 730;
+    g2.save(); g2.translate(bx, 580); g2.scale(bu, bu); g2.rotate(turn ? 0.04 : -0.04);
+    g2.font = '900 56px "DejaVu Sans", Arial';
+    const txt = turn === 0 ? 'TELUR!' : 'KAPUR!';
+    const w = g2.measureText(txt).width + 68;
+    g2.fillStyle = '#fff'; g2.strokeStyle = '#161616'; g2.lineWidth = 5;
+    g2.beginPath(); g2.ellipse(0, 0, w/2, 60, 0, 0, Math.PI * 2); g2.fill(); g2.stroke();
+    g2.beginPath();
+    if (turn === 0) { g2.moveTo(-30, 50); g2.lineTo(-80, 120); g2.lineTo(10, 56); }
+    else { g2.moveTo(30, 50); g2.lineTo(80, 120); g2.lineTo(-10, 56); }
+    g2.closePath(); g2.fillStyle = '#fff'; g2.fill(); g2.stroke();
+    g2.fillStyle = '#161616'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    g2.fillText(txt, 0, 2); g2.restore();
+  }
+  // penghitung anak tangga naik cepat
+  if (t >= 13.90 && t < 15.90) {
+    const cu = clamp01((t - 13.90) / 1.85);
+    const num = Math.max(1, Math.floor(1 + (348 - 1) * (1 - Math.pow(1 - cu, 2))));
+    g2.save(); g2.translate(540, 1560);
+    const pop2 = easeBack(clamp01((t - 13.90) / 0.25));
+    g2.scale(pop2, pop2);
+    g2.font = '900 54px "DejaVu Sans", Arial';
+    const txt = num + ' / 348';
+    const w = g2.measureText(txt).width + 64;
+    g2.fillStyle = '#14665a'; g2.strokeStyle = '#fff'; g2.lineWidth = 5;
+    g2.beginPath(); g2.roundRect(-w/2, -48, w, 96, 48); g2.fill(); g2.stroke();
+    g2.fillStyle = '#fff'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    g2.fillText(txt, 0, 3); g2.restore();
+  }
+  // kilau lompatan waktu 500 tahun
+  if (t >= 5.90 && t < 6.45) {
+    const fu = 1 - Math.abs(t - 6.12) / 0.30;
+    if (fu > 0) { g2.fillStyle = `rgba(255,244,210,${fu * 0.65})`; g2.fillRect(0, 0, 1080, 1920); }
+  }
 }
 
 // Peta Gorontalo beranimasi: jalur perompak Teluk Tomini -> sungai -> Danau Limboto -> benteng
 function drawMap(t) {
-  let prog = null, appear = 0;
+  return; let prog = null, appear = 0;
   if (t >= 3.30 && t < 6.54) { prog = clamp01((t - 3.55) / 2.7) * 0.52; appear = clamp01((t - 3.30) / 0.35); }
   else if (t >= 9.34 && t < 11.32) { prog = 0.52 + clamp01((t - 9.45) / 1.65) * 0.48; appear = clamp01((t - 9.34) / 0.3); }
   if (prog === null) return;
@@ -1223,13 +1329,13 @@ function animate(t) {
     camera.position.set(cp[0], cp[1], cp[2]);
     camera.lookAt(lp[0], lp[1], lp[2]);
   }
-  if (t >= 13.28 && t < 15.06) { // handheld ringan shot serangan
+  if (false) { // handheld B3 mati
     camera.position.x += Math.sin(t * 7.3) * 0.055;
     camera.position.y += Math.sin(t * 9.1 + 1) * 0.045;
   }
 
 
-  if (t >= 3.71 && t < 6.85) { // whip pan Otanaha -> Otahiya -> Ulupahu (nama disebut)
+  if (false) { // whip pan B3 mati Otanaha -> Otahiya -> Ulupahu (nama disebut)
     const keys = [
       [3.71,[19,10,-7],[8,5.2,-21]],[4.45,[19,10,-7],[8,5.2,-21]],
       [4.85,[-23,7.5,-5],[-14,2.7,-18]],[5.38,[-23,7.5,-5],[-14,2.7,-18]],
@@ -1240,7 +1346,7 @@ function animate(t) {
     camera.position.set(...[0,1,2].map(k=>lerp(keys[i][1][k],keys[i+1][1][k],u)));
     camera.lookAt(...[0,1,2].map(k=>lerp(keys[i][2][k],keys[i+1][2][k],u)));
   }
-  if (t >= 10.30 && t < 13.28) { // penjaga terompet -> whip ke kapal -> push-in kapal
+  if (false) { // penjaga B3 mati -> whip ke kapal -> push-in kapal
     if (t < 11.15) {
       const u=easeFlow(clamp01((t-10.30)/0.85));
       camera.position.set(lerp(15.5,14.6,u),lerp(7.4,7.0,u),lerp(-9.5,-10.5,u));
@@ -1259,7 +1365,7 @@ function animate(t) {
   // pencahayaan: siang -> sunset di akhir (pengganti malam B2)
   // siang -> sunset
   const night = 0;
-  const sunsetU = clamp01((t - 18.55) / 1.1);
+  const sunsetU = 0;
   sun.intensity = lerp(3.7, 1.9, sunsetU);
   sun.color.setHex(0xfff0cc).lerp(new THREE.Color(0xff8a3a), sunsetU);
   hemi.intensity = lerp(1.08, 0.62, sunsetU);
@@ -1421,8 +1527,8 @@ function animate(t) {
   pose(nakhoda, 'point');
   nakhoda.userData.arms.R.rotation.z = -1.80 + Math.sin(t * 2.6) * 0.10;
   // maleo terbang melintas shot penutup
-  const flyU = clamp01((t - 18.85) / 1.15);
-  flyMaleo.visible = t >= 18.80;
+  const flyU = clamp01((t - 16.1) / 1.8);
+  flyMaleo.visible = t >= 16.05;
   flyMaleo.position.set(lerp(-21, 21, flyU), 10.6 + Math.sin(flyU * Math.PI) * 2.1, 1.5);
   flyMaleo.rotation.y = Math.PI / 2;
   flyMaleo.rotation.z = Math.sin(t * 2.2) * 0.08;
@@ -1575,7 +1681,7 @@ function animate(t) {
       const dt = t - gt;
       if (dt >= 0 && dt < 1.15) a = Math.max(a, Math.sin(dt / 1.15 * Math.PI));
     }
-    if (t >= 17.68) a = Math.max(a, 0.35 + Math.sin(t * 3 + fi * 2.1) * 0.15); // menang: ketiganya berdenyut
+    if (t >= 8.70) a = Math.max(a, 0.30 + Math.sin(t * 3 + fi * 2.1) * 0.14);
     g.material.opacity = a * (isDisc ? 0.20 : 0.9);
     const gs = 1 + a * 0.045; g.scale.set(gs, gs, 1);
   });
@@ -1642,7 +1748,7 @@ function animate(t) {
   });
   // anak panah: dari penyerang ke dinding dan dari penjaga ke penyerang
   arrows.forEach((ar, i) => {
-    const active = t >= 13.55 && t < 16.6;
+    const active = false;
     ar.visible = active;
     if (!active) return;
     const cyc = ((t - 13.55) / 0.85 + i * 0.37) % 1;
@@ -1658,11 +1764,70 @@ function animate(t) {
   });
   // debu hantaman: membesar + memudar berulang saat dinding dihantam
   dusts.forEach((d, i) => {
-    const cyc = t >= 14.9 && t < 17.3 ? ((t - 14.9) / 0.9 + i * 0.23) % 1 : 1;
+    const cyc = false ? ((t - 14.9) / 0.9 + i * 0.23) % 1 : 1;
     d.material.opacity = cyc < 1 ? (1 - cyc) * 0.5 : 0;
     const ds = 0.5 + cyc * 1.7; d.scale.set(ds, ds * 0.75, ds);
     d.position.y = 3.3 + Math.floor(i / 5) * 0.7 + cyc * 0.55;
   });
+
+  // ===== LOGIKA BAGIAN 4 =====
+  modernCity.visible = t >= 5.99;
+  wallGroup.visible = t < 2.52; wallGroup.position.set(-2.7,0,1.5); wallBlocks.forEach(b=>{b.visible=true;b.scale.set(1,1,1);});
+  if (modernCity.visible) { const mu=easeBack(clamp01((t-5.99)/0.7)); modernCity.scale.set(1,Math.max(0.01,mu),1); }
+  visitors.forEach((v,i)=>{ v.visible = t >= 5.99; blink(v,t,i*0.29);
+    v.position.y = [2.9,1.93,2.9][i] + Math.abs(Math.sin(t*2.2+i*1.7))*0.025;
+    if(i===0){ v.userData.arms.R.rotation.set(-1.9+Math.sin(t*1.8)*0.08,0,-0.55); v.userData.arms.L.rotation.set(-0.4,0,0.85); }
+    else if(i===1){ v.userData.arms.R.rotation.set(0,0,-2.6+Math.sin(t*5)*0.25); v.userData.arms.L.rotation.set(-0.4,0,0.45); }
+    else { v.userData.arms.R.rotation.set(-1.4,0,-0.4); v.userData.arms.L.rotation.set(-0.4,0,0.45); }
+  });
+  peneliti.visible = t < 2.52; ahliTelur.visible = ahliKapur.visible = t >= 2.0 && t < 6.4;
+  blink(peneliti,t,0.21); blink(ahliTelur,t,0.43); blink(ahliKapur,t,0.67); blink(climber,t,0.11);
+  { // peneliti menggerakkan kaca pembesar menyusuri dinding, membungkuk meneliti
+    const scan = Math.sin(t*1.5)*0.35;
+    peneliti.rotation.x = 0.16 + Math.sin(t*1.1)*0.05;
+    peneliti.rotation.y = -1.35 + scan*0.25;
+    peneliti.userData.arms.R.rotation.set(-1.55+scan*0.4,0,-0.35+scan*0.3);
+    peneliti.userData.arms.L.rotation.set(-0.55,0,0.5);
+    peneliti.position.y = 0.11 + Math.abs(Math.sin(t*2.0))*0.015;
+    setExpr(peneliti, Math.sin(t*3.1)>0.3?'o':'flat');
+  }
+  { // dua ahli berdebat ramah: bergantian mengangkat telur / kapur
+    const turn = Math.floor(Math.max(0,t-2.52)/0.87)%2;
+    const bounce = Math.abs(Math.sin(t*5.2))*0.05;
+    ahliTelur.position.y = 0.11 + (turn===0?bounce:0.01);
+    ahliKapur.position.y = 0.11 + (turn===1?bounce:0.01);
+    ahliTelur.rotation.y = 1.15 + Math.sin(t*2.4)*0.10;
+    ahliKapur.rotation.y = -1.15 - Math.cos(t*2.2)*0.10;
+    ahliTelur.userData.arms.R.rotation.set(turn===0?-2.35+Math.sin(t*6)*0.18:-0.85,0,-0.45);
+    ahliTelur.userData.arms.L.rotation.set(-0.6+Math.sin(t*3)*0.15,0,0.55);
+    ahliKapur.userData.arms.R.rotation.set(turn===1?-2.35+Math.cos(t*6)*0.18:-0.85,0,-0.45);
+    ahliKapur.userData.arms.L.rotation.set(-0.6+Math.cos(t*3)*0.15,0,0.55);
+    setExpr(ahliTelur, turn===0?'open':'smile');
+    setExpr(ahliKapur, turn===1?'open':'smile');
+  }
+  { // pendaki: plaza -> tangga batu menapak -> landing melambai ke kamera/danau
+    climber.visible = t >= 11.0;
+    if (t < 15.90) {
+      const u = easeIO(clamp01((t-12.30)/3.35));
+      const z = lerp(3.6,-7.6,u);
+      const y = z > -1.6 ? 0.11 : lerp(0.11,2.81,clamp01((-1.6-z)/6.0));
+      const dist = u*14.6;
+      const drop = walkPose(climber, dist, 0, 0);
+      climber.position.set(-0.95, y-drop, z);
+      climber.rotation.y = Math.PI;
+      climber.rotation.x = z < -1.6 ? 0.10 : 0.02;
+      setExpr(climber, t>=13.9?'o':'smile');
+    } else {
+      const u = easeIO(clamp01((t-15.90)/0.55));
+      climber.position.set(lerp(-0.95,0.55,u), 2.81+Math.abs(Math.sin(t*5.5))*0.045, lerp(-7.6,-8.15,u));
+      climber.rotation.y = lerp(Math.PI, Math.PI*0.92, u);
+      climber.rotation.x = 0;
+      climber.userData.legs.L.rotation.x = 0.08; climber.userData.legs.R.rotation.x = -0.08;
+      climber.userData.arms.R.rotation.set(0,0,-2.75+Math.sin(t*7)*0.38); // melambai
+      climber.userData.arms.L.rotation.set(-0.35,0,0.5);
+      setExpr(climber,'laugh');
+    }
+  }
 
 }
 
@@ -1670,7 +1835,7 @@ function animate(t) {
 {
   const dyn = new Set([raja, nakhoda, pirateBoat, kakek, maleo, bigEgg, bubble, wallGroup, flyMaleo, lampFlame, lampCore, lampGlass,
     ...kids, ...flags, ...fortFlags, ...guards, ...attackers, ...arrows, ...dusts, ...fortGlows, boatRing, sunsetDisc, ...window.__clouds,
-    ...window.__boats, ...workerChars, ...carriers, ...runners, mixSet, nightRoom, nest, logSeat, ...heroBaskets, ...dabs]);
+    ...window.__boats, ...workerChars, ...carriers, ...runners, mixSet, nightRoom, nest, logSeat, ...heroBaskets, ...dabs, peneliti, ahliTelur, ahliKapur, climber, modernCity, ...visitors]);
   const isDyn = (o) => { for (let p = o; p; p = p.parent) if (dyn.has(p)) return true; return false; };
   scene.updateMatrixWorld(true);
   const groups = new Map(); const remove = [];
